@@ -10,3 +10,8 @@
 - The pre-commit hook runs the frontend lint, format check, `npm audit` and tests for every commit, backend-only commits included. A fresh checkout or worktree needs `npm ci` in `adventskalender-frontend` before its first commit.
 - Backend tests start PostgreSQL through Testcontainers, so Docker must be running. Run them with `cargo test --no-fail-fast`. Several checkouts testing at once can cause `PortNotExposed` or pool connection errors; rerun the failing test target.
 - Picks are only valid for December 1–24 of the current year. Build test dates with the current-year helpers in `adventskalender-backend/tests/common/mod.rs`, never with fixed years.
+
+## Frontend design
+
+- Colors come from the tokens in `adventskalender-frontend/src/index.css`: `:root` holds the light theme, `.dark` the dark theme, and `@theme inline` exposes them as Tailwind classes (`bg-card`, `text-gold-ink`, `border-border-subtle`, …). Components use these classes, never hex values or Tailwind palette colors, so both themes stay in sync.
+- Fonts are bundled through the `@fontsource-variable` packages, since the CSP allows only `font-src 'self'`. `font-display` (Bricolage Grotesque) is for headings and numbers, `font-sans` (Instrument Sans) for everything else.
