@@ -210,6 +210,12 @@
             "title": "24 doors in December",
             "lead": "Choose a door to see its winners or to draw new ones."
         },
+        "selected_door": {
+            "title": "Door No. {0}",
+            "package": "Package {0}",
+            "no_package": "No package",
+            "open_slot": "Open slot"
+        },
         "doors": {
             "weekday_format": "EEE",
             "door_label": "Door {0}, {1} of {2} winners",

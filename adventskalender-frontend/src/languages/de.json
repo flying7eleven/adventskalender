@@ -210,6 +210,12 @@
             "title": "24 Türchen im Dezember",
             "lead": "Türchen auswählen, um die Gewinner:innen zu sehen oder neue zu ziehen."
         },
+        "selected_door": {
+            "title": "Türchen Nr. {0}",
+            "package": "Paket {0}",
+            "no_package": "Kein Paket",
+            "open_slot": "Noch offen"
+        },
         "doors": {
             "weekday_format": "EEEEEE",
             "door_label": "Türchen {0}, {1} von {2} Gewinner:innen",

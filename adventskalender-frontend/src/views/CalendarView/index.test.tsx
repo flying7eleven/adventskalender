@@ -179,7 +179,7 @@ describe('CalendarView', () => {
         expect((global.fetch as Mock).mock.calls.some(([url]) => String(url).endsWith('/count') && String(url).includes('/participants/won/'))).toBe(false);
     });
 
-    test('disables picking on a day which already has all of its winners', async () => {
+    test('offers no picking on a day which already has all of its winners', async () => {
         const year = new Date().getFullYear();
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(year, 11, 5, 12, 0, 0));
@@ -189,7 +189,8 @@ describe('CalendarView', () => {
             await waitForAuth();
 
             await waitFor(() => expect(screen.getByText(/There are 5 winner/)).toBeInTheDocument());
-            expect(screen.getByRole('button', { name: /Pick new winners/ })).toBeDisabled();
+            expect(screen.queryByRole('button', { name: /Pick new winners/ })).not.toBeInTheDocument();
+            expect(screen.getByText(English.calendar.dialogs.max_winners_per_day)).toBeInTheDocument();
         } finally {
             vi.useRealTimers();
         }

@@ -1,6 +1,6 @@
 import { OutlinedCard } from '../../components/OutlinedCard';
 import { DoorGrid } from '../../components/DoorGrid';
-import { PickNewWinner } from '../../components/PickNewWinner';
+import { SelectedDoorCard } from '../../components/SelectedDoorCard';
 import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, ParticipantCount, WinnerInformation } from '../../api';
 import { useContext, useEffect, useState } from 'react';
 import { useAuthentication } from '../../hooks/useAuthentication';
@@ -64,7 +64,8 @@ export const CalendarView = () => {
 
     const getSelectedDateAsString = () => formatRaffleDay(selectedDay);
 
-    const winnersOnSelectedDay = winnersByDate?.[getSelectedDateAsString()]?.length ?? 0;
+    const selectedDayWinners = winnersByDate?.[getSelectedDateAsString()] ?? [];
+    const winnersOnSelectedDay = selectedDayWinners.length;
 
     const getNumberOfWinnersToPick = (winnersOnThisDay: number) => {
         return MAX_WINNERS_PER_DAY - winnersOnThisDay;
@@ -170,19 +171,13 @@ export const CalendarView = () => {
                     <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} maxWinners={MAX_WINNERS_PER_DAY} onSelectDay={handleDateSelectionChange} />
                 </section>
                 <aside className="flex min-w-0 grow basis-[340px] flex-col gap-5">
-                    <OutlinedCard
-                        headline={localizationContext.translate('calendar.cards.pick_new_winner.title')}
-                        value={
-                            <div className="my-4 flex flex-col gap-4">
-                                <PickNewWinner
-                                    isEnabled={winnersByDate !== null && getNumberOfWinnersToPick(winnersOnSelectedDay) > 0}
-                                    isLoadingNewWinner={loadingNewWinner}
-                                    onRequestWinner={checkPicking}
-                                    label={localizationContext.translate('calendar.pick_winner_button')}
-                                />
-                            </div>
-                        }
-                        description={localizationContext.translate('calendar.cards.pick_new_winner.description', [winnersOnSelectedDay])}
+                    <SelectedDoorCard
+                        day={selectedDay}
+                        winners={selectedDayWinners}
+                        maxWinners={MAX_WINNERS_PER_DAY}
+                        canPick={winnersByDate !== null}
+                        isPicking={loadingNewWinner}
+                        onPick={checkPicking}
                     />
                     <OutlinedCard
                         headline={localizationContext.translate('calendar.cards.total.title')}
