@@ -19,7 +19,7 @@ export const DoorGrid = ({ selectedDay, winnerCounts, maxWinners, onSelectDay }:
 
     return (
         <>
-            <div className="grid grid-cols-6 gap-2.5">
+            <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
                 {RAFFLE_DAYS.map((day) => {
                     const count = winnerCounts[day] ?? 0;
                     const isSelected = day === selectedDay;
