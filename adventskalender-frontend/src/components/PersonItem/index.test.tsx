@@ -64,12 +64,12 @@ describe('PersonItem', () => {
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
         const user = userEvent.setup();
 
-        await user.click(screen.getByRole('button', { name: English.calendar.cards.winners.button_remove }));
-        const dialog = await screen.findByRole('dialog', { name: English.calendar.dialogs.remove_participant.title });
+        await user.click(screen.getByRole('button', { name: English.winners.cards.winners.button_remove }));
+        const dialog = await screen.findByRole('dialog', { name: English.winners.dialogs.remove_participant.title });
         expect(dialog).toHaveTextContent('Anna Maria Schmidt');
         expect(deleteCalls()).toHaveLength(0);
 
-        await user.click(screen.getByRole('button', { name: English.calendar.dialogs.remove_participant.accept_button }));
+        await user.click(screen.getByRole('button', { name: English.winners.dialogs.remove_participant.accept_button }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/won/42`, expect.objectContaining({ method: 'DELETE' })));
         await waitFor(() => expect(updateWinnerList).toHaveBeenCalledTimes(1));
@@ -80,8 +80,8 @@ describe('PersonItem', () => {
         const updateWinnerList = renderItem({ id: 42, firstName: 'Max', lastName: 'Mustermann', presentIdentifier: 'A' });
         const user = userEvent.setup();
 
-        await user.click(screen.getByRole('button', { name: English.calendar.cards.winners.button_remove }));
-        await user.click(await screen.findByRole('button', { name: English.calendar.dialogs.remove_participant.cancel_button }));
+        await user.click(screen.getByRole('button', { name: English.winners.cards.winners.button_remove }));
+        await user.click(await screen.findByRole('button', { name: English.winners.dialogs.remove_participant.cancel_button }));
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(deleteCalls()).toHaveLength(0);

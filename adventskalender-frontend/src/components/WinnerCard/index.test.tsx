@@ -51,7 +51,7 @@ describe('WinnerCard', () => {
         renderCard();
 
         const user = userEvent.setup();
-        await user.click(screen.getByRole('button', { name: English.calendar.cards.winners.button_edit }));
+        await user.click(screen.getByRole('button', { name: English.winners.cards.winners.button_edit }));
 
         const dialog = await screen.findByRole('dialog');
         const firstRowCombobox = within(dialog)
@@ -72,7 +72,7 @@ describe('WinnerCard', () => {
         );
 
         const user = userEvent.setup();
-        await user.click(screen.getByRole('button', { name: English.calendar.cards.winners.button_edit }));
+        await user.click(screen.getByRole('button', { name: English.winners.cards.winners.button_edit }));
 
         const dialog = await screen.findByRole('dialog');
         const comboboxOf = (userName: string) =>
@@ -88,7 +88,7 @@ describe('WinnerCard', () => {
     test('opens the view dialog with the named view button', async () => {
         renderCard();
 
-        await userEvent.setup().click(screen.getByRole('button', { name: English.calendar.cards.winners.button_view }));
+        await userEvent.setup().click(screen.getByRole('button', { name: English.winners.cards.winners.button_view }));
 
         expect(await screen.findByRole('dialog')).toBeInTheDocument();
     });
@@ -97,7 +97,7 @@ describe('WinnerCard', () => {
         vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
         renderCard();
 
-        expect(screen.getByRole('button', { name: German.calendar.cards.winners.button_view })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: German.calendar.cards.winners.button_edit })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: German.winners.cards.winners.button_view })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: German.winners.cards.winners.button_edit })).toBeInTheDocument();
     });
 });

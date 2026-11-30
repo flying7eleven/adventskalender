@@ -65,7 +65,7 @@ export const EditWinnerDialog = (props: Props) => {
             <DialogContent className="max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>
-                        <LocalizedText translationKey={'calendar.dialogs.edit_participant.title'} />
+                        <LocalizedText translationKey={'winners.dialogs.edit_participant.title'} />
                     </DialogTitle>
                 </DialogHeader>
                 <div className="rounded-md border">
@@ -73,10 +73,10 @@ export const EditWinnerDialog = (props: Props) => {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>
-                                    <LocalizedText translationKey={'calendar.dialogs.edit_participant.table.column_winner'} />
+                                    <LocalizedText translationKey={'winners.dialogs.edit_participant.table.column_winner'} />
                                 </TableHead>
                                 <TableHead>
-                                    <LocalizedText translationKey={'calendar.dialogs.edit_participant.table.column_package'} />
+                                    <LocalizedText translationKey={'winners.dialogs.edit_participant.table.column_package'} />
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
@@ -90,7 +90,7 @@ export const EditWinnerDialog = (props: Props) => {
                                         <TableCell>
                                             <div className="w-full space-y-1">
                                                 <Label htmlFor={`winner-${currentWinner.id}-package-selection`} className="sr-only">
-                                                    <LocalizedText translationKey={'calendar.dialogs.edit_participant.table.select.package_label'} />
+                                                    <LocalizedText translationKey={'winners.dialogs.edit_participant.table.select.package_label'} />
                                                 </Label>
                                                 <Select value={packageSelections[currentWinner.id] || '__none__'} onValueChange={(value) => selectPackageForUser(currentWinner.id, value)}>
                                                     <SelectTrigger
@@ -106,7 +106,7 @@ export const EditWinnerDialog = (props: Props) => {
                                                 </Select>
                                                 {packageSelectionErrorStates[currentWinner.id] && (
                                                     <p className="text-sm text-destructive" role="alert">
-                                                        <LocalizedText translationKey={'calendar.dialogs.edit_participant.table.error_package_selection'} />
+                                                        <LocalizedText translationKey={'winners.dialogs.edit_participant.table.error_package_selection'} />
                                                     </p>
                                                 )}
                                             </div>
@@ -119,7 +119,7 @@ export const EditWinnerDialog = (props: Props) => {
                 </div>
                 <DialogFooter>
                     <Button onClick={() => props.setDialogOpenStateFunction(false)}>
-                        <LocalizedText translationKey={'calendar.dialogs.edit_participant.close_button'} />
+                        <LocalizedText translationKey={'winners.dialogs.edit_participant.close_button'} />
                     </Button>
                 </DialogFooter>
             </DialogContent>

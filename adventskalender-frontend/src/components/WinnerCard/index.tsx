@@ -77,7 +77,7 @@ export const WinnerCard = (props: Props) => {
                     <div className="flex flex-col gap-2">
                         <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
                             <p className="text-sm font-medium text-left">
-                                <LocalizedText translationKey={'calendar.cards.winners.headline'} />
+                                <LocalizedText translationKey={'winners.cards.winners.headline'} />
                             </p>
                             <p className="text-sm font-medium text-center">{getFormattedDate(props.winningDate)}</p>
                             <div className="flex gap-1">
@@ -86,7 +86,7 @@ export const WinnerCard = (props: Props) => {
                                     size="icon"
                                     className="rounded-full h-8 w-8"
                                     onClick={handleViewClick}
-                                    aria-label={localizationContext.translate('calendar.cards.winners.button_view')}
+                                    aria-label={localizationContext.translate('winners.cards.winners.button_view')}
                                 >
                                     <Eye className="h-4 w-4" />
                                 </Button>
@@ -96,7 +96,7 @@ export const WinnerCard = (props: Props) => {
                                         size="icon"
                                         className="rounded-full h-8 w-8"
                                         onClick={handleEditClick}
-                                        aria-label={localizationContext.translate('calendar.cards.winners.button_edit')}
+                                        aria-label={localizationContext.translate('winners.cards.winners.button_edit')}
                                     >
                                         <Edit className="h-4 w-4" />
                                     </Button>

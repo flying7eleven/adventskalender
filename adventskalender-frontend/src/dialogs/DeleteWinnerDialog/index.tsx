@@ -45,7 +45,7 @@ export const DeleteWinnerDialog = (props: Props) => {
                     logoutUser();
                     return;
                 }
-                toast.error(localizationContext.translate('calendar.dialogs.remove_participant.error'), {
+                toast.error(localizationContext.translate('winners.dialogs.remove_participant.error'), {
                     duration: 6000,
                 });
             });
@@ -56,18 +56,18 @@ export const DeleteWinnerDialog = (props: Props) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        <LocalizedText translationKey={'calendar.dialogs.remove_participant.title'} />
+                        <LocalizedText translationKey={'winners.dialogs.remove_participant.title'} />
                     </DialogTitle>
                     <DialogDescription>
-                        {localizationContext.translate('calendar.dialogs.remove_participant.text', [`${props.userToDelete.firstName} ${props.userToDelete.lastName}`])}
+                        {localizationContext.translate('winners.dialogs.remove_participant.text', [`${props.userToDelete.firstName} ${props.userToDelete.lastName}`])}
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter className="gap-2">
                     <Button variant="outline" onClick={() => props.setDialogOpenStateFunction(false)}>
-                        <LocalizedText translationKey={'calendar.dialogs.remove_participant.cancel_button'} />
+                        <LocalizedText translationKey={'winners.dialogs.remove_participant.cancel_button'} />
                     </Button>
                     <Button variant="destructive" onClick={handleRemoveParticipant}>
-                        <LocalizedText translationKey={'calendar.dialogs.remove_participant.accept_button'} />
+                        <LocalizedText translationKey={'winners.dialogs.remove_participant.accept_button'} />
                     </Button>
                 </DialogFooter>
             </DialogContent>

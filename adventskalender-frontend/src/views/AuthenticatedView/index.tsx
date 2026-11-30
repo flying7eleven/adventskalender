@@ -30,7 +30,7 @@ export const AuthenticatedView = (props: Props) => {
     };
 
     const onClickOnCalendar = () => {
-        navigate('/calendar');
+        navigate('/winners');
     };
 
     const onClickOnVersion = () => {
@@ -119,7 +119,7 @@ export const AuthenticatedView = (props: Props) => {
             icon: <Calendar className="h-5 w-5" />,
             label: localizationContext.translate('global.navigation.calendar'),
             onClick: onClickOnCalendar,
-            selected: isSelected('/calendar'),
+            selected: isSelected('/winners'),
         },
     ];
 

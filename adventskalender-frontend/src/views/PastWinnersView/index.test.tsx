@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { vi, type Mock } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { CalendarView } from './index';
+import { PastWinnersView } from './index';
 import { RequireAuthentication } from '../../components/RequireAuthentication';
 import { MemoryRouter } from 'react-router';
 import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
@@ -61,51 +61,51 @@ const renderView = (resources = { english: English, german: English }) =>
             <AuthenticationProvider>
                 <LocalizationProvider resources={resources}>
                     <RequireAuthentication>
-                        <CalendarView />
+                        <PastWinnersView />
                     </RequireAuthentication>
                 </LocalizationProvider>
             </AuthenticationProvider>
         </MemoryRouter>
     );
 
-describe('CalendarView', () => {
+describe('PastWinnersView', () => {
     test('shows a loading message until the winners arrive', async () => {
         const pending = deferred();
         mockWinnerResponses(() => pending.promise);
         renderView();
 
-        expect(await screen.findByText(English.calendar.loading)).toBeInTheDocument();
-        expect(screen.queryByText(English.calendar.empty)).not.toBeInTheDocument();
-        expect(screen.queryByText(English.calendar.load_error)).not.toBeInTheDocument();
+        expect(await screen.findByText(English.winners.loading)).toBeInTheDocument();
+        expect(screen.queryByText(English.winners.empty)).not.toBeInTheDocument();
+        expect(screen.queryByText(English.winners.load_error)).not.toBeInTheDocument();
 
         pending.resolve(json(200, { '2026-12-01': [winner(1, 'Max', 'Mustermann')] }));
 
         expect(await screen.findByText('Max Mustermann')).toBeInTheDocument();
-        expect(screen.queryByText(English.calendar.loading)).not.toBeInTheDocument();
+        expect(screen.queryByText(English.winners.loading)).not.toBeInTheDocument();
     });
 
     test('shows an error message when the winners cannot be loaded', async () => {
         mockWinnerResponses(() => json(500, {}));
         renderView();
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(English.calendar.load_error);
-        expect(screen.queryByText(English.calendar.loading)).not.toBeInTheDocument();
-        expect(screen.queryByText(English.calendar.empty)).not.toBeInTheDocument();
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.winners.load_error);
+        expect(screen.queryByText(English.winners.loading)).not.toBeInTheDocument();
+        expect(screen.queryByText(English.winners.empty)).not.toBeInTheDocument();
     });
 
     test('shows an error message when the backend is unreachable', async () => {
         mockWinnerResponses(() => Promise.reject(new TypeError('Failed to fetch')));
         renderView();
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(English.calendar.load_error);
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.winners.load_error);
     });
 
     test('shows an empty message when nobody has won yet', async () => {
         mockWinnerResponses(() => json(200, {}));
         renderView();
 
-        expect(await screen.findByText(English.calendar.empty)).toBeInTheDocument();
-        expect(screen.queryByText(English.calendar.loading)).not.toBeInTheDocument();
+        expect(await screen.findByText(English.winners.empty)).toBeInTheDocument();
+        expect(screen.queryByText(English.winners.loading)).not.toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         expect(screen.queryByRole('region')).not.toBeInTheDocument();
     });
@@ -114,7 +114,7 @@ describe('CalendarView', () => {
         mockWinnerResponses(() => json(200, {}));
         renderView({ english: German, german: German });
 
-        expect(await screen.findByText(German.calendar.empty)).toBeInTheDocument();
+        expect(await screen.findByText(German.winners.empty)).toBeInTheDocument();
     });
 
     test('renders one card per day sorted by date', async () => {
@@ -132,8 +132,8 @@ describe('CalendarView', () => {
         expect(cards[0]).toHaveTextContent('Max Mustermann');
         expect(cards[0]).toHaveTextContent('John Doe');
         expect(cards[1]).toHaveTextContent('Erika Musterfrau');
-        expect(screen.queryByText(English.calendar.empty)).not.toBeInTheDocument();
-        expect(screen.queryByText(English.calendar.loading)).not.toBeInTheDocument();
+        expect(screen.queryByText(English.winners.empty)).not.toBeInTheDocument();
+        expect(screen.queryByText(English.winners.loading)).not.toBeInTheDocument();
     });
 
     test('ignores stale responses and keeps the latest winners', async () => {
@@ -155,7 +155,7 @@ describe('CalendarView', () => {
         await new Promise((resolve) => setTimeout(resolve, 100));
 
         expect(screen.getByText('Erika Musterfrau')).toBeInTheDocument();
-        expect(screen.queryByText(English.calendar.empty)).not.toBeInTheDocument();
+        expect(screen.queryByText(English.winners.empty)).not.toBeInTheDocument();
     });
 
     test('ignores errors of stale requests', async () => {
@@ -190,7 +190,7 @@ describe('CalendarView', () => {
 
         await user.click(await screen.findByRole('button', { name: 'refresh 2026-12-01' }));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(English.calendar.load_error);
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.winners.load_error);
         expect(screen.getByText('Max Mustermann')).toBeInTheDocument();
     });
 

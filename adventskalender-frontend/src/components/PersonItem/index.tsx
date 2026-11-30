@@ -38,7 +38,7 @@ export const PersonItem = ({ winner, winningDay, updateWinnerList }: { winner: W
                     <p className="font-bold">{`${winningDay}${winner.presentIdentifier ? winner.presentIdentifier : ''}`}</p>
                 </div>
                 <Button variant={'destructive'} className="rounded-[20px] text-xs" onClick={handleDeleteClick(winner)}>
-                    <LocalizedText translationKey={'calendar.cards.winners.button_remove'} />
+                    <LocalizedText translationKey={'winners.cards.winners.button_remove'} />
                 </Button>
             </div>
         </>

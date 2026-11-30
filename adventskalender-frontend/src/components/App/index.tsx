@@ -1,5 +1,5 @@
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import English from '../../languages/en.json';
 import German from '../../languages/de.json';
 import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
@@ -7,7 +7,7 @@ import { ThemeProvider } from '../../provider/ThemeProvider';
 import { RequireAuthentication } from '../RequireAuthentication';
 import { AuthenticatedView } from '../../views/AuthenticatedView';
 import { DashboardView } from '../../views/DashboardView';
-import { CalendarView } from '../../views/CalendarView';
+import { PastWinnersView } from '../../views/PastWinnersView';
 import { VersionView } from '../../views/VersionView';
 import { SettingsView } from '../../views/SettingsView';
 import { LoginView } from '../../views/LoginView';
@@ -31,13 +31,14 @@ export const App = () => {
                                     }
                                 />
                                 <Route
-                                    path="/calendar"
+                                    path="/winners"
                                     element={
                                         <RequireAuthentication>
-                                            <AuthenticatedView content={<CalendarView />} />
+                                            <AuthenticatedView content={<PastWinnersView />} />
                                         </RequireAuthentication>
                                     }
                                 />
+                                <Route path="/calendar" element={<Navigate to="/winners" replace />} />
                                 <Route
                                     path="/version"
                                     element={

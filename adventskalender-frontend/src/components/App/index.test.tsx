@@ -23,6 +23,8 @@ const mockBackend = ({ authenticated }: { authenticated: boolean }) => {
                 return Promise.resolve(authenticated ? json(session) : json({}, 401));
             case `${API_BACKEND_URL}/auth/token`:
                 return Promise.resolve(json(session));
+            case `${API_BACKEND_URL}/participants/won`:
+                return Promise.resolve(json({}));
             case `${API_BACKEND_URL}/participants/count`:
                 return Promise.resolve(json({ number_of_participants: 10, number_of_participants_won: 3, number_of_participants_still_in_raffle: 7 }));
             default:
@@ -79,5 +81,21 @@ describe('App routing', () => {
 
         await waitFor(() => expect(window.location.pathname).toBe('/settings'));
         expect(await screen.findByLabelText(English.settings.cards.password.labels.password_current)).toBeInTheDocument();
+    });
+
+    test('shows the past winners at /winners', async () => {
+        mockBackend({ authenticated: true });
+        openApp('/winners');
+
+        expect(await screen.findByText(English.winners.empty)).toBeInTheDocument();
+        expect(window.location.pathname).toBe('/winners');
+    });
+
+    test('redirects the former past winners address /calendar to /winners', async () => {
+        mockBackend({ authenticated: true });
+        openApp('/calendar');
+
+        expect(await screen.findByText(English.winners.empty)).toBeInTheDocument();
+        await waitFor(() => expect(window.location.pathname).toBe('/winners'));
     });
 });

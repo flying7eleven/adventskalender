@@ -6,7 +6,7 @@ import { WinnerCard } from '../../components/WinnerCard';
 import { LocalizedText } from '../../components/LocalizedText';
 import { WinnersOnDateMap, WinnersOnDateMapSchema } from '../../schemas';
 
-export const CalendarView = () => {
+export const PastWinnersView = () => {
     const [allWinners, setAllWinners] = useState<WinnersOnDateMap | null>(null);
     const [hasLoadError, setHasLoadError] = useState<boolean>(false);
     const auth = useAuthentication();
@@ -54,7 +54,7 @@ export const CalendarView = () => {
 
     const loadError = (
         <p role="alert" className="text-center text-destructive">
-            <LocalizedText translationKey={'calendar.load_error'} />
+            <LocalizedText translationKey={'winners.load_error'} />
         </p>
     );
 
@@ -64,7 +64,7 @@ export const CalendarView = () => {
         }
         return (
             <p role="status" className="text-center text-muted-foreground">
-                <LocalizedText translationKey={'calendar.loading'} />
+                <LocalizedText translationKey={'winners.loading'} />
             </p>
         );
     }
@@ -76,7 +76,7 @@ export const CalendarView = () => {
             {hasLoadError && loadError}
             {sortedDates.length === 0 ? (
                 <p className="text-center text-muted-foreground">
-                    <LocalizedText translationKey={'calendar.empty'} />
+                    <LocalizedText translationKey={'winners.empty'} />
                 </p>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-fr [&>*]:min-w-[320px]">
