@@ -18,15 +18,15 @@ export const NoParticipantsErrorDialog = (props: Props) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        <LocalizedText translationKey={'dashboard.dialogs.no_participants_left.title'} />
+                        <LocalizedText translationKey={'calendar.dialogs.no_participants_left.title'} />
                     </DialogTitle>
                     <DialogDescription>
-                        <LocalizedText translationKey={'dashboard.dialogs.no_participants_left.text'} />
+                        <LocalizedText translationKey={'calendar.dialogs.no_participants_left.text'} />
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button onClick={handleDialogClose}>
-                        <LocalizedText translationKey={'dashboard.dialogs.no_participants_left.accept_button'} />
+                        <LocalizedText translationKey={'calendar.dialogs.no_participants_left.accept_button'} />
                     </Button>
                 </DialogFooter>
             </DialogContent>

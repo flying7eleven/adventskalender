@@ -18,15 +18,15 @@ export const UnknownErrorDialog = (props: Props) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        <LocalizedText translationKey={'dashboard.dialogs.unknown_error.title'} />
+                        <LocalizedText translationKey={'calendar.dialogs.unknown_error.title'} />
                     </DialogTitle>
                     <DialogDescription>
-                        <LocalizedText translationKey={'dashboard.dialogs.unknown_error.text'} />
+                        <LocalizedText translationKey={'calendar.dialogs.unknown_error.text'} />
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button onClick={handleDialogClose}>
-                        <LocalizedText translationKey={'dashboard.dialogs.unknown_error.accept_button'} />
+                        <LocalizedText translationKey={'calendar.dialogs.unknown_error.accept_button'} />
                     </Button>
                 </DialogFooter>
             </DialogContent>

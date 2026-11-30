@@ -20,9 +20,9 @@ describe('ViewWinnersDialog', () => {
     });
 
     test.each([
-        { day: '05', title: English.dashboard.dialogs.new_winners.title2.replace('{0}', '5') },
-        { day: '06', title: English.dashboard.dialogs.new_winners.title2_special1.replace('{0}', '6') },
-        { day: '24', title: English.dashboard.dialogs.new_winners.title2_special2.replace('{0}', '24') },
+        { day: '05', title: English.calendar.dialogs.new_winners.title2.replace('{0}', '5') },
+        { day: '06', title: English.calendar.dialogs.new_winners.title2_special1.replace('{0}', '6') },
+        { day: '24', title: English.calendar.dialogs.new_winners.title2_special2.replace('{0}', '24') },
     ])('titles the dialog with the door of December $day', ({ day, title }) => {
         renderDialog({ winningDate: `2026-12-${day}` });
 
@@ -60,7 +60,7 @@ describe('ViewWinnersDialog', () => {
         const onClose = vi.fn();
         renderDialog({ onClose });
 
-        await userEvent.setup().click(screen.getByRole('button', { name: English.dashboard.dialogs.new_winners.finish_button }));
+        await userEvent.setup().click(screen.getByRole('button', { name: English.calendar.dialogs.new_winners.finish_button }));
 
         expect(onClose).toHaveBeenCalledTimes(1);
     });

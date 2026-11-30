@@ -6,7 +6,7 @@ import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
 import { ThemeProvider } from '../../provider/ThemeProvider';
 import { RequireAuthentication } from '../RequireAuthentication';
 import { AuthenticatedView } from '../../views/AuthenticatedView';
-import { DashboardView } from '../../views/DashboardView';
+import { CalendarView } from '../../views/CalendarView';
 import { PastWinnersView } from '../../views/PastWinnersView';
 import { VersionView } from '../../views/VersionView';
 import { SettingsView } from '../../views/SettingsView';
@@ -26,7 +26,7 @@ export const App = () => {
                                     path="/"
                                     element={
                                         <RequireAuthentication>
-                                            <AuthenticatedView content={<DashboardView />} />
+                                            <AuthenticatedView content={<CalendarView />} />
                                         </RequireAuthentication>
                                     }
                                 />

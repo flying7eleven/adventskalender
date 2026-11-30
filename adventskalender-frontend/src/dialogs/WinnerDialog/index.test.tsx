@@ -225,10 +225,10 @@ describe('WinnerDialog', () => {
         );
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-        fireEvent.click(screen.getByRole('button', { name: language.dashboard.dialogs.new_winners.autofill_button }));
-        fireEvent.click(screen.getByRole('button', { name: language.dashboard.dialogs.new_winners.accept_button }));
+        fireEvent.click(screen.getByRole('button', { name: language.calendar.dialogs.new_winners.autofill_button }));
+        fireEvent.click(screen.getByRole('button', { name: language.calendar.dialogs.new_winners.accept_button }));
 
-        expect(await screen.findByText(language.dashboard.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
+        expect(await screen.findByText(language.calendar.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
     });
 
     test('the cancel button un-picks all winners on the first step and closes the dialog', async () => {

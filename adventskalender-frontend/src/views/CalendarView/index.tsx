@@ -13,7 +13,7 @@ import { NoParticipantsErrorDialog } from '../../dialogs/NoParticipantsErrorDial
 import { CountSchema, ParticipantCountSchema, ParticipantArraySchema } from '../../schemas';
 import { formatRaffleDay, getDefaultRaffleDay } from '../../utils/raffleDate';
 
-export const DashboardView = () => {
+export const CalendarView = () => {
     const [participantCount, setParticipantCount] = useState<ParticipantCount>({ number_of_participants: 0, number_of_participants_won: 0, number_of_participants_still_in_raffle: 0 });
     const [loadingNewWinner, setLoadingNewWinner] = useState<boolean>(false);
     const [isLastWinnerDialogOpen, setIsLastWinnerDialogOpen] = useState<boolean>(false);
@@ -142,7 +142,7 @@ export const DashboardView = () => {
                 // if there are already the maximum number of winners on the day, the backend refuses to pick more
                 // winners. Show a message to the user and update the winner counter to reflect the actual value
                 if (error instanceof ApiResponseError && error.status === 409) {
-                    toast.error(localizationContext.translate('dashboard.dialogs.max_winners_per_day'), {
+                    toast.error(localizationContext.translate('calendar.dialogs.max_winners_per_day'), {
                         duration: 6000,
                     });
                     updateWinnerCounter();
@@ -183,36 +183,36 @@ export const DashboardView = () => {
             <NoParticipantsErrorDialog isOpen={isNoParticipantsErrorDialogOpen} setDialogOpenStateFunction={setIsNoParticipantsErrorDialogOpen} />
             <div className="flex flex-wrap justify-center items-center gap-4">
                 <OutlinedCard
-                    headline={localizationContext.translate('dashboard.cards.total.title')}
+                    headline={localizationContext.translate('calendar.cards.total.title')}
                     value={`${participantCount.number_of_participants}`}
-                    description={localizationContext.translate('dashboard.cards.total.description')}
+                    description={localizationContext.translate('calendar.cards.total.description')}
                 />
                 <OutlinedCard
-                    headline={localizationContext.translate('dashboard.cards.won.title')}
+                    headline={localizationContext.translate('calendar.cards.won.title')}
                     value={`${participantCount.number_of_participants_won}`}
-                    description={localizationContext.translate('dashboard.cards.won.description')}
+                    description={localizationContext.translate('calendar.cards.won.description')}
                 />
                 <OutlinedCard
-                    headline={localizationContext.translate('dashboard.cards.eligible.title')}
+                    headline={localizationContext.translate('calendar.cards.eligible.title')}
                     value={`${participantCount.number_of_participants_still_in_raffle}`}
-                    description={localizationContext.translate('dashboard.cards.eligible.description')}
+                    description={localizationContext.translate('calendar.cards.eligible.description')}
                 />
             </div>
             <div className="flex justify-center items-center my-4">
                 <OutlinedCard
-                    headline={localizationContext.translate('dashboard.cards.pick_new_winner.title')}
+                    headline={localizationContext.translate('calendar.cards.pick_new_winner.title')}
                     value={
                         <div className="flex flex-col gap-4 my-4">
-                            <WinningDaySelector label={localizationContext.translate('dashboard.day_selection')} selectedDay={selectedDay} changeHandler={handleDateSelectionChange} />
+                            <WinningDaySelector label={localizationContext.translate('calendar.day_selection')} selectedDay={selectedDay} changeHandler={handleDateSelectionChange} />
                             <PickNewWinner
                                 isEnabled={getNumberOfWinnersToPick(winnersOnSelectedDay) > 0}
                                 isLoadingNewWinner={loadingNewWinner}
                                 onRequestWinner={checkPicking}
-                                label={localizationContext.translate('dashboard.pick_winner_button')}
+                                label={localizationContext.translate('calendar.pick_winner_button')}
                             />
                         </div>
                     }
-                    description={localizationContext.translate('dashboard.cards.pick_new_winner.description', [winnersOnSelectedDay])}
+                    description={localizationContext.translate('calendar.cards.pick_new_winner.description', [winnersOnSelectedDay])}
                 />
             </div>
         </>

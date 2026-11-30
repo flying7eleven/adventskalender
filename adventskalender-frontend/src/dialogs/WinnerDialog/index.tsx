@@ -127,7 +127,7 @@ export const WinnerDialog = (props: Props) => {
             }
             const newlyUnpickedIds = winnerIds.filter((_, index) => results[index].status === 'fulfilled');
             setUnpickedWinnerIds((previousIds) => [...previousIds, ...newlyUnpickedIds]);
-            toast.error(localizationContext.translate('dashboard.dialogs.new_winners.error_unpick'), {
+            toast.error(localizationContext.translate('calendar.dialogs.new_winners.error_unpick'), {
                 duration: 6000,
             });
         });
@@ -157,10 +157,10 @@ export const WinnerDialog = (props: Props) => {
                     logoutUser();
                 }
                 if (error instanceof ApiResponseError && error.status === 409) {
-                    toast.error(localizationContext.translate('dashboard.dialogs.new_winners.error_package_taken'), { duration: 6000 });
+                    toast.error(localizationContext.translate('calendar.dialogs.new_winners.error_package_taken'), { duration: 6000 });
                 }
                 if (error instanceof ApiResponseError && error.status === 422) {
-                    toast.error(localizationContext.translate('dashboard.dialogs.new_winners.table.error_package_selection'), { duration: 6000 });
+                    toast.error(localizationContext.translate('calendar.dialogs.new_winners.table.error_package_selection'), { duration: 6000 });
                 }
                 if (doUpdateState) {
                     setPackageSelectionErrorStates((previousErrorStates) => ({ ...previousErrorStates, [userId]: true }));
@@ -195,7 +195,7 @@ export const WinnerDialog = (props: Props) => {
         if (fetchError) {
             return (
                 <span className="text-destructive">
-                    <LocalizedText translationKey={'dashboard.dialogs.new_winners.error_loading_winners'} />
+                    <LocalizedText translationKey={'calendar.dialogs.new_winners.error_loading_winners'} />
                 </span>
             );
         }
@@ -217,10 +217,10 @@ export const WinnerDialog = (props: Props) => {
                 onInteractOutside={(event) => event.preventDefault()}
             >
                 <DialogHeader>
-                    <DialogTitle>{activeStep === 0 ? <LocalizedText translationKey={'dashboard.dialogs.new_winners.title'} /> : <SpecialTextItem date={props.date} />}</DialogTitle>
+                    <DialogTitle>{activeStep === 0 ? <LocalizedText translationKey={'calendar.dialogs.new_winners.title'} /> : <SpecialTextItem date={props.date} />}</DialogTitle>
                     {activeStep === 0 && (
                         <DialogDescription>
-                            <LocalizedText translationKey={'dashboard.dialogs.new_winners.text'} />
+                            <LocalizedText translationKey={'calendar.dialogs.new_winners.text'} />
                         </DialogDescription>
                     )}
                 </DialogHeader>
@@ -230,10 +230,10 @@ export const WinnerDialog = (props: Props) => {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>
-                                        <LocalizedText translationKey={'dashboard.dialogs.new_winners.table.column_winner'} />
+                                        <LocalizedText translationKey={'calendar.dialogs.new_winners.table.column_winner'} />
                                     </TableHead>
                                     <TableHead>
-                                        <LocalizedText translationKey={'dashboard.dialogs.new_winners.table.column_package'} />
+                                        <LocalizedText translationKey={'calendar.dialogs.new_winners.table.column_package'} />
                                     </TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -247,7 +247,7 @@ export const WinnerDialog = (props: Props) => {
                                             <TableCell>
                                                 <div className="w-full space-y-1">
                                                     <Label htmlFor={`winner-${currentWinner.id}-package-selection`} className="sr-only">
-                                                        <LocalizedText translationKey={'dashboard.dialogs.new_winners.table.select.package_label'} />
+                                                        <LocalizedText translationKey={'calendar.dialogs.new_winners.table.select.package_label'} />
                                                     </Label>
                                                     <Select value={packageSelections[currentWinner.id] || '__none__'} onValueChange={(value) => selectPackageForUser(currentWinner.id, value)}>
                                                         <SelectTrigger
@@ -263,7 +263,7 @@ export const WinnerDialog = (props: Props) => {
                                                     </Select>
                                                     {packageSelectionErrorStates[currentWinner.id] && (
                                                         <p className="text-sm text-destructive" role="alert">
-                                                            <LocalizedText translationKey={'dashboard.dialogs.new_winners.table.error_package_selection'} />
+                                                            <LocalizedText translationKey={'calendar.dialogs.new_winners.table.error_package_selection'} />
                                                         </p>
                                                     )}
                                                 </div>
@@ -280,16 +280,16 @@ export const WinnerDialog = (props: Props) => {
                 <DialogFooter className="flex-col sm:flex-row gap-2">
                     {__DEV__ && (
                         <Button variant="secondary" onClick={handleFillPackageSelectionAutomatically} className="sm:mr-auto">
-                            <LocalizedText translationKey={'dashboard.dialogs.new_winners.autofill_button'} />
+                            <LocalizedText translationKey={'calendar.dialogs.new_winners.autofill_button'} />
                         </Button>
                     )}
                     {activeStep === 0 && (
                         <Button variant="destructive" onClick={handleDialogCancelClick}>
-                            <LocalizedText translationKey={'dashboard.dialogs.new_winners.cancel_button'} />
+                            <LocalizedText translationKey={'calendar.dialogs.new_winners.cancel_button'} />
                         </Button>
                     )}
                     <Button onClick={activeStep === 0 ? handleDialogNextPage : handleDialogClose}>
-                        <LocalizedText translationKey={activeStep === 0 ? 'dashboard.dialogs.new_winners.accept_button' : 'dashboard.dialogs.new_winners.finish_button'} />
+                        <LocalizedText translationKey={activeStep === 0 ? 'calendar.dialogs.new_winners.accept_button' : 'calendar.dialogs.new_winners.finish_button'} />
                     </Button>
                 </DialogFooter>
             </DialogContent>

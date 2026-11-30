@@ -9,18 +9,18 @@ export const SpecialTextItem = ({ date }: { date: string }) => {
     const winningDay = format(parsedDate, 'd');
     switch (winningDay) {
         case '6':
-            return <LocalizedText translationKey={'dashboard.dialogs.new_winners.title2_special1'} variables={[winningDay]} />;
+            return <LocalizedText translationKey={'calendar.dialogs.new_winners.title2_special1'} variables={[winningDay]} />;
         case '24':
-            return <LocalizedText translationKey={'dashboard.dialogs.new_winners.title2_special2'} variables={[winningDay]} />;
+            return <LocalizedText translationKey={'calendar.dialogs.new_winners.title2_special2'} variables={[winningDay]} />;
         default:
-            return <LocalizedText translationKey={'dashboard.dialogs.new_winners.title2'} variables={[winningDay]} />;
+            return <LocalizedText translationKey={'calendar.dialogs.new_winners.title2'} variables={[winningDay]} />;
     }
 };
 
 export const WinnerSummary = ({ date, winners }: { date: string; winners: WinnerInformation[] }) => {
     const localizationContext = useContext(LocalizationContext);
     const parsedDate = parse(date, 'yyyy-MM-dd', new Date());
-    const winningDate = format(parsedDate, localizationContext.translate('dashboard.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale });
+    const winningDate = format(parsedDate, localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale });
     const winningDay = format(parsedDate, 'd');
 
     const sortedWinners = [...winners].sort((a, b) => {
@@ -31,7 +31,7 @@ export const WinnerSummary = ({ date, winners }: { date: string; winners: Winner
 
     return (
         <>
-            {localizationContext.translate('dashboard.dialogs.new_winners.winner_paragraph_prefix')} {winningDate}:{' '}
+            {localizationContext.translate('calendar.dialogs.new_winners.winner_paragraph_prefix')} {winningDate}:{' '}
             {sortedWinners.map((winner, index) => (
                 <span key={index}>
                     {index > 0 && ', '}

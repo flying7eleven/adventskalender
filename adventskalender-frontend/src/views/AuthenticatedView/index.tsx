@@ -150,8 +150,8 @@ export const AuthenticatedView = (props: Props) => {
                 open={navigationDrawerOpen}
                 onMenuClick={toggleDrawer}
                 onLogout={logoutUser}
-                title={<LocalizedText translationKey={'dashboard.navigation.app_title'} />}
-                logoutLabel={<LocalizedText translationKey={'dashboard.navigation.logout_button'} />}
+                title={<LocalizedText translationKey={'calendar.navigation.app_title'} />}
+                logoutLabel={<LocalizedText translationKey={'calendar.navigation.logout_button'} />}
             />
 
             {/* Main content area */}

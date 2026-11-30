@@ -25,7 +25,7 @@ export const ViewWinnersDialog = (props: Props) => {
                 </div>
                 <DialogFooter>
                     <Button onClick={props.onClose}>
-                        <LocalizedText translationKey={'dashboard.dialogs.new_winners.finish_button'} />
+                        <LocalizedText translationKey={'calendar.dialogs.new_winners.finish_button'} />
                     </Button>
                 </DialogFooter>
             </DialogContent>

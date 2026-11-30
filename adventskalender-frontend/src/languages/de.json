@@ -149,7 +149,7 @@
             }
         }
     },
-    "dashboard": {
+    "calendar": {
         "navigation": {
             "app_title": "Adventskalender",
             "logout_button": "Abmelden"

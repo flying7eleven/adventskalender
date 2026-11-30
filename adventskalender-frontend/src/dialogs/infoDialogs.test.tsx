@@ -12,8 +12,8 @@ import English from '../languages/en.json';
 type InfoDialog = ComponentType<{ isOpen: boolean; setDialogOpenStateFunction: Dispatch<SetStateAction<boolean>> }>;
 
 const dialogs: { name: string; Dialog: InfoDialog; texts: { title: string; text: string; accept_button: string } }[] = [
-    { name: 'NoParticipantsErrorDialog', Dialog: NoParticipantsErrorDialog, texts: English.dashboard.dialogs.no_participants_left },
-    { name: 'UnknownErrorDialog', Dialog: UnknownErrorDialog, texts: English.dashboard.dialogs.unknown_error },
+    { name: 'NoParticipantsErrorDialog', Dialog: NoParticipantsErrorDialog, texts: English.calendar.dialogs.no_participants_left },
+    { name: 'UnknownErrorDialog', Dialog: UnknownErrorDialog, texts: English.calendar.dialogs.unknown_error },
     { name: 'PasswordChangedDialog', Dialog: PasswordChangedDialog, texts: English.settings.dialogs.password_change_successful },
     { name: 'PasswordNotChangedDialog', Dialog: PasswordNotChangedDialog, texts: English.settings.dialogs.password_change_failed },
 ];

@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, type Mock } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { DashboardView } from './index';
+import { CalendarView } from './index';
 import { RequireAuthentication } from '../../components/RequireAuthentication';
 import { MemoryRouter } from 'react-router';
 import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
@@ -35,7 +35,7 @@ const renderView = () =>
             <AuthenticationProvider>
                 <LocalizationProvider resources={{ english: English, german: English }}>
                     <RequireAuthentication>
-                        <DashboardView />
+                        <CalendarView />
                     </RequireAuthentication>
                 </LocalizationProvider>
             </AuthenticationProvider>
@@ -55,7 +55,7 @@ const selectDay = async (dayOption: RegExp) => {
     await user.click(screen.getByRole('option', { name: dayOption }));
 };
 
-describe('DashboardView', () => {
+describe('CalendarView', () => {
     beforeEach(() => {
         (toast.error as Mock).mockClear();
         Element.prototype.scrollIntoView = vi.fn();

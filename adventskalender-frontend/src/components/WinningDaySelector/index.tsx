@@ -23,7 +23,7 @@ export const WinningDaySelector = (props: Props) => {
 
     const getListOfDays = () => {
         const menuEntries = [];
-        const translationFormat = localizationContext.translate('dashboard.date_format_dropdown');
+        const translationFormat = localizationContext.translate('calendar.date_format_dropdown');
         for (let day = FIRST_RAFFLE_DAY; day <= LAST_RAFFLE_DAY; day++) {
             menuEntries.push(
                 <SelectItem key={`menu-item-${day}`} value={day.toString()}>
