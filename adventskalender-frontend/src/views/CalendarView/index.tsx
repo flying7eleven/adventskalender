@@ -2,15 +2,16 @@ import { OutlinedCard } from '../../components/OutlinedCard';
 import { WinningDaySelector } from '../../components/WinningDaySelector';
 import { PickNewWinner } from '../../components/PickNewWinner';
 import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, ParticipantCount, WinnerInformation } from '../../api';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useAuthentication } from '../../hooks/useAuthentication';
+import { useWinnersByDate } from '../../hooks/useWinnersByDate';
 import { useNavigate } from 'react-router';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { WinnerDialog } from '../../dialogs/WinnerDialog';
 import { UnknownErrorDialog } from '../../dialogs/UnknownErrorDialog';
 import { toast } from 'sonner';
 import { NoParticipantsErrorDialog } from '../../dialogs/NoParticipantsErrorDialog';
-import { CountSchema, ParticipantCountSchema, ParticipantArraySchema } from '../../schemas';
+import { ParticipantCountSchema, ParticipantArraySchema } from '../../schemas';
 import { formatRaffleDay, getDefaultRaffleDay } from '../../utils/raffleDate';
 
 export const CalendarView = () => {
@@ -18,7 +19,7 @@ export const CalendarView = () => {
     const [loadingNewWinner, setLoadingNewWinner] = useState<boolean>(false);
     const [isLastWinnerDialogOpen, setIsLastWinnerDialogOpen] = useState<boolean>(false);
     const localizationContext = useContext(LocalizationContext);
-    const [winnersOnSelectedDay, setWinnersOnSelectedDay] = useState<number>(0);
+    const { winners: winnersByDate, reload: reloadWinners } = useWinnersByDate();
     const auth = useAuthentication();
     const navigate = useNavigate();
     const [selectedDay, setSelectedDay] = useState<number>(getDefaultRaffleDay);
@@ -30,40 +31,14 @@ export const CalendarView = () => {
         auth.signout(() => navigate('/'));
     };
 
-    const winnerCounterRequestIdRef = useRef<number>(0);
-
     const handleDateSelectionChange = (newDay: number) => {
         setSelectedDay(newDay);
     };
 
     const handleWinnerDialogVisibilityChange = (shouldBeOpen: boolean) => {
-        updateWinnerCounter();
+        reloadWinners();
         updateParticipantCounters();
         setIsLastWinnerDialogOpen(shouldBeOpen);
-    };
-
-    const updateWinnerCounter = () => {
-        // if we are not authenticated, skip fetching the infos
-        if (!auth.isAuthenticated) {
-            return;
-        }
-
-        // since we are authenticated, we can query the backend for the winner count for the selected day. Each
-        // request gets an ID so that a late response of an outdated request cannot overwrite the current value
-        const requestId = ++winnerCounterRequestIdRef.current;
-        apiFetch(`/participants/won/${getSelectedDateAsString()}/count`, CountSchema)
-            .then((winnerCount) => {
-                // a newer request was started in the meantime, so this response is stale and must not be applied
-                if (requestId !== winnerCounterRequestIdRef.current) {
-                    return;
-                }
-                setWinnersOnSelectedDay(winnerCount);
-            })
-            .catch((error: unknown) => {
-                if (error instanceof ApiAuthExpiredError) {
-                    logoutUser();
-                }
-            });
     };
 
     const updateParticipantCounters = () => {
@@ -87,12 +62,9 @@ export const CalendarView = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    useEffect(() => {
-        updateWinnerCounter();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedDay]);
-
     const getSelectedDateAsString = () => formatRaffleDay(selectedDay);
+
+    const winnersOnSelectedDay = winnersByDate?.[getSelectedDateAsString()]?.length ?? 0;
 
     const getNumberOfWinnersToPick = (winnersOnThisDay: number) => {
         return MAX_WINNERS_PER_DAY - winnersOnThisDay;
@@ -129,7 +101,7 @@ export const CalendarView = () => {
 
                 // the last step is to ensure the counters will get updated
                 updateParticipantCounters();
-                updateWinnerCounter();
+                reloadWinners();
             })
             .catch((error: unknown) => {
                 // if it seems that we are not authorized, invalidate the token. By invalidating the token,
@@ -145,7 +117,7 @@ export const CalendarView = () => {
                     toast.error(localizationContext.translate('calendar.dialogs.max_winners_per_day'), {
                         duration: 6000,
                     });
-                    updateWinnerCounter();
+                    reloadWinners();
                     return;
                 }
 
@@ -205,7 +177,7 @@ export const CalendarView = () => {
                         <div className="flex flex-col gap-4 my-4">
                             <WinningDaySelector label={localizationContext.translate('calendar.day_selection')} selectedDay={selectedDay} changeHandler={handleDateSelectionChange} />
                             <PickNewWinner
-                                isEnabled={getNumberOfWinnersToPick(winnersOnSelectedDay) > 0}
+                                isEnabled={winnersByDate !== null && getNumberOfWinnersToPick(winnersOnSelectedDay) > 0}
                                 isLoadingNewWinner={loadingNewWinner}
                                 onRequestWinner={checkPicking}
                                 label={localizationContext.translate('calendar.pick_winner_button')}

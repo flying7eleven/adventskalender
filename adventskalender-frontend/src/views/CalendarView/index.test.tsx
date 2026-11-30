@@ -72,7 +72,7 @@ describe('CalendarView', () => {
                 ok: true,
                 json: () => Promise.resolve({ number_of_participants: 10, number_of_participants_won: 3, number_of_participants_still_in_raffle: 7 }),
             }),
-            [`${API_BACKEND_URL}/participants/won/`]: () => ({ status: 200, ok: true, json: () => Promise.resolve(0) }),
+            [`${API_BACKEND_URL}/participants/won`]: () => ({ status: 200, ok: true, json: () => Promise.resolve({}) }),
             [`${API_BACKEND_URL}/participants/pick/`]: () => ({ status: 409, ok: false, json: () => Promise.resolve({}) }),
         });
         renderView();
@@ -85,17 +85,21 @@ describe('CalendarView', () => {
         expect(screen.getByRole('button', { name: /Pick new winners/ })).not.toBeDisabled();
     });
 
-    const pickHandlers = (pick: () => MaybePromise<{ status: number; ok: boolean; json: () => Promise<unknown> }>) => ({
+    const pickHandlers = (pick: () => MaybePromise<{ status: number; ok: boolean; json: () => Promise<unknown> }>, winners: Record<string, unknown[]> = {}) => ({
         [`${API_BACKEND_URL}/auth/me`]: () => ({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 3600 }) }),
         [`${API_BACKEND_URL}/participants/count`]: () => ({
             status: 200,
             ok: true,
             json: () => Promise.resolve({ number_of_participants: 10, number_of_participants_won: 3, number_of_participants_still_in_raffle: 7 }),
         }),
-        [`${API_BACKEND_URL}/participants/won/`]: () => ({ status: 200, ok: true, json: () => Promise.resolve(0) }),
+        [`${API_BACKEND_URL}/participants/won`]: () => ({ status: 200, ok: true, json: () => Promise.resolve(winners) }),
         [`${API_BACKEND_URL}/participants/pick/`]: pick,
         [`${API_BACKEND_URL}/auth/logout`]: () => ({ status: 204, ok: true, json: () => Promise.reject(new Error('no body')) }),
     });
+
+    const participant = (id: number, presentIdentifier: string | null = null) => ({ id, first_name: `First${id}`, last_name: `Last${id}`, present_identifier: presentIdentifier });
+
+    const winnersRequests = () => (global.fetch as Mock).mock.calls.filter(([url]) => url === `${API_BACKEND_URL}/participants/won`);
 
     test('shows the no participants dialog when nobody is left in the raffle', async () => {
         mockFetchWith(pickHandlers(() => ({ status: 404, ok: false, json: () => Promise.resolve({}) })));
@@ -164,41 +168,45 @@ describe('CalendarView', () => {
         expect(init.headers).toBeUndefined();
     });
 
-    test('ignores stale winner counter responses and applies the latest one', async () => {
-        let resolveFirst!: (value: { status: number; ok: boolean; json: () => Promise<unknown> }) => void;
-        const firstCount = new Promise<{ status: number; ok: boolean; json: () => Promise<unknown> }>((resolve) => {
-            resolveFirst = resolve;
-        });
-        let counterCall = 0;
-        mockFetchWith({
-            [`${API_BACKEND_URL}/auth/me`]: () => ({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 3600 }) }),
-            [`${API_BACKEND_URL}/participants/count`]: () => ({
-                status: 200,
-                ok: true,
-                json: () => Promise.resolve({ number_of_participants: 10, number_of_participants_won: 3, number_of_participants_still_in_raffle: 7 }),
-            }),
-            [`${API_BACKEND_URL}/participants/won/`]: () => {
-                counterCall += 1;
-                if (counterCall === 1) {
-                    return Promise.resolve(firstCount);
-                }
-                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve(5) });
-            },
-        });
+    test('counts the winners of the selected day from the winners of all days', async () => {
+        const year = new Date().getFullYear();
+        mockFetchWith(pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) }), { [`${year}-12-02`]: [participant(1, 'A'), participant(2, 'B')] }));
         renderView();
         await waitForAuth();
 
         await selectDay(/December 02/);
-        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/won/${new Date().getFullYear()}-12-02/count`, expect.anything()));
+        await waitFor(() => expect(screen.getByText(/There are 2 winner/)).toBeInTheDocument());
 
         await selectDay(/December 03/);
-        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/won/${new Date().getFullYear()}-12-03/count`, expect.anything()));
-        await waitFor(() => expect(screen.getByText(/There are 5 winner/)).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/There are 0 winner/)).toBeInTheDocument());
+        expect((global.fetch as Mock).mock.calls.some(([url]) => String(url).endsWith('/count') && String(url).includes('/participants/won/'))).toBe(false);
+    });
 
-        resolveFirst({ status: 200, ok: true, json: () => Promise.resolve(0) });
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        expect(screen.getByText(/There are 5 winner/)).toBeInTheDocument();
-        expect(screen.queryByText(/There are 0 winner/)).not.toBeInTheDocument();
+    test('disables picking on a day which already has all of its winners', async () => {
+        const year = new Date().getFullYear();
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(year, 11, 5, 12, 0, 0));
+        try {
+            mockFetchWith(pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) }), { [`${year}-12-05`]: [1, 2, 3, 4, 5].map((id) => participant(id, 'A')) }));
+            renderView();
+            await waitForAuth();
+
+            await waitFor(() => expect(screen.getByText(/There are 5 winner/)).toBeInTheDocument());
+            expect(screen.getByRole('button', { name: /Pick new winners/ })).toBeDisabled();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    test('loads the winners of all days again after picking new winners', async () => {
+        mockFetchWith(pickHandlers(() => ({ status: 200, ok: true, json: () => Promise.resolve([participant(7)]) })));
+        renderView();
+        await waitForAuth();
+        await waitFor(() => expect(winnersRequests()).toHaveLength(1));
+
+        fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
+
+        await waitFor(() => expect(winnersRequests()).toHaveLength(2));
     });
 
     describe('default raffle day', () => {
@@ -216,13 +224,13 @@ describe('CalendarView', () => {
             { label: 'December 5', date: [2026, 11, 5], expectedDate: '2026-12-05', expectedOption: /December 05, 2026/ },
             { label: 'December 26', date: [2026, 11, 26], expectedDate: '2026-12-24', expectedOption: /December 24, 2026/ },
             { label: 'January 3', date: [2027, 0, 3], expectedDate: '2027-12-01', expectedOption: /December 01, 2027/ },
-        ])('preselects $expectedDate on $label', async ({ date: [year, monthIndex, day], expectedDate, expectedOption }) => {
+        ])('preselects $expectedDate on $label', async ({ date: [year, monthIndex, day], expectedOption }) => {
             today(year, monthIndex, day);
             mockFetchWith(pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })));
             renderView();
             await waitForAuth();
 
-            await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/won/${expectedDate}/count`, expect.anything()));
+            await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/won`, expect.anything()));
             expect(screen.getAllByRole('combobox')[0]).toHaveTextContent(expectedOption);
         });
 

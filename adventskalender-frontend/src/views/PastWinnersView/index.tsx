@@ -1,56 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { ApiAuthExpiredError, apiFetch, MAX_WINNERS_PER_DAY } from '../../api';
-import { useAuthentication } from '../../hooks/useAuthentication';
-import { useNavigate } from 'react-router';
+import { MAX_WINNERS_PER_DAY } from '../../api';
 import { WinnerCard } from '../../components/WinnerCard';
 import { LocalizedText } from '../../components/LocalizedText';
-import { WinnersOnDateMap, WinnersOnDateMapSchema } from '../../schemas';
+import { useWinnersByDate } from '../../hooks/useWinnersByDate';
 
 export const PastWinnersView = () => {
-    const [allWinners, setAllWinners] = useState<WinnersOnDateMap | null>(null);
-    const [hasLoadError, setHasLoadError] = useState<boolean>(false);
-    const auth = useAuthentication();
-    const navigate = useNavigate();
-    const winnersRequestIdRef = useRef<number>(0);
-
-    const logoutUser = () => {
-        auth.signout(() => navigate('/'));
-    };
-
-    const getWinnersForAllDays = () => {
-        // if we are not authenticated, skip fetching the infos
-        if (!auth.isAuthenticated) {
-            return;
-        }
-
-        // each request gets an ID so that a late response of an outdated request cannot overwrite the current winners
-        const requestId = ++winnersRequestIdRef.current;
-        apiFetch('/participants/won', WinnersOnDateMapSchema)
-            .then((winners) => {
-                if (requestId !== winnersRequestIdRef.current) {
-                    return;
-                }
-                setAllWinners(winners);
-                setHasLoadError(false);
-            })
-            .catch((error: unknown) => {
-                // if it seems that we are not authorized, invalidate the token. By invalidating the token,
-                // the user should automatically be redirected to the login page
-                if (error instanceof ApiAuthExpiredError) {
-                    logoutUser();
-                    return;
-                }
-                if (requestId !== winnersRequestIdRef.current) {
-                    return;
-                }
-                setHasLoadError(true);
-            });
-    };
-
-    useEffect(() => {
-        getWinnersForAllDays();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    const { winners: allWinners, hasLoadError, reload: getWinnersForAllDays } = useWinnersByDate();
 
     const loadError = (
         <p role="alert" className="text-center text-destructive">

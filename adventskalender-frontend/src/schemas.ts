@@ -36,9 +36,6 @@ export const AuditEventCountSchema = z.object({
 // Schema for arrays of participants
 export const ParticipantArraySchema = z.array(ParticipantSchema);
 
-// Schema for simple count responses (just a number)
-export const CountSchema = z.number().int().nonnegative();
-
 // Schema for WinnersOnDateMap - a map of dates to arrays of winners
 export const WinnersOnDateMapSchema = z.record(z.string(), z.array(ParticipantSchema));
 
