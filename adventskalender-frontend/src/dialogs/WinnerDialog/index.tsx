@@ -1,9 +1,11 @@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { LocalizedText } from '../../components/LocalizedText';
+import { DoorBadge } from '../../components/DoorBadge';
 import { PackagePicker } from '../../components/PackagePicker';
 import { SpecialTextItem, WinnerSummary } from '../../components/WinnerSummary';
 import { useContext, useState } from 'react';
+import { format, parse } from 'date-fns';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { useNavigate } from 'react-router';
 import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, WinnerInformation } from '../../api.ts';
@@ -38,6 +40,8 @@ export const WinnerDialog = (props: Props) => {
     const USABLE_PACKAGE_ALPHABET = Array.from(Array(MAX_WINNERS_PER_DAY))
         .map((_, i) => i + 65)
         .map((x) => String.fromCharCode(x));
+    const winningDate = parse(props.date, 'yyyy-MM-dd', new Date());
+    const formattedWinningDate = format(winningDate, localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale });
 
     const allSubPackagesAreSelected = () => {
         // ensure we have selected a package for each winner
@@ -208,19 +212,35 @@ export const WinnerDialog = (props: Props) => {
     return (
         <Dialog open={props.isOpen} onOpenChange={(open) => !open && (activeStep === 0 ? handleDialogCancelClick() : handleDialogClose())}>
             <DialogContent
-                className="max-w-3xl max-h-[80vh] overflow-y-auto"
+                className="max-h-[90vh] max-w-[720px] overflow-y-auto"
                 onEscapeKeyDown={(event) => event.preventDefault()}
                 onPointerDownOutside={(event) => event.preventDefault()}
                 onInteractOutside={(event) => event.preventDefault()}
             >
-                <DialogHeader>
-                    <DialogTitle>{activeStep === 0 ? <LocalizedText translationKey={'calendar.dialogs.new_winners.title'} /> : <SpecialTextItem date={props.date} />}</DialogTitle>
-                    {activeStep === 0 && (
+                {activeStep === 0 ? (
+                    <DialogHeader className="gap-6 text-left">
+                        <div className="flex items-center gap-4">
+                            <DoorBadge day={winningDate.getDate()} />
+                            <div>
+                                <p className="mb-0.5 text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">
+                                    {localizationContext.translate('calendar.dialogs.new_winners.step', [1, formattedWinningDate])}
+                                </p>
+                                <DialogTitle>
+                                    <LocalizedText translationKey={'calendar.dialogs.new_winners.title'} />
+                                </DialogTitle>
+                            </div>
+                        </div>
                         <DialogDescription>
                             <LocalizedText translationKey={'calendar.dialogs.new_winners.text'} />
                         </DialogDescription>
-                    )}
-                </DialogHeader>
+                    </DialogHeader>
+                ) : (
+                    <DialogHeader>
+                        <DialogTitle>
+                            <SpecialTextItem date={props.date} />
+                        </DialogTitle>
+                    </DialogHeader>
+                )}
                 {activeStep === 0 ? (
                     <ul className="flex flex-col gap-2">
                         {remainingWinners.map((currentWinner) => {
@@ -265,21 +285,28 @@ export const WinnerDialog = (props: Props) => {
                 ) : (
                     <div className="text-sm text-foreground">{renderWinnerText()}</div>
                 )}
-                <DialogFooter className="flex-col sm:flex-row gap-2">
-                    {__DEV__ && (
-                        <Button variant="secondary" onClick={handleFillPackageSelectionAutomatically} className="sm:mr-auto">
-                            <LocalizedText translationKey={'calendar.dialogs.new_winners.autofill_button'} />
-                        </Button>
-                    )}
-                    {activeStep === 0 && (
-                        <Button variant="destructive" onClick={handleDialogCancelClick}>
+                {activeStep === 0 ? (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <Button variant="outline" onClick={handleDialogCancelClick}>
                             <LocalizedText translationKey={'calendar.dialogs.new_winners.cancel_button'} />
                         </Button>
-                    )}
-                    <Button onClick={activeStep === 0 ? handleDialogNextPage : handleDialogClose}>
-                        <LocalizedText translationKey={activeStep === 0 ? 'calendar.dialogs.new_winners.accept_button' : 'calendar.dialogs.new_winners.finish_button'} />
-                    </Button>
-                </DialogFooter>
+                        {__DEV__ && (
+                            <Button variant="outline" onClick={handleFillPackageSelectionAutomatically}>
+                                <LocalizedText translationKey={'calendar.dialogs.new_winners.autofill_button'} />
+                            </Button>
+                        )}
+                        <span className="grow" />
+                        <Button className="px-7 text-base" onClick={handleDialogNextPage}>
+                            <LocalizedText translationKey={'calendar.dialogs.new_winners.accept_button'} />
+                        </Button>
+                    </div>
+                ) : (
+                    <DialogFooter>
+                        <Button onClick={handleDialogClose}>
+                            <LocalizedText translationKey={'calendar.dialogs.new_winners.finish_button'} />
+                        </Button>
+                    </DialogFooter>
+                )}
             </DialogContent>
         </Dialog>
     );

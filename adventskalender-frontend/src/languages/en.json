@@ -174,11 +174,12 @@
         },
         "dialogs": {
             "new_winners": {
-                "title": "New winner",
+                "title": "New winners",
+                "step": "Step {0} of 2 · {1}",
                 "title2": "🎄🎄🎄 Door No. {0} 🎄🎄🎄",
                 "title2_special1": "🎅🏻🎅🏽🎅🏾 Door No. {0} 🤶🏻🤶🏻🤶🏾",
                 "title2_special2": "🎄🎁🎅🏻🎅🏽🎅🏾 Door No. {0} 🤶🏻🤶🏻🤶🏾🎁🎄",
-                "text": "The following participants won on the selected day. Please select the corresponding packages for the winner and click on 'continue':",
+                "text": "The following participants won on the selected day. Please select the corresponding packages for the winners and click on 'Continue':",
                 "winner_paragraph_prefix": "The winners for",
                 "date_format": "EEEE, MMMM dd, yyyy",
                 "missing_package": "Please select a package.",

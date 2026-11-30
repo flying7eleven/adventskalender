@@ -175,10 +175,11 @@
         "dialogs": {
             "new_winners": {
                 "title": "Neue Gewinner:innen",
+                "step": "Schritt {0} von 2 · {1}",
                 "title2": "🎄🎄🎄 Türchen Nr. {0} 🎄🎄🎄",
                 "title2_special1": "🎅🏻🎅🏽🎅🏾 Türchen Nr. {0} (Nikolaus) 🤶🏻🤶🏻🤶🏾",
                 "title2_special2": "🎄🎁🎅🏻🎅🏽🎅🏾 Türchen Nr. {0} (Heiligabend) 🤶🏻🤶🏻🤶🏾🎁🎄",
-                "text": "Die folgenden Personen haben an dem ausgewählten Datum gewonnen. Bitte wähle die entsprechenden Pakete für die Personen aus und klicke auf 'weiter':",
+                "text": "Die folgenden Personen haben an dem ausgewählten Datum gewonnen. Bitte wähle die entsprechenden Pakete für die Personen aus und klicke auf 'Weiter':",
                 "winner_paragraph_prefix": "Die Gewinner:innen für",
                 "date_format": "EEEE 'den' dd. MMMM yyyy",
                 "missing_package": "Bitte ein Paket auswählen.",

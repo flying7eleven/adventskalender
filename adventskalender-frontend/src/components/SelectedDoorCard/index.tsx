@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { Gift, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { DoorBadge } from '../DoorBadge';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { getRaffleDate } from '../../utils/raffleDate';
 import { sortByPackage } from '../../utils/sortByPackage';
@@ -25,7 +26,7 @@ export const SelectedDoorCard = ({ day, winners, maxWinners, canPick, isPicking,
     return (
         <div className="flex flex-col gap-[18px] rounded-2xl border bg-card p-6">
             <div className="flex items-center gap-4">
-                <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-primary font-display text-[34px] font-bold text-primary-foreground">{day}</div>
+                <DoorBadge day={day} />
                 <div>
                     <h2 className="font-display text-2xl font-bold leading-tight">{localizationContext.translate('calendar.selected_door.title', [day])}</h2>
                     <p className="mt-0.5 text-muted-foreground">
