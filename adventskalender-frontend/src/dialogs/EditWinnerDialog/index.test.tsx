@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { vi, type Mock } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { Dispatch, SetStateAction } from 'react';
@@ -43,14 +43,15 @@ const dialogTree = (updateWinnerList: () => void, setDialogOpenStateFunction: Di
 
 const renderDialog = (updateWinnerList: () => void, setDialogOpenStateFunction: Dispatch<SetStateAction<boolean>>) => render(dialogTree(updateWinnerList, setDialogOpenStateFunction));
 
-const packageOfRow = (userName: string) => screen.getByText(userName).closest('tr')!.querySelector('button[role="combobox"]')!;
+const selectedPackageOf = (userName: string) =>
+    within(screen.getByRole('group', { name: `Package for ${userName}` }))
+        .queryAllByRole('button', { pressed: true })
+        .map((button) => button.textContent)
+        .join('');
 
-const selectPackageForUser = async (userName: string, optionName: string) => {
-    const user = userEvent.setup();
-    const row = screen.getByText(userName).closest('tr')!;
-    await user.click(row.querySelector('button[role="combobox"]')!);
-    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
-    await user.click(screen.getByRole('option', { name: optionName }));
+const selectPackageForUser = async (userName: string, letter: string) => {
+    const group = screen.getByRole('group', { name: `Package for ${userName}` });
+    await userEvent.setup().click(within(group).getByRole('button', { name: new RegExp(`^Package ${letter}`) }));
 };
 
 describe('EditWinnerDialog', () => {
@@ -71,8 +72,8 @@ describe('EditWinnerDialog', () => {
         renderDialog(vi.fn(), vi.fn());
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-        const firstRowCombobox = screen.getByText('Max Mustermann').closest('tr')!.querySelector('button[role="combobox"]')!;
-        expect(firstRowCombobox).toHaveTextContent('A');
+        expect(selectedPackageOf('Max Mustermann')).toBe('A');
+        expect(selectedPackageOf('Erika Musterfrau')).toBe('');
     });
 
     test('sends an empty package to the API when clearing the selection', async () => {
@@ -81,7 +82,7 @@ describe('EditWinnerDialog', () => {
         renderDialog(updateWinnerList, vi.fn());
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-        await selectPackageForUser('Max Mustermann', '-');
+        await selectPackageForUser('Max Mustermann', 'A');
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/1`, expect.objectContaining({ method: 'PUT' })));
         const [, init] = (global.fetch as Mock).mock.calls.find(([url]) => url === `${API_BACKEND_URL}/participants/1`)!;
@@ -109,8 +110,8 @@ describe('EditWinnerDialog', () => {
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
         rerender(dialogTree(vi.fn(), vi.fn(), { '1': 'B', '2': 'D' }));
 
-        expect(packageOfRow('Max Mustermann')).toHaveTextContent('B');
-        expect(packageOfRow('Erika Musterfrau')).toHaveTextContent('D');
+        expect(selectedPackageOf('Max Mustermann')).toBe('B');
+        expect(selectedPackageOf('Erika Musterfrau')).toBe('D');
     });
 
     test('keeps a successfully saved package until the package selections change', async () => {
@@ -120,13 +121,13 @@ describe('EditWinnerDialog', () => {
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
         await selectPackageForUser('Erika Musterfrau', 'C');
-        await waitFor(() => expect(packageOfRow('Erika Musterfrau')).toHaveTextContent('C'));
+        await waitFor(() => expect(selectedPackageOf('Erika Musterfrau')).toBe('C'));
 
         rerender(dialogTree(vi.fn(), vi.fn(), packageSelections));
-        expect(packageOfRow('Erika Musterfrau')).toHaveTextContent('C');
+        expect(selectedPackageOf('Erika Musterfrau')).toBe('C');
 
         rerender(dialogTree(vi.fn(), vi.fn(), { '1': 'A', '2': 'E' }));
-        expect(packageOfRow('Erika Musterfrau')).toHaveTextContent('E');
+        expect(selectedPackageOf('Erika Musterfrau')).toBe('E');
     });
 
     test('keeps both selections when two packages are selected before the first request finishes', async () => {
@@ -146,7 +147,7 @@ describe('EditWinnerDialog', () => {
         await waitFor(() => expect(pendingPuts).toHaveLength(2));
         pendingPuts.forEach((resolve) => resolve());
 
-        await waitFor(() => expect(packageOfRow('Erika Musterfrau')).toHaveTextContent('C'));
-        expect(packageOfRow('Max Mustermann')).toHaveTextContent('B');
+        await waitFor(() => expect(selectedPackageOf('Erika Musterfrau')).toBe('C'));
+        expect(selectedPackageOf('Max Mustermann')).toBe('B');
     });
 });

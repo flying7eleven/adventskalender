@@ -54,12 +54,7 @@ describe('WinnerCard', () => {
         await user.click(screen.getByRole('button', { name: English.winners.cards.winners.button_edit }));
 
         const dialog = await screen.findByRole('dialog');
-        const firstRowCombobox = within(dialog)
-            .getAllByText('Max Mustermann')
-            .map((element) => element.closest('tr'))
-            .find((row) => row !== null)!
-            .querySelector('button[role="combobox"]')!;
-        expect(firstRowCombobox).toHaveTextContent('A');
+        expect(within(within(dialog).getByRole('group', { name: 'Package for Max Mustermann' })).getByRole('button', { pressed: true })).toHaveTextContent('A');
     });
 
     test('preselects the updated packages after the winner list changes', async () => {
@@ -75,14 +70,9 @@ describe('WinnerCard', () => {
         await user.click(screen.getByRole('button', { name: English.winners.cards.winners.button_edit }));
 
         const dialog = await screen.findByRole('dialog');
-        const comboboxOf = (userName: string) =>
-            within(dialog)
-                .getAllByText(userName)
-                .map((element) => element.closest('tr'))
-                .find((row) => row !== null)!
-                .querySelector('button[role="combobox"]')!;
-        expect(comboboxOf('Max Mustermann')).toHaveTextContent('B');
-        expect(comboboxOf('Erika Musterfrau')).toHaveTextContent('C');
+        const selectedPackageOf = (userName: string) => within(within(dialog).getByRole('group', { name: `Package for ${userName}` })).getByRole('button', { pressed: true });
+        expect(selectedPackageOf('Max Mustermann')).toHaveTextContent('B');
+        expect(selectedPackageOf('Erika Musterfrau')).toHaveTextContent('C');
     });
 
     test('opens the view dialog with the named view button', async () => {
