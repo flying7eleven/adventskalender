@@ -141,7 +141,8 @@ describe('LoginView sign in', () => {
         await act(async () => resolveToken(jsonResponse({}, 401)));
 
         await waitFor(() => expect(submitButton).toBeEnabled());
-        expect(toast.error).toHaveBeenCalledWith(English.login.alerts.failed_login.message, expect.anything());
+        expect(screen.getByRole('alert')).toHaveTextContent(English.login.alerts.failed_login.message);
+        expect(toast.error).not.toHaveBeenCalled();
     });
 
     test('enables the submit button again after a rate limited attempt', async () => {
@@ -150,7 +151,7 @@ describe('LoginView sign in', () => {
 
         await submitCredentials(userEvent.setup());
 
-        await waitFor(() => expect(toast.warning).toHaveBeenCalledWith(English.login.alerts.rate_limited.message.replace('{0}', '7'), expect.anything()));
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.login.alerts.rate_limited.message.replace('{0}', '7'));
         expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
     });
 
@@ -161,9 +162,25 @@ describe('LoginView sign in', () => {
 
         await submitCredentials(userEvent.setup());
 
-        await waitFor(() => expect(toast.error).toHaveBeenCalledWith(English.login.alerts.unexpected_error.message, expect.anything()));
-        expect(toast.error).not.toHaveBeenCalledWith(English.login.alerts.failed_login.message, expect.anything());
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.login.alerts.unexpected_error.message);
+        expect(screen.getByRole('alert')).not.toHaveTextContent(English.login.alerts.failed_login.message);
         expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
         expect(screen.queryByTestId('location')).not.toBeInTheDocument();
+    });
+
+    test('replaces the alert of a failed attempt with the outcome of the next attempt', async () => {
+        let tokenStatus = 401;
+        mockFetch(() => Promise.resolve(jsonResponse(tokenStatus === 200 ? { username: 'test', expires_in: 3600 } : {}, tokenStatus)));
+        renderLoginView();
+        const user = userEvent.setup();
+
+        await submitCredentials(user);
+        expect(await screen.findByRole('alert')).toBeInTheDocument();
+
+        tokenStatus = 500;
+        await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+        await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(English.login.alerts.unexpected_error.message));
+        expect(tokenCalls()).toHaveLength(2);
     });
 });

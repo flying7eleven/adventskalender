@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Navigate, useLocation, useNavigate, type Location, type To } from 'react-router';
 import { useAuthentication } from '../../hooks/useAuthentication';
-import { toast } from 'sonner';
+import { CircleAlert } from 'lucide-react';
 import { LocalizedText } from '../../components/LocalizedText';
 import { LoginDoorPanel } from '../../components/LoginDoorPanel';
 import { BrandStar } from '../../components/BrandStar';
@@ -21,6 +21,7 @@ export const LoginView = () => {
 
     const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
     const signinPending = useRef<boolean>(false);
+    const [alertMessage, setAlertMessage] = useState<string | null>(null);
 
     const usernameField = useRef<HTMLInputElement>(null);
     const passwordField = useRef<HTMLInputElement>(null);
@@ -40,6 +41,7 @@ export const LoginView = () => {
         }
         signinPending.current = true;
         setIsSigningIn(true);
+        setAlertMessage(null);
 
         // try to authenticate against the API backend
         auth.signin(usernameField?.current?.value || '', passwordField?.current?.value || '', {
@@ -55,23 +57,16 @@ export const LoginView = () => {
             },
             onInvalidCredentials: () => {
                 finishSignin();
-                toast.error(localizationContext.translate('login.alerts.failed_login.message'), {
-                    duration: 6000,
-                });
+                setAlertMessage(localizationContext.translate('login.alerts.failed_login.message'));
             },
             onRateLimited: (waitTimeSeconds: number) => {
                 finishSignin();
                 // Rate limit hit - show user how long to wait (Retry-After seconds from the backend)
-                const rateLimitMessage = localizationContext.translate('login.alerts.rate_limited.message', [waitTimeSeconds]);
-                toast.warning(rateLimitMessage, {
-                    duration: 10000,
-                });
+                setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message', [waitTimeSeconds]));
             },
             onError: () => {
                 finishSignin();
-                toast.error(localizationContext.translate('login.alerts.unexpected_error.message'), {
-                    duration: 6000,
-                });
+                setAlertMessage(localizationContext.translate('login.alerts.unexpected_error.message'));
             },
         });
     };
@@ -92,6 +87,12 @@ export const LoginView = () => {
                     <h1 className="mt-3 font-display text-[44px] font-bold leading-[1.05]">
                         <LocalizedText translationKey={'login.headlines.signin'} />
                     </h1>
+                    {alertMessage && (
+                        <div role="alert" className="flex gap-2.5 rounded-[10px] border border-alert-border bg-alert px-3.5 py-3 text-sm text-alert-foreground">
+                            <CircleAlert aria-hidden="true" className="mt-px size-[18px] shrink-0" />
+                            <span>{alertMessage}</span>
+                        </div>
+                    )}
                     <div className="flex flex-col gap-1.5">
                         <Label htmlFor="username">
                             <LocalizedText translationKey={'login.form.username_field_label'} />
