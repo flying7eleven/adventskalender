@@ -125,7 +125,7 @@ describe('SettingsView password change', () => {
     test('hides the strength meter when the new password is cleared', async () => {
         renderView();
         fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'correct horse battery staple' } });
-        await waitFor(() => expect(screen.getByText('Strength: Strong')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('img', { name: /^Password strength: Strong/ })).toBeInTheDocument());
 
         fireEvent.change(screen.getByLabelText('New password'), { target: { value: '' } });
 
@@ -150,7 +150,7 @@ describe('SettingsView password change', () => {
         fireEvent.change(screen.getByLabelText('New password'), { target: { value: fourEmoji } });
         fireEvent.change(screen.getByLabelText('Repeat password'), { target: { value: fourEmoji } });
 
-        await waitFor(() => expect(screen.getByText('Strength: Strong')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('img', { name: /^Password strength: Strong/ })).toBeInTheDocument());
         expect(screen.getByRole('button', { name: 'Change password' })).toBeDisabled();
     });
 
@@ -161,7 +161,7 @@ describe('SettingsView password change', () => {
         fireEvent.change(screen.getByLabelText('New password'), { target: { value: tooLongPassword } });
         fireEvent.change(screen.getByLabelText('Repeat password'), { target: { value: tooLongPassword } });
 
-        await waitFor(() => expect(screen.getByText('Strength: Strong')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('img', { name: /^Password strength: Strong/ })).toBeInTheDocument());
         expect(screen.getByRole('alert')).toHaveTextContent(English.settings.cards.password.errors.password_too_long);
         expect(screen.getByLabelText('New password')).toHaveAttribute('aria-invalid', 'true');
         expect(screen.getByRole('button', { name: 'Change password' })).toBeDisabled();

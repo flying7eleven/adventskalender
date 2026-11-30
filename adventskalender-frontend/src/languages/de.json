@@ -91,6 +91,7 @@
                 },
                 "strength": {
                     "label": "Stärke:",
+                    "meter_label": "Passwortstärke: {0}, {1} von {2}",
                     "very_weak": "Sehr schwach",
                     "weak": "Schwach",
                     "fair": "Ausreichend",
