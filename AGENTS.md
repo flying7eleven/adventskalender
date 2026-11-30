@@ -15,4 +15,3 @@
 
 - Colors come from the tokens in `adventskalender-frontend/src/index.css`: `:root` holds the light theme, `.dark` the dark theme, and `@theme inline` exposes them as Tailwind classes (`bg-card`, `text-gold-ink`, `border-border-subtle`, …). Components use these classes, never hex values or Tailwind palette colors, so both themes stay in sync.
 - Fonts are bundled through the `@fontsource-variable` packages, since the CSP allows only `font-src 'self'`. `font-display` (Bricolage Grotesque) is for headings and numbers, `font-sans` (Instrument Sans) for everything else.
-- In local development (`npm start`) the frontend calls the backend at `localhost:5479`, a different origin, so the browser hides response headers that are not CORS-safelisted, such as `Retry-After`. Production serves frontend and API from one origin, where they are readable.
