@@ -8,7 +8,6 @@ import { RequireAuthentication } from '../RequireAuthentication';
 import { AuthenticatedView } from '../../views/AuthenticatedView';
 import { CalendarView } from '../../views/CalendarView';
 import { PastWinnersView } from '../../views/PastWinnersView';
-import { VersionView } from '../../views/VersionView';
 import { SettingsView } from '../../views/SettingsView';
 import { LoginView } from '../../views/LoginView';
 import { Toaster } from '@/components/ui/sonner';
@@ -39,14 +38,7 @@ export const App = () => {
                                     }
                                 />
                                 <Route path="/calendar" element={<Navigate to="/winners" replace />} />
-                                <Route
-                                    path="/version"
-                                    element={
-                                        <RequireAuthentication>
-                                            <AuthenticatedView content={<VersionView />} />
-                                        </RequireAuthentication>
-                                    }
-                                />
+                                <Route path="/version" element={<Navigate to="/settings" replace />} />
                                 <Route
                                     path="/settings"
                                     element={

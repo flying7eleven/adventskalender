@@ -3,8 +3,7 @@
         "navigation": {
             "dashboard": "Neue Gewinner:innen ziehen",
             "calendar": "Vergangene Gewinner:innen",
-            "settings": "Einstellungen",
-            "version": "Versionsinformation"
+            "settings": "Einstellungen"
         },
         "theme_toggle": {
             "switch_to_light": "Zum hellen Design wechseln",

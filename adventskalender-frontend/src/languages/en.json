@@ -3,8 +3,7 @@
         "navigation": {
             "dashboard": "Pick new winners",
             "calendar": "List of past winners",
-            "settings": "Settings",
-            "version": "Version information"
+            "settings": "Settings"
         },
         "theme_toggle": {
             "switch_to_light": "Switch to light theme",

@@ -17,6 +17,10 @@ vi.mock('zxcvbn', () => ({
     default: vi.fn(() => ({ score: 4, feedback: { warning: '', suggestions: [] } })),
 }));
 
+vi.mock('../../components/VersionDetails', () => ({
+    VersionDetails: () => <section aria-label="version details" />,
+}));
+
 import zxcvbn from 'zxcvbn';
 import { API_BACKEND_URL } from '../../api';
 
@@ -189,5 +193,14 @@ describe('SettingsView password change', () => {
         fireEvent.submit(screen.getByRole('button', { name: 'Change password' }).closest('form')!);
 
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('42 seconds'), expect.anything()));
+    });
+});
+
+describe('SettingsView version information', () => {
+    test('shows the version details next to the password change', () => {
+        renderView();
+
+        expect(screen.getByRole('region', { name: 'version details' })).toBeInTheDocument();
+        expect(screen.getByLabelText('Current password')).toBeInTheDocument();
     });
 });

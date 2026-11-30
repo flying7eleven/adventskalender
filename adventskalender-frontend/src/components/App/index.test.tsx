@@ -98,4 +98,13 @@ describe('App routing', () => {
         expect(await screen.findByText(English.winners.empty)).toBeInTheDocument();
         await waitFor(() => expect(window.location.pathname).toBe('/winners'));
     });
+
+    test('redirects the former version address /version to the settings with the version information', async () => {
+        mockBackend({ authenticated: true });
+        openApp('/version');
+
+        expect(await screen.findByText(English.version.card.headline)).toBeInTheDocument();
+        expect(screen.getByLabelText(English.settings.cards.password.labels.password_current)).toBeInTheDocument();
+        await waitFor(() => expect(window.location.pathname).toBe('/settings'));
+    });
 });

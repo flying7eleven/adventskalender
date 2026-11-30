@@ -9,6 +9,7 @@ import { ApiResponseError, apiFetch } from '../../api';
 import { PasswordChangedDialog } from '../../dialogs/PasswordChangedDialog';
 import { PasswordNotChangedDialog } from '../../dialogs/PasswordNotChangedDialog';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
+import { VersionDetails } from '../../components/VersionDetails';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -196,6 +197,7 @@ export const SettingsView = () => {
                     </Card>
                 </div>
             </form>
+            <VersionDetails />
         </>
     );
 };

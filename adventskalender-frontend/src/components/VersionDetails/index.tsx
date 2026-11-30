@@ -4,11 +4,11 @@ import { API_BACKEND_URL, ApiAuthExpiredError, apiFetch, VersionInformation, MAX
 import packageJson from '../../../package.json';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { LocalizedText } from '../../components/LocalizedText';
+import { LocalizedText } from '../LocalizedText';
 import { VersionInformationSchema, AuditEventCountSchema } from '../../schemas';
 import { useAuthentication } from '../../hooks/useAuthentication';
 
-export const VersionView = () => {
+export const VersionDetails = () => {
     const [backendVersionInformation, setBackendVersionInformation] = useState<VersionInformation>({
         backend_version: 'unknown',
         backend_arch: 'unknown',

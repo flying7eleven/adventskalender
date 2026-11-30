@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { vi, type Mock } from 'vitest';
-import { VersionView } from './index';
+import { VersionDetails } from './index';
 import { MemoryRouter } from 'react-router';
 import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
@@ -12,13 +12,13 @@ const renderView = () =>
         <MemoryRouter>
             <AuthenticationProvider>
                 <LocalizationProvider resources={{ english: English, german: English }}>
-                    <VersionView />
+                    <VersionDetails />
                 </LocalizationProvider>
             </AuthenticationProvider>
         </MemoryRouter>
     );
 
-describe('VersionView', () => {
+describe('VersionDetails', () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });

@@ -1,7 +1,7 @@
 import { useState, useContext, ReactElement, useEffect, useRef } from 'react';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { useLocation, useNavigate } from 'react-router';
-import { LayoutDashboard, Calendar, Settings, Info } from 'lucide-react';
+import { LayoutDashboard, Calendar, Settings } from 'lucide-react';
 import { LocalizedText } from '../../components/LocalizedText';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { sessionManager } from '../../utils/SessionManager';
@@ -31,10 +31,6 @@ export const AuthenticatedView = (props: Props) => {
 
     const onClickOnCalendar = () => {
         navigate('/winners');
-    };
-
-    const onClickOnVersion = () => {
-        navigate('/version');
     };
 
     const onClickSettings = () => {
@@ -130,13 +126,6 @@ export const AuthenticatedView = (props: Props) => {
             label: localizationContext.translate('global.navigation.settings'),
             onClick: onClickSettings,
             selected: isSelected('/settings'),
-        },
-        {
-            key: 'Version',
-            icon: <Info className="h-5 w-5" />,
-            label: localizationContext.translate('global.navigation.version'),
-            onClick: onClickOnVersion,
-            selected: isSelected('/version'),
         },
     ];
 
