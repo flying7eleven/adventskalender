@@ -1,0 +1,53 @@
+import { useContext } from 'react';
+import { format, parse } from 'date-fns';
+import { DialogTitle } from '@/components/ui/dialog';
+import { BrandStar } from '../BrandStar';
+import { LocalizationContext } from '../../provider/LocalizationContext';
+import { sortByPackage } from '../../utils/sortByPackage';
+import type { WinnerInformation } from '../../api';
+
+interface Props {
+    date: string;
+    winners: WinnerInformation[];
+}
+
+const SPECIAL_DAYS = [6, 24];
+
+export const WinnerReveal = ({ date, winners }: Props) => {
+    const localizationContext = useContext(LocalizationContext);
+    const winningDate = parse(date, 'yyyy-MM-dd', new Date());
+    const day = winningDate.getDate();
+    const formattedDate = format(winningDate, localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale });
+
+    return (
+        <div className="flex flex-col items-center gap-7 pt-4 text-center">
+            <div className="flex flex-col items-center gap-2">
+                <BrandStar filled className="size-9" />
+                {SPECIAL_DAYS.includes(day) && (
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{localizationContext.translate(`calendar.reveal.special_days.${day}`)}</p>
+                )}
+                <DialogTitle className="text-[clamp(44px,9vw,84px)] leading-none text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
+                <p className="text-[17px] text-muted-foreground">{`${localizationContext.translate('calendar.dialogs.new_winners.winner_paragraph_prefix')} ${formattedDate}`}</p>
+            </div>
+            {winners.length > 0 && (
+                <ul className="flex w-full flex-col gap-2">
+                    {sortByPackage(winners, (winner) => winner.presentIdentifier).map((winner) => (
+                        <li key={winner.id} className="flex items-center gap-4 rounded-xl bg-raised py-2.5 pr-4 pl-2.5 text-left">
+                            <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-primary font-display text-2xl font-bold text-primary-foreground">
+                                {winner.presentIdentifier || '–'}
+                            </span>
+                            <span className="font-display text-[clamp(20px,3.4vw,28px)] font-medium">
+                                {winner.firstName} {winner.lastName}
+                            </span>
+                            <span className="ml-auto text-[13px] text-muted-foreground">
+                                {winner.presentIdentifier
+                                    ? localizationContext.translate('calendar.selected_door.package', [winner.presentIdentifier])
+                                    : localizationContext.translate('calendar.selected_door.no_package')}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+};

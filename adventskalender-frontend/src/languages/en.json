@@ -195,6 +195,7 @@
                 "cancel_button": "Cancel",
                 "autofill_button": "Select automatically",
                 "finish_button": "Finish",
+                "back_button": "Back to packages",
                 "error_unpick": "The winners could not be removed. Please try again.",
                 "error_package_taken": "This package is already taken on that day. Please select another one.",
                 "error_loading_winners": "The winners of this day could not be loaded."
@@ -222,6 +223,12 @@
             "package": "Package {0}",
             "no_package": "No package",
             "open_slot": "Open slot"
+        },
+        "reveal": {
+            "special_days": {
+                "6": "St. Nicholas",
+                "24": "Christmas Eve"
+            }
         },
         "doors": {
             "weekday_format": "EEE",

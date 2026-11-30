@@ -195,6 +195,7 @@
                 "cancel_button": "Abbrechen",
                 "autofill_button": "Automatisch auswählen",
                 "finish_button": "Fertig",
+                "back_button": "Zurück zu den Paketen",
                 "error_unpick": "Die Gewinner:innen konnten nicht entfernt werden. Bitte versuche es erneut.",
                 "error_package_taken": "Dieses Paket ist an diesem Tag bereits vergeben. Bitte wähle ein anderes.",
                 "error_loading_winners": "Die Gewinner:innen dieses Tages konnten nicht geladen werden."
@@ -222,6 +223,12 @@
             "package": "Paket {0}",
             "no_package": "Kein Paket",
             "open_slot": "Noch offen"
+        },
+        "reveal": {
+            "special_days": {
+                "6": "Nikolaus",
+                "24": "Heiligabend"
+            }
         },
         "doors": {
             "weekday_format": "EEEEEE",

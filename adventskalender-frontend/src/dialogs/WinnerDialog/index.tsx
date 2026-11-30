@@ -1,9 +1,9 @@
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { LocalizedText } from '../../components/LocalizedText';
 import { DoorBadge } from '../../components/DoorBadge';
 import { PackagePicker } from '../../components/PackagePicker';
-import { SpecialTextItem, WinnerSummary } from '../../components/WinnerSummary';
+import { WinnerReveal } from '../../components/WinnerReveal';
 import { useContext, useState } from 'react';
 import { format, parse } from 'date-fns';
 import { useAuthentication } from '../../hooks/useAuthentication';
@@ -192,27 +192,15 @@ export const WinnerDialog = (props: Props) => {
         }
     };
 
-    const renderWinnerText = () => {
-        if (fetchError) {
-            return (
-                <span className="text-destructive">
-                    <LocalizedText translationKey={'calendar.dialogs.new_winners.error_loading_winners'} />
-                </span>
-            );
-        }
-
-        const summarizedWinners: WinnerInformation[] =
-            fetchedWinners.length > 0
-                ? fetchedWinners.map((winner) => ({ id: winner.id, firstName: winner.first_name, lastName: winner.last_name, presentIdentifier: winner.present_identifier }))
-                : remainingWinners.map((winner) => ({ ...winner, presentIdentifier: packageSelections[winner.id] }));
-
-        return <WinnerSummary date={props.date} winners={summarizedWinners} />;
-    };
+    const summarizedWinners: WinnerInformation[] =
+        fetchedWinners.length > 0
+            ? fetchedWinners.map((winner) => ({ id: winner.id, firstName: winner.first_name, lastName: winner.last_name, presentIdentifier: winner.present_identifier }))
+            : remainingWinners.map((winner) => ({ ...winner, presentIdentifier: packageSelections[winner.id] }));
 
     return (
         <Dialog open={props.isOpen} onOpenChange={(open) => !open && (activeStep === 0 ? handleDialogCancelClick() : handleDialogClose())}>
             <DialogContent
-                className="max-h-[90vh] max-w-[720px] overflow-y-auto"
+                className={cn('max-h-[90vh] max-w-[720px] overflow-y-auto', activeStep === 1 && 'border-[1.5px] border-primary')}
                 onEscapeKeyDown={(event) => event.preventDefault()}
                 onPointerDownOutside={(event) => event.preventDefault()}
                 onInteractOutside={(event) => event.preventDefault()}
@@ -235,11 +223,7 @@ export const WinnerDialog = (props: Props) => {
                         </DialogDescription>
                     </DialogHeader>
                 ) : (
-                    <DialogHeader>
-                        <DialogTitle>
-                            <SpecialTextItem date={props.date} />
-                        </DialogTitle>
-                    </DialogHeader>
+                    <WinnerReveal date={props.date} winners={fetchError ? [] : summarizedWinners} />
                 )}
                 {activeStep === 0 ? (
                     <ul className="flex flex-col gap-2">
@@ -283,7 +267,11 @@ export const WinnerDialog = (props: Props) => {
                         })}
                     </ul>
                 ) : (
-                    <div className="text-sm text-foreground">{renderWinnerText()}</div>
+                    fetchError && (
+                        <p role="alert" className="text-center text-destructive">
+                            <LocalizedText translationKey={'calendar.dialogs.new_winners.error_loading_winners'} />
+                        </p>
+                    )
                 )}
                 {activeStep === 0 ? (
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -301,11 +289,14 @@ export const WinnerDialog = (props: Props) => {
                         </Button>
                     </div>
                 ) : (
-                    <DialogFooter>
-                        <Button onClick={handleDialogClose}>
+                    <div className="flex flex-wrap justify-center gap-2.5">
+                        <Button variant="outline" onClick={() => setActiveStep(0)}>
+                            <LocalizedText translationKey={'calendar.dialogs.new_winners.back_button'} />
+                        </Button>
+                        <Button className="px-8 text-base" onClick={handleDialogClose}>
                             <LocalizedText translationKey={'calendar.dialogs.new_winners.finish_button'} />
                         </Button>
-                    </DialogFooter>
+                    </div>
                 )}
             </DialogContent>
         </Dialog>

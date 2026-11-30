@@ -145,8 +145,8 @@ describe('WinnerDialog', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         await waitFor(() => expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument());
-        expect(screen.getByText(/\(6\)/)).toBeInTheDocument();
-        expect(screen.queryByText(/6__/)).not.toBeInTheDocument();
+        expect(screen.getByText('First1 Last1').closest('li')).toHaveTextContent(English.calendar.selected_door.no_package);
+        expect(screen.getByText('First2 Last2').closest('li')).toHaveTextContent('Package B');
     });
 
     test('disables the packages of earlier winners of the day and of the other new winners', async () => {
@@ -237,6 +237,26 @@ describe('WinnerDialog', () => {
 
         expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    });
+
+    test('presents the door of the new winners on the summary step', async () => {
+        renderDialog(vi.fn());
+
+        await goToSecondStep();
+
+        expect(screen.getByRole('dialog', { name: 'Door No. 6' })).toBeInTheDocument();
+        expect(screen.getByText(English.calendar.reveal.special_days['6'])).toBeInTheDocument();
+    });
+
+    test('goes back to the packages with the selections kept', async () => {
+        renderDialog(vi.fn());
+        await goToSecondStep();
+
+        fireEvent.click(screen.getByRole('button', { name: English.calendar.dialogs.new_winners.back_button }));
+
+        expect(await screen.findByRole('button', { name: 'Continue' })).toBeInTheDocument();
+        expect(packageButton('First1 Last1', 'A')).toHaveAttribute('aria-pressed', 'true');
+        expect(packageButton('First5 Last5', 'E')).toHaveAttribute('aria-pressed', 'true');
     });
 
     test.each([
