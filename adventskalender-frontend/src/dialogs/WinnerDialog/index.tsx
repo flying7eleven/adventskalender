@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router';
 import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, WinnerInformation } from '../../api.ts';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { Participant, ParticipantSchema } from '../../schemas';
+import { getPackageLetters } from '../../utils/packages';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
@@ -39,9 +40,7 @@ export const WinnerDialog = (props: Props) => {
     const [isRevealed, setIsRevealed] = useState<boolean>(false);
     const [savingWinnerIds, setSavingWinnerIds] = useState<number[]>([]);
     const remainingWinners = props.winner.filter((currentWinner) => !unpickedWinnerIds.includes(currentWinner.id));
-    const USABLE_PACKAGE_ALPHABET = Array.from(Array(MAX_WINNERS_PER_DAY))
-        .map((_, i) => i + 65)
-        .map((x) => String.fromCharCode(x));
+    const USABLE_PACKAGE_ALPHABET = getPackageLetters(MAX_WINNERS_PER_DAY);
     const winningDate = parse(props.date, 'yyyy-MM-dd', new Date());
     const formattedWinningDate = format(winningDate, localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale });
 

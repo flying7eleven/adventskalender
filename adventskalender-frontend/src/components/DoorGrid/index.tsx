@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { LocalizationContext } from '../../provider/LocalizationContext';
-import { FIRST_RAFFLE_DAY, getRaffleDate, isRaffleToday, LAST_RAFFLE_DAY } from '../../utils/raffleDate';
+import { getRaffleDate, isRaffleToday, RAFFLE_DAYS } from '../../utils/raffleDate';
 
 interface Props {
     selectedDay: number;
@@ -10,8 +10,6 @@ interface Props {
     maxWinners: number;
     onSelectDay: (day: number) => void;
 }
-
-const RAFFLE_DAYS = Array.from({ length: LAST_RAFFLE_DAY - FIRST_RAFFLE_DAY + 1 }, (_, index) => FIRST_RAFFLE_DAY + index);
 
 export const DoorGrid = ({ selectedDay, winnerCounts, maxWinners, onSelectDay }: Props) => {
     const localizationContext = useContext(LocalizationContext);

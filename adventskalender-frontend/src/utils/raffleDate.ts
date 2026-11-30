@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 const DECEMBER = 11;
 export const FIRST_RAFFLE_DAY = 1;
 export const LAST_RAFFLE_DAY = 24;
+export const RAFFLE_DAYS = Array.from({ length: LAST_RAFFLE_DAY - FIRST_RAFFLE_DAY + 1 }, (_, index) => FIRST_RAFFLE_DAY + index);
 
 export const getRaffleYear = () => new Date().getFullYear();
 

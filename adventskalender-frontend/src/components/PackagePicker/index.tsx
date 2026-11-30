@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { cn } from '@/lib/utils';
 import { LocalizationContext } from '../../provider/LocalizationContext';
+import { getPackageLetters } from '../../utils/packages';
 
 interface Props {
     winnerName: string;
@@ -13,7 +14,7 @@ interface Props {
 
 export const PackagePicker = ({ winnerName, packageCount, selectedPackage, takenPackages, disabled = false, onSelect }: Props) => {
     const localizationContext = useContext(LocalizationContext);
-    const packages = Array.from({ length: packageCount }, (_, index) => String.fromCharCode(65 + index));
+    const packages = getPackageLetters(packageCount);
 
     return (
         <div role="group" aria-label={localizationContext.translate('global.package_picker.group_label', [winnerName])} className="flex gap-1.5">

@@ -12,7 +12,7 @@ import { UnknownErrorDialog } from '../../dialogs/UnknownErrorDialog';
 import { toast } from 'sonner';
 import { NoParticipantsErrorDialog } from '../../dialogs/NoParticipantsErrorDialog';
 import { ParticipantCountSchema, ParticipantArraySchema } from '../../schemas';
-import { FIRST_RAFFLE_DAY, formatRaffleDay, getDefaultRaffleDay, getRaffleYear, LAST_RAFFLE_DAY } from '../../utils/raffleDate';
+import { formatRaffleDay, getDefaultRaffleDay, getRaffleYear, RAFFLE_DAYS } from '../../utils/raffleDate';
 
 export const CalendarView = () => {
     const [participantCount, setParticipantCount] = useState<ParticipantCount | null>(null);
@@ -143,10 +143,7 @@ export const CalendarView = () => {
         pickMultipleNewWinner(winnersOnSelectedDay);
     };
 
-    const winnerCounts: Partial<Record<number, number>> = {};
-    for (let day = FIRST_RAFFLE_DAY; day <= LAST_RAFFLE_DAY; day++) {
-        winnerCounts[day] = winnersByDate?.[formatRaffleDay(day)]?.length ?? 0;
-    }
+    const winnerCounts = Object.fromEntries(RAFFLE_DAYS.map((day) => [day, winnersByDate?.[formatRaffleDay(day)]?.length ?? 0]));
 
     return (
         <>

@@ -1,9 +1,7 @@
 import { useContext } from 'react';
 import { cn } from '@/lib/utils';
 import { LocalizationContext } from '../../provider/LocalizationContext';
-import { FIRST_RAFFLE_DAY, getRaffleDate, isRaffleToday, LAST_RAFFLE_DAY } from '../../utils/raffleDate';
-
-const RAFFLE_DAYS = Array.from({ length: LAST_RAFFLE_DAY - FIRST_RAFFLE_DAY + 1 }, (_, index) => FIRST_RAFFLE_DAY + index);
+import { getRaffleDate, isRaffleToday, RAFFLE_DAYS } from '../../utils/raffleDate';
 
 export const LoginDoorPanel = () => {
     const localizationContext = useContext(LocalizationContext);
