@@ -8,6 +8,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
     const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [expiresIn, setExpiresIn] = useState<number | null>(null);
+    const [hasSessionExpired, setHasSessionExpired] = useState<boolean>(false);
 
     // Check authentication status on mount by calling /auth/me
     useEffect(() => {
@@ -37,6 +38,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
             (sessionInformation) => {
                 setExpiresIn(sessionInformation.expires_in);
                 setIsAuthenticated(true);
+                setHasSessionExpired(false);
                 callbacks.onSuccess();
             },
             (error: unknown) => {
@@ -54,17 +56,25 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
         );
     };
 
-    const signoutLocally = (callback: VoidFunction) => {
+    const signoutLocally = () => {
         setIsAuthenticated(false);
         setExpiresIn(null);
-        callback();
+    };
+
+    // the backend already ended the session, so only the local state is cleared; the login page names the expiry
+    const expireSession = () => {
+        setHasSessionExpired(true);
+        signoutLocally();
     };
 
     const signout = (callback: VoidFunction) => {
         apiFetch('/auth/logout', { method: 'POST' })
             // Even if logout fails, clear local state
             .catch(() => undefined)
-            .then(() => signoutLocally(callback));
+            .then(() => {
+                signoutLocally();
+                callback();
+            });
     };
 
     const refresh = useCallback((successCallback: (expiresIn: number) => void, failCallback: VoidFunction) => {
@@ -78,7 +88,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
             });
     }, []);
 
-    const value = { isAuthenticated, isLoading, expiresIn, signin, signout, signoutLocally, refresh };
+    const value = { isAuthenticated, isLoading, expiresIn, hasSessionExpired, signin, signout, expireSession, refresh };
 
     return <AuthenticationContext.Provider value={value}>{children}</AuthenticationContext.Provider>;
 };

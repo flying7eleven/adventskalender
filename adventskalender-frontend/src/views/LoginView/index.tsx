@@ -21,7 +21,7 @@ export const LoginView = () => {
 
     const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
     const signinPending = useRef<boolean>(false);
-    const [alertMessage, setAlertMessage] = useState<string | null>(null);
+    const [alertMessage, setAlertMessage] = useState<string | null>(() => (auth.hasSessionExpired ? localizationContext.translate('session.expired.message') : null));
     const [retrySeconds, setRetrySeconds] = useState<number>(0);
     const isRateLimited = retrySeconds > 0;
 

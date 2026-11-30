@@ -1,13 +1,11 @@
-import { useState, useContext, ReactElement, useEffect, useRef } from 'react';
+import { useState, ReactElement, useEffect, useRef } from 'react';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { useNavigate } from 'react-router';
-import { LocalizationContext } from '../../provider/LocalizationContext';
 import { sessionManager } from '../../utils/SessionManager';
 import { SessionExpiryWarningDialog } from '../../dialogs/SessionExpiryWarningDialog';
 import { AppHeader } from '../../components/AppHeader';
 import { apiFetch } from '../../api';
 import { SessionInformationSchema } from '../../schemas';
-import { toast } from 'sonner';
 
 interface Props {
     content: ReactElement;
@@ -17,7 +15,6 @@ export const AuthenticatedView = (props: Props) => {
     const [showExpiryWarning, setShowExpiryWarning] = useState<boolean>(false);
     const auth = useAuthentication();
     const navigate = useNavigate();
-    const localizationContext = useContext(LocalizationContext);
 
     const sessionExpiredRef = useRef(false);
 
@@ -31,9 +28,9 @@ export const AuthenticatedView = (props: Props) => {
             return;
         }
         sessionExpiredRef.current = true;
-        toast.error(localizationContext.translate('session.expired.message'), { duration: 10000 });
         sessionManager.stopMonitoring();
-        auth.signoutLocally(() => navigate('/login'));
+        // RequireAuthentication sends the user to the login page, which names the expired session
+        auth.expireSession();
     };
 
     const recheckSession = () => {

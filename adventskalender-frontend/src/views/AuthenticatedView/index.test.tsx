@@ -9,9 +9,10 @@ vi.mock('sonner', () => ({
 
 import { toast } from 'sonner';
 import { AuthenticatedView } from './index';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { RequireAuthentication } from '../../components/RequireAuthentication';
 import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
+import { useAuthentication } from '../../hooks/useAuthentication';
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import { API_BACKEND_URL } from '../../api';
@@ -22,6 +23,12 @@ const now = Date.now();
 
 const mockFetchWith = (impl: (url: string) => { status: number; ok: boolean; json: () => Promise<unknown>; headers?: Record<string, string> }) => {
     global.fetch = vi.fn().mockImplementation((url: string) => Promise.resolve(impl(url) as unknown as Response));
+};
+
+const LoginProbe = () => {
+    const { hasSessionExpired } = useAuthentication();
+    const state = useLocation().state as { from?: { pathname: string } } | null;
+    return <div>{`login page: ${hasSessionExpired ? 'session_expired' : 'no reason'} from ${state?.from?.pathname ?? 'nowhere'}`}</div>;
 };
 
 const renderView = () =>
@@ -38,7 +45,7 @@ const renderView = () =>
                                 </RequireAuthentication>
                             }
                         />
-                        <Route path="/login" element={<div>login page</div>} />
+                        <Route path="/login" element={<LoginProbe />} />
                     </Routes>
                 </LocalizationProvider>
             </AuthenticationProvider>
@@ -46,8 +53,9 @@ const renderView = () =>
     );
 
 const expectLocalSignoutToLoginPage = async () => {
-    await waitFor(() => expect(screen.getByText('login page')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('login page: session_expired from /')).toBeInTheDocument());
     expect(global.fetch).not.toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/logout`, expect.anything());
+    expect(toast.error).not.toHaveBeenCalled();
 };
 
 const settleAuthentication = async () => {
@@ -83,7 +91,6 @@ describe('AuthenticatedView session handling', () => {
         await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
 
         await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
-        await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Your session has expired. Please log in again.', expect.anything()));
         expect(alertMock).not.toHaveBeenCalled();
         await expectLocalSignoutToLoginPage();
         alertMock.mockRestore();
@@ -180,7 +187,6 @@ describe('AuthenticatedView session handling', () => {
         await user.click(screen.getByRole('button', { name: 'Stay Logged In' }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/refresh`, expect.anything()));
-        await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Your session has expired. Please log in again.', expect.anything()));
         expect(alertMock).not.toHaveBeenCalled();
         await expectLocalSignoutToLoginPage();
         alertMock.mockRestore();
@@ -233,7 +239,6 @@ describe('AuthenticatedView session handling', () => {
 
         await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
 
-        await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Your session has expired. Please log in again.', expect.anything()));
         expect(alertMock).not.toHaveBeenCalled();
         await expectLocalSignoutToLoginPage();
         alertMock.mockRestore();
@@ -253,7 +258,7 @@ describe('AuthenticatedView session handling', () => {
         await user.click(screen.getByRole('button', { name: 'Logout' }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/logout`, expect.objectContaining({ method: 'POST' })));
-        await waitFor(() => expect(screen.getByText('login page')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/^login page: no reason/)).toBeInTheDocument());
         expect(toast.error).not.toHaveBeenCalled();
     });
 });

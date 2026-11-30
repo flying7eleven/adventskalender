@@ -11,9 +11,10 @@ interface AuthContextType {
     isAuthenticated: boolean;
     isLoading: boolean;
     expiresIn: number | null;
+    hasSessionExpired: boolean;
     signin: (user: string, password: string, callbacks: SigninCallbacks) => void;
     signout: (callback: VoidFunction) => void;
-    signoutLocally: (callback: VoidFunction) => void;
+    expireSession: VoidFunction;
     refresh: (successCallback: (expiresIn: number) => void, failCallback: VoidFunction) => void;
 }
 

@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { vi, type Mock } from 'vitest';
 import { AuthenticationProvider } from './index';
 import { useAuthentication, type SigninCallbacks } from '../../hooks/useAuthentication';
@@ -8,19 +8,23 @@ type SigninFn = (user: string, password: string, callbacks: SigninCallbacks) => 
 
 interface ProbeState {
     signin: SigninFn | null;
+    expireSession: (() => void) | null;
     isAuthenticated: boolean;
     isLoading: boolean;
     expiresIn: number | null;
+    hasSessionExpired: boolean;
 }
 
 const renderProbe = () => {
-    const state: ProbeState = { signin: null, isAuthenticated: false, isLoading: true, expiresIn: null };
+    const state: ProbeState = { signin: null, expireSession: null, isAuthenticated: false, isLoading: true, expiresIn: null, hasSessionExpired: false };
     const ProbeComponent = () => {
         const auth = useAuthentication();
         state.signin = auth.signin;
+        state.expireSession = auth.expireSession;
         state.isAuthenticated = auth.isAuthenticated;
         state.isLoading = auth.isLoading;
         state.expiresIn = auth.expiresIn;
+        state.hasSessionExpired = auth.hasSessionExpired;
         return null;
     };
     render(
@@ -239,5 +243,32 @@ describe('AuthenticationProvider signin', () => {
         await waitFor(() => expect(callbacks.onSuccess).toHaveBeenCalledTimes(1));
         expect(callbacks.onInvalidCredentials).not.toHaveBeenCalled();
         expect(callbacks.onError).not.toHaveBeenCalled();
+    });
+});
+
+describe('AuthenticationProvider session expiry', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    test('signs out locally and remembers the expired session until the next sign in', async () => {
+        mockFetch(
+            () => Promise.resolve(jsonResponse({ username: 'test', expires_in: 3600 })),
+            () => Promise.resolve(jsonResponse({ username: 'test', expires_in: 3600 }))
+        );
+        const probe = await renderReadyProbe();
+        expect(probe.isAuthenticated).toBe(true);
+
+        act(() => probe.expireSession!());
+
+        expect(probe.isAuthenticated).toBe(false);
+        expect(probe.expiresIn).toBeNull();
+        expect(probe.hasSessionExpired).toBe(true);
+        expect(global.fetch).not.toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/logout`, expect.anything());
+
+        act(() => probe.signin!('user', 'password', signinCallbacks()));
+
+        await waitFor(() => expect(probe.isAuthenticated).toBe(true));
+        expect(probe.hasSessionExpired).toBe(false);
     });
 });

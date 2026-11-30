@@ -14,6 +14,7 @@ import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import { API_BACKEND_URL } from '../../api';
+import { AuthenticationContext } from '../../hooks/useAuthentication';
 
 const LocationProbe = () => {
     const location = useLocation();
@@ -71,6 +72,40 @@ describe('LoginView', () => {
         expect(screen.getByText(English.global.header.app_title)).toBeInTheDocument();
         expect(screen.getByLabelText(English.login.form.username_field_label)).toBeInTheDocument();
         expect(screen.getByLabelText(English.login.form.password_field_label)).toBeInTheDocument();
+    });
+
+    const renderWithSession = (hasSessionExpired: boolean) =>
+        render(
+            <MemoryRouter initialEntries={['/login']}>
+                <LocalizationProvider resources={{ english: English, german: English }}>
+                    <AuthenticationContext.Provider
+                        value={{
+                            isAuthenticated: false,
+                            isLoading: false,
+                            expiresIn: null,
+                            hasSessionExpired,
+                            signin: vi.fn(),
+                            signout: vi.fn(),
+                            expireSession: vi.fn(),
+                            refresh: vi.fn(),
+                        }}
+                    >
+                        <LoginView />
+                    </AuthenticationContext.Provider>
+                </LocalizationProvider>
+            </MemoryRouter>
+        );
+
+    test('tells why the user has to sign in again after the session expired', () => {
+        renderWithSession(true);
+
+        expect(screen.getByRole('alert')).toHaveTextContent(English.session.expired.message);
+    });
+
+    test('shows no alert when the user was not signed out by an expired session', () => {
+        renderWithSession(false);
+
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 });
 
