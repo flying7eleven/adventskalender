@@ -189,15 +189,18 @@ describe('LoginView sign in', () => {
             await submitCredentials(userEvent.setup({ advanceTimers: vi.advanceTimersByTime }));
 
             const rateLimitedMessage = (seconds: number) => English.login.alerts.rate_limited.message.replace('{0}', String(seconds));
-            expect(await screen.findByRole('alert')).toHaveTextContent(rateLimitedMessage(2));
+            expect(await screen.findByRole('alert')).toHaveTextContent(English.login.alerts.rate_limited.message_without_time);
+            expect(screen.getByRole('timer')).toHaveTextContent(rateLimitedMessage(2));
             expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
 
             act(() => vi.advanceTimersByTime(1000));
-            expect(screen.getByRole('alert')).toHaveTextContent(rateLimitedMessage(1));
+            expect(screen.getByRole('timer')).toHaveTextContent(rateLimitedMessage(1));
+            expect(screen.getByRole('alert')).toHaveTextContent(English.login.alerts.rate_limited.message_without_time);
             expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
 
             act(() => vi.advanceTimersByTime(1000));
             expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+            expect(screen.queryByRole('timer')).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
             expect(tokenCalls()).toHaveLength(1);
         } finally {

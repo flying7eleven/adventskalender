@@ -2,6 +2,7 @@ import { FormEvent, useContext, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import { Navigate, useLocation, useNavigate, type Location, type To } from 'react-router';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { CircleAlert } from 'lucide-react';
@@ -76,9 +77,9 @@ export const LoginView = () => {
             },
             onRateLimited: (waitTimeSeconds: number) => {
                 finishSignin();
-                // the Retry-After seconds of the backend count down in the alert and block signing in until they ran out
+                // the Retry-After seconds of the backend count down beside the alert and block signing in until they ran out
                 if (waitTimeSeconds > 0) {
-                    setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message', [waitTimeSeconds]));
+                    setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message_without_time'));
                     setRetrySeconds(waitTimeSeconds);
                 } else {
                     setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message_without_time'));
@@ -108,17 +109,13 @@ export const LoginView = () => {
                         <LocalizedText translationKey={'login.headlines.signin'} />
                     </h1>
                     {alertMessage && (
-                        <div role="alert" className="flex gap-2.5 rounded-[10px] border border-alert-border bg-alert px-3.5 py-3 text-sm text-alert-foreground">
+                        <div className="flex gap-2.5 rounded-[10px] border border-alert-border bg-alert px-3.5 py-3 text-sm text-alert-foreground">
                             <CircleAlert aria-hidden="true" className="mt-px size-[18px] shrink-0" />
-                            {isRateLimited ? (
-                                <>
-                                    {/* screen readers hear the alert once with the initial wait time instead of on every tick */}
-                                    <span className="sr-only">{alertMessage}</span>
-                                    <span aria-hidden="true">{localizationContext.translate('login.alerts.rate_limited.message', [retrySeconds])}</span>
-                                </>
-                            ) : (
-                                <span>{alertMessage}</span>
-                            )}
+                            {/* while rate limited, screen readers hear the alert once and can read the silent countdown on demand */}
+                            <span role="alert" className={cn(isRateLimited && 'sr-only')}>
+                                {alertMessage}
+                            </span>
+                            {isRateLimited && <span role="timer">{localizationContext.translate('login.alerts.rate_limited.message', [retrySeconds])}</span>}
                         </div>
                     )}
                     <div className="flex flex-col gap-1.5">
