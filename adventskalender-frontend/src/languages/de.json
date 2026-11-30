@@ -151,21 +151,21 @@
     "calendar": {
         "cards": {
             "total": {
-                "title": "Alle Teilnehmer:innen",
                 "description": "Personen sind in der Datenbank"
             },
             "won": {
-                "title": "Gewinner:innen",
                 "description": "Personen die bereits gewonnen haben"
             },
             "eligible": {
-                "title": "Noch im Lostopf",
                 "description": "Personen können noch gewinnen"
             },
             "pick_new_winner": {
-                "title": "Neue:n Gewinner:innen ziehen",
                 "description": "An diesem Tag gibt es bereits {0} Gewinner:innen."
             }
+        },
+        "participants": {
+            "title": "Teilnehmer:innen",
+            "progress_label": "{0} von {1} Teilnehmer:innen haben gewonnen"
         },
         "dialogs": {
             "new_winners": {

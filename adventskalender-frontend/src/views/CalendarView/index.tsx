@@ -1,4 +1,4 @@
-import { OutlinedCard } from '../../components/OutlinedCard';
+import { ParticipantsCard } from '../../components/ParticipantsCard';
 import { DoorGrid } from '../../components/DoorGrid';
 import { SelectedDoorCard } from '../../components/SelectedDoorCard';
 import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, ParticipantCount, WinnerInformation } from '../../api';
@@ -179,20 +179,10 @@ export const CalendarView = () => {
                         isPicking={loadingNewWinner}
                         onPick={checkPicking}
                     />
-                    <OutlinedCard
-                        headline={localizationContext.translate('calendar.cards.total.title')}
-                        value={`${participantCount.number_of_participants}`}
-                        description={localizationContext.translate('calendar.cards.total.description')}
-                    />
-                    <OutlinedCard
-                        headline={localizationContext.translate('calendar.cards.won.title')}
-                        value={`${participantCount.number_of_participants_won}`}
-                        description={localizationContext.translate('calendar.cards.won.description')}
-                    />
-                    <OutlinedCard
-                        headline={localizationContext.translate('calendar.cards.eligible.title')}
-                        value={`${participantCount.number_of_participants_still_in_raffle}`}
-                        description={localizationContext.translate('calendar.cards.eligible.description')}
+                    <ParticipantsCard
+                        total={participantCount.number_of_participants}
+                        won={participantCount.number_of_participants_won}
+                        eligible={participantCount.number_of_participants_still_in_raffle}
                     />
                 </aside>
             </div>

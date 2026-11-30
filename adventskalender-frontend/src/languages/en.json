@@ -151,21 +151,21 @@
     "calendar": {
         "cards": {
             "total": {
-                "title": "Overall participants",
                 "description": "people are in the raffle"
             },
             "won": {
-                "title": "Participants who won",
                 "description": "people already won in the raffle"
             },
             "eligible": {
-                "title": "Participants still eligible",
                 "description": "people are still able to win"
             },
             "pick_new_winner": {
-                "title": "Pick new winners",
                 "description": "There are {0} winner(s) on the selected day already."
             }
+        },
+        "participants": {
+            "title": "Participants",
+            "progress_label": "{0} of {1} participants have won"
         },
         "dialogs": {
             "new_winners": {
