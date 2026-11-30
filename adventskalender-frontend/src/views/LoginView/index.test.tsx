@@ -10,37 +10,29 @@ vi.mock('sonner', () => ({
 
 import { toast } from 'sonner';
 import { LoginView } from './index';
-import { ThemeProvider } from '../../provider/ThemeProvider';
 import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import { API_BACKEND_URL } from '../../api';
-import { mockPrefersDarkColorScheme } from '../../test/mockMatchMedia';
-
-const STORAGE_KEY = 'test-ui-theme';
 
 const LocationProbe = () => {
     const location = useLocation();
     return <div data-testid="location">{`${location.pathname}${location.search}${location.hash}`}</div>;
 };
 
-const renderLoginView = (initialEntries: InitialEntry[] = ['/login']) => {
-    const { container } = render(
+const renderLoginView = (initialEntries: InitialEntry[] = ['/login']) =>
+    render(
         <MemoryRouter initialEntries={initialEntries}>
-            <ThemeProvider defaultTheme="system" storageKey={STORAGE_KEY}>
-                <LocalizationProvider resources={{ english: English, german: English }}>
-                    <AuthenticationProvider>
-                        <Routes>
-                            <Route path="/login" element={<LoginView />} />
-                            <Route path="*" element={<LocationProbe />} />
-                        </Routes>
-                    </AuthenticationProvider>
-                </LocalizationProvider>
-            </ThemeProvider>
+            <LocalizationProvider resources={{ english: English, german: English }}>
+                <AuthenticationProvider>
+                    <Routes>
+                        <Route path="/login" element={<LoginView />} />
+                        <Route path="*" element={<LocationProbe />} />
+                    </Routes>
+                </AuthenticationProvider>
+            </LocalizationProvider>
         </MemoryRouter>
     );
-    return () => container.querySelector<HTMLElement>('[style*="background-image"]')!;
-};
 
 const jsonResponse = (body: unknown, status = 200) => ({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) }) as unknown as Response;
 
@@ -71,34 +63,14 @@ describe('LoginView', () => {
         global.fetch = vi.fn().mockImplementation(() => Promise.resolve({ status: 401, ok: false } as Response));
     });
 
-    test('shows the light image for the light theme', async () => {
-        localStorage.setItem(STORAGE_KEY, 'light');
-        mockPrefersDarkColorScheme(true);
-        const getBackground = renderLoginView();
+    test('names the app and asks to sign in', async () => {
+        renderLoginView();
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
 
-        expect(getBackground().style.backgroundImage).toBe('url("images/loginLight.jpg")');
-    });
-
-    test('shows the dark image for the dark theme', async () => {
-        localStorage.setItem(STORAGE_KEY, 'dark');
-        mockPrefersDarkColorScheme(false);
-        const getBackground = renderLoginView();
-        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-
-        expect(getBackground().style.backgroundImage).toBe('url("images/loginDark.jpg")');
-    });
-
-    test('switches the image when the OS color scheme changes while the theme is system', async () => {
-        const colorScheme = mockPrefersDarkColorScheme(false);
-        const getBackground = renderLoginView();
-        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-
-        expect(getBackground().style.backgroundImage).toBe('url("images/loginLight.jpg")');
-
-        act(() => colorScheme.setPrefersDark(true));
-
-        expect(getBackground().style.backgroundImage).toBe('url("images/loginDark.jpg")');
+        expect(screen.getByRole('heading', { level: 1, name: English.login.headlines.signin })).toBeInTheDocument();
+        expect(screen.getByText(English.global.header.app_title)).toBeInTheDocument();
+        expect(screen.getByLabelText(English.login.form.username_field_label)).toBeInTheDocument();
+        expect(screen.getByLabelText(English.login.form.password_field_label)).toBeInTheDocument();
     });
 });
 
@@ -106,7 +78,6 @@ describe('LoginView sign in', () => {
     beforeEach(() => {
         localStorage.clear();
         vi.clearAllMocks();
-        mockPrefersDarkColorScheme(false);
     });
 
     test('redirects an already authenticated user to the page they came from', async () => {

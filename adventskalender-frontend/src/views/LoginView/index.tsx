@@ -2,18 +2,15 @@ import { FormEvent, useContext, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent } from '@/components/ui/card';
-import { LockKeyhole } from 'lucide-react';
 import { Navigate, useLocation, useNavigate, type Location, type To } from 'react-router';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { toast } from 'sonner';
 import { LocalizedText } from '../../components/LocalizedText';
+import { LoginDoorPanel } from '../../components/LoginDoorPanel';
+import { BrandStar } from '../../components/BrandStar';
 import { LocalizationContext } from '../../provider/LocalizationContext';
-import { useTheme } from '../../hooks/useTheme';
 
 export const LoginView = () => {
-    const { resolvedTheme } = useTheme();
-    const isDark = resolvedTheme === 'dark';
     const navigate = useNavigate();
     const location = useLocation();
     const auth = useAuthentication();
@@ -79,60 +76,39 @@ export const LoginView = () => {
         });
     };
 
-    const getCorrectImage = () => {
-        if (isDark) {
-            return 'images/loginDark.jpg';
-        }
-        return 'images/loginLight.jpg';
-    };
-
     if (auth.isAuthenticated) {
         return <Navigate to={from} replace />;
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-12 h-screen">
-            {/* Background image section - hidden on mobile */}
-            <div
-                className="hidden md:block md:col-span-7 bg-cover bg-center bg-no-repeat"
-                style={{
-                    backgroundImage: `url(${getCorrectImage()})`,
-                    backgroundColor: isDark ? '#18181b' : '#f4f4f5',
-                }}
-            />
-
-            {/* Login form section */}
-            <div className="col-span-1 md:col-span-5 flex items-center justify-center p-4">
-                <Card className="w-full max-w-md shadow-lg">
-                    <CardContent className="p-8">
-                        <div className="flex flex-col items-center mb-6">
-                            <div className="flex items-center justify-center w-12 h-12 rounded-full bg-secondary mb-4">
-                                <LockKeyhole className="h-6 w-6 text-secondary-foreground" />
-                            </div>
-                            <h1 className="text-2xl font-semibold">
-                                <LocalizedText translationKey={'login.headlines.signin'} />
-                            </h1>
-                        </div>
-                        <form noValidate onSubmit={requestAuthorizationToken} className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="username">
-                                    <LocalizedText translationKey={'login.form.username_field_label'} /> *
-                                </Label>
-                                <Input id="username" name="username" type="text" required autoComplete="username" autoFocus ref={usernameField} className="w-full" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="password">
-                                    <LocalizedText translationKey={'login.form.password_field_label'} /> *
-                                </Label>
-                                <Input id="password" name="password" type="password" required autoComplete="current-password" ref={passwordField} className="w-full" />
-                            </div>
-                            <Button type="submit" variant="default" className="w-full mt-6" disabled={isSigningIn}>
-                                <LocalizedText translationKey={'login.form.sign_in_button'} />
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
-            </div>
+        <div className="flex min-h-screen flex-wrap">
+            <LoginDoorPanel />
+            <main className="flex min-w-0 flex-[1_1_420px] items-center justify-center px-6 py-12">
+                <form noValidate onSubmit={requestAuthorizationToken} className="flex w-full max-w-[380px] flex-col gap-5">
+                    <div className="flex items-center gap-2.5 font-display text-xl font-bold">
+                        <BrandStar />
+                        {localizationContext.translate('global.header.app_title')}
+                    </div>
+                    <h1 className="mt-3 font-display text-[44px] font-bold leading-[1.05]">
+                        <LocalizedText translationKey={'login.headlines.signin'} />
+                    </h1>
+                    <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="username">
+                            <LocalizedText translationKey={'login.form.username_field_label'} />
+                        </Label>
+                        <Input id="username" name="username" type="text" required maxLength={64} autoComplete="username" autoFocus ref={usernameField} className="bg-card" />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="password">
+                            <LocalizedText translationKey={'login.form.password_field_label'} />
+                        </Label>
+                        <Input id="password" name="password" type="password" required autoComplete="current-password" ref={passwordField} className="bg-card" />
+                    </div>
+                    <Button type="submit" size="lg" className="mt-1" disabled={isSigningIn}>
+                        <LocalizedText translationKey={'login.form.sign_in_button'} />
+                    </Button>
+                </form>
+            </main>
         </div>
     );
 };
