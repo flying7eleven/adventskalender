@@ -100,4 +100,32 @@ describe('WinnerCard', () => {
         expect(screen.getByRole('button', { name: German.winners.cards.winners.button_view })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: German.winners.cards.winners.button_edit })).toBeInTheDocument();
     });
+
+    test('names the door, the date and the weekday of the winners', () => {
+        renderCard();
+
+        expect(screen.getByRole('heading', { name: 'Winners for 06.12.2024' })).toBeInTheDocument();
+        expect(screen.getByText('Friday')).toBeInTheDocument();
+        expect(screen.getByText('6')).toBeInTheDocument();
+    });
+
+    test('lists the winners by package with the ones without a package last', () => {
+        render(
+            cardTree([
+                { id: 1, firstName: 'Max', lastName: 'Mustermann', presentIdentifier: 'C' },
+                { id: 2, firstName: 'Erika', lastName: 'Musterfrau', presentIdentifier: null },
+                { id: 3, firstName: 'John', lastName: 'Doe', presentIdentifier: 'A' },
+            ])
+        );
+
+        expect(screen.getAllByRole('listitem').map((chip) => chip.textContent)).toEqual(['AJohn Doe', 'CMax Mustermann', '–Erika Musterfrau']);
+    });
+
+    test('hides the edit button outside of development builds', () => {
+        (globalThis as unknown as { __DEV__: boolean }).__DEV__ = false;
+        renderCard();
+
+        expect(screen.getByRole('button', { name: English.winners.cards.winners.button_view })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: English.winners.cards.winners.button_edit })).not.toBeInTheDocument();
+    });
 });

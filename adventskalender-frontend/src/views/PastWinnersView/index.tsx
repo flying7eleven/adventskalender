@@ -1,10 +1,14 @@
+import { useContext } from 'react';
 import { MAX_WINNERS_PER_DAY } from '../../api';
 import { WinnerCard } from '../../components/WinnerCard';
 import { LocalizedText } from '../../components/LocalizedText';
 import { useWinnersByDate } from '../../hooks/useWinnersByDate';
+import { LocalizationContext } from '../../provider/LocalizationContext';
+import { LAST_RAFFLE_DAY } from '../../utils/raffleDate';
 
 export const PastWinnersView = () => {
     const { winners: allWinners, hasLoadError, reload: getWinnersForAllDays } = useWinnersByDate();
+    const localizationContext = useContext(LocalizationContext);
 
     const loadError = (
         <p role="alert" className="text-center text-destructive">
@@ -23,17 +27,27 @@ export const PastWinnersView = () => {
         );
     }
 
-    const sortedDates = Object.keys(allWinners).sort();
+    const sortedDates = Object.keys(allWinners).sort().reverse();
+    const numberOfWinners = Object.values(allWinners).reduce((sum, winners) => sum + winners.length, 0);
 
     return (
-        <>
+        <div className="flex flex-col gap-7">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">
+                        {localizationContext.translate('winners.heading.eyebrow', [sortedDates.length, LAST_RAFFLE_DAY])}
+                    </p>
+                    <h1 className="font-display text-[40px] font-bold leading-[1.1]">{localizationContext.translate('winners.heading.title')}</h1>
+                </div>
+                <p className="text-muted-foreground">{localizationContext.translate('winners.heading.won', [numberOfWinners])}</p>
+            </div>
             {hasLoadError && loadError}
             {sortedDates.length === 0 ? (
                 <p className="text-center text-muted-foreground">
                     <LocalizedText translationKey={'winners.empty'} />
                 </p>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 auto-rows-fr [&>*]:min-w-[320px]">
+                <div className="flex flex-col gap-2.5">
                     {sortedDates.map((winningDate) => (
                         <WinnerCard
                             key={`winner-card-${winningDate}`}
@@ -50,6 +64,6 @@ export const PastWinnersView = () => {
                     ))}
                 </div>
             )}
-        </>
+        </div>
     );
 };

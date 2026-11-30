@@ -117,7 +117,7 @@ describe('PastWinnersView', () => {
         expect(await screen.findByText(German.winners.empty)).toBeInTheDocument();
     });
 
-    test('renders one card per day sorted by date', async () => {
+    test('renders one card per day with the newest door first', async () => {
         mockWinnerResponses(() =>
             json(200, {
                 '2026-12-02': [winner(2, 'Erika', 'Musterfrau')],
@@ -128,12 +128,26 @@ describe('PastWinnersView', () => {
 
         await waitFor(() => expect(screen.getAllByRole('region')).toHaveLength(2));
         const cards = screen.getAllByRole('region');
-        expect(cards.map((card) => card.getAttribute('aria-label'))).toEqual(['2026-12-01', '2026-12-02']);
-        expect(cards[0]).toHaveTextContent('Max Mustermann');
-        expect(cards[0]).toHaveTextContent('John Doe');
-        expect(cards[1]).toHaveTextContent('Erika Musterfrau');
+        expect(cards.map((card) => card.getAttribute('aria-label'))).toEqual(['2026-12-02', '2026-12-01']);
+        expect(cards[0]).toHaveTextContent('Erika Musterfrau');
+        expect(cards[1]).toHaveTextContent('Max Mustermann');
+        expect(cards[1]).toHaveTextContent('John Doe');
         expect(screen.queryByText(English.winners.empty)).not.toBeInTheDocument();
         expect(screen.queryByText(English.winners.loading)).not.toBeInTheDocument();
+    });
+
+    test('counts the opened doors and the winners in the heading', async () => {
+        mockWinnerResponses(() =>
+            json(200, {
+                '2026-12-02': [winner(2, 'Erika', 'Musterfrau')],
+                '2026-12-01': [winner(1, 'Max', 'Mustermann'), winner(3, 'John', 'Doe')],
+            })
+        );
+        renderView();
+
+        expect(await screen.findByRole('heading', { level: 1, name: English.winners.heading.title })).toBeInTheDocument();
+        expect(screen.getByText('2 of 24 doors opened')).toBeInTheDocument();
+        expect(screen.getByText('3 people already won in the raffle')).toBeInTheDocument();
     });
 
     test('ignores stale responses and keeps the latest winners', async () => {

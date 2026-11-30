@@ -123,10 +123,16 @@
         "loading": "Loading winners…",
         "load_error": "The winners could not be loaded. Please try again later.",
         "empty": "Nobody has won yet.",
+        "heading": {
+            "eyebrow": "{0} of {1} doors opened",
+            "title": "List of past winners",
+            "won": "{0} people already won in the raffle"
+        },
         "cards": {
             "winners": {
                 "headline": "Winners for",
-                "button_remove": "Remove winner",
+                "no_package": "No package",
+                "button_remove": "Remove {0}",
                 "button_view": "Show the winners of this day",
                 "button_edit": "Edit the winners of this day"
             }

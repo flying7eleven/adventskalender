@@ -1,14 +1,13 @@
-import { LocalizedText } from '../LocalizedText';
-import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { WinnerInformation } from '../../api';
 import { useContext, useMemo, useState } from 'react';
+import { format, parse } from 'date-fns';
 import { LocalizationContext } from '../../provider/LocalizationContext';
-import { Edit, Eye } from 'lucide-react';
-import { PersonItem } from '../PersonItem';
+import { Eye, Pencil } from 'lucide-react';
+import { WinnerChip } from '../WinnerChip';
 import { EditWinnerDialog } from '../../dialogs/EditWinnerDialog';
 import { ViewWinnersDialog } from '../../dialogs/ViewWinnersDialog';
 import { Button } from '@/components/ui/button';
+import { sortByPackage } from '../../utils/sortByPackage';
 
 interface Props {
     winningDate: string;
@@ -28,41 +27,10 @@ export const WinnerCard = (props: Props) => {
         });
         return selections;
     }, [props.listOfWinner]);
-
-    const handleEditClick = () => {
-        setEditDialogOpen(true);
-    };
-
-    const handleViewClick = () => {
-        setViewDialogOpen(true);
-    };
-
-    const getWinningEntries = () => {
-        const elements = [];
-        const sortedWinners = [...props.listOfWinner].sort((winnerA, winnerB) => {
-            return winnerA.lastName.localeCompare(winnerB.lastName);
-        });
-        const winningDayFromDate = Number.parseInt(props.winningDate.substring(8)); // TODO: ugly, we should parse the date here instead
-        for (let i = 0; i < sortedWinners.length; i++) {
-            elements.push(<PersonItem key={`person-item-${sortedWinners[i].id}`} winner={sortedWinners[i]} winningDay={winningDayFromDate} updateWinnerList={props.updateWinnerList} />);
-            if (i !== sortedWinners.length - 1) {
-                elements.push(<Separator key={`divider-${sortedWinners[i].id}`} className="my-2" />);
-            }
-        }
-        return elements;
-    };
-
-    const getFormattedDate = (inputDate: string) => {
-        const dateRegex = /(?<year>\d{4})-(?<month>\d{1,2})-(?<day>\d{1,2})/g;
-        const matchedString = dateRegex.exec(inputDate);
-        if (matchedString) {
-            return `${matchedString.groups?.['day']}.${matchedString.groups?.['month']}.${matchedString.groups?.['year']}`;
-        }
-        return inputDate;
-    };
+    const winningDate = parse(props.winningDate, 'yyyy-MM-dd', new Date());
 
     return (
-        <>
+        <article className="flex flex-wrap items-center gap-x-5 gap-y-3.5 rounded-2xl border bg-card p-4">
             <EditWinnerDialog
                 listOfWinner={props.listOfWinner}
                 isOpen={editDialogOpen}
@@ -72,42 +40,30 @@ export const WinnerCard = (props: Props) => {
                 updateWinnerList={props.updateWinnerList}
             />
             <ViewWinnersDialog winningDate={props.winningDate} listOfWinner={props.listOfWinner} isOpen={viewDialogOpen} onClose={() => setViewDialogOpen(false)} />
-            <Card>
-                <CardContent className="p-6">
-                    <div className="flex flex-col gap-2">
-                        <div className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
-                            <p className="text-sm font-medium text-left">
-                                <LocalizedText translationKey={'winners.cards.winners.headline'} />
-                            </p>
-                            <p className="text-sm font-medium text-center">{getFormattedDate(props.winningDate)}</p>
-                            <div className="flex gap-1">
-                                <Button
-                                    variant={'outline'}
-                                    size="icon"
-                                    className="rounded-full h-8 w-8"
-                                    onClick={handleViewClick}
-                                    aria-label={localizationContext.translate('winners.cards.winners.button_view')}
-                                >
-                                    <Eye className="h-4 w-4" />
-                                </Button>
-                                {__DEV__ && (
-                                    <Button
-                                        variant={'outline'}
-                                        size="icon"
-                                        className="rounded-full h-8 w-8"
-                                        onClick={handleEditClick}
-                                        aria-label={localizationContext.translate('winners.cards.winners.button_edit')}
-                                    >
-                                        <Edit className="h-4 w-4" />
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-                        {getWinningEntries()}
-                    </div>
-                    <Separator className="mt-4" />
-                </CardContent>
-            </Card>
-        </>
+            <div className="flex flex-[0_0_250px] items-center gap-3.5">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-gold-line bg-raised font-display text-[28px] font-bold text-gold-ink">
+                    {winningDate.getDate()}
+                </div>
+                <div>
+                    <h2 className="whitespace-nowrap text-base font-semibold">{`${localizationContext.translate('winners.cards.winners.headline')} ${format(winningDate, 'dd.MM.yyyy')}`}</h2>
+                    <p className="text-[13px] text-muted-foreground">{format(winningDate, 'EEEE', { locale: localizationContext.dateLocale })}</p>
+                </div>
+            </div>
+            <ul className="flex min-w-0 flex-[1_1_420px] flex-wrap gap-1.5">
+                {sortByPackage(props.listOfWinner, (winner) => winner.presentIdentifier).map((winner) => (
+                    <WinnerChip key={winner.id} winner={winner} updateWinnerList={props.updateWinnerList} />
+                ))}
+            </ul>
+            <div className="flex gap-1.5">
+                <Button variant="outline" size="icon" onClick={() => setViewDialogOpen(true)} aria-label={localizationContext.translate('winners.cards.winners.button_view')}>
+                    <Eye aria-hidden="true" />
+                </Button>
+                {__DEV__ && (
+                    <Button variant="outline" size="icon" onClick={() => setEditDialogOpen(true)} aria-label={localizationContext.translate('winners.cards.winners.button_edit')}>
+                        <Pencil aria-hidden="true" />
+                    </Button>
+                )}
+            </div>
+        </article>
     );
 };
