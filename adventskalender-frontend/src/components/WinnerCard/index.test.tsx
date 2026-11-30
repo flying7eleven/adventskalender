@@ -108,7 +108,7 @@ describe('WinnerCard', () => {
             ])
         );
 
-        expect(screen.getAllByRole('listitem').map((chip) => chip.textContent)).toEqual(['AJohn Doe', 'CMax Mustermann', '–Erika Musterfrau']);
+        expect(screen.getAllByRole('listitem').map((chip) => chip.textContent)).toEqual(['AJohn Doe', 'CMax Mustermann', `–${English.winners.cards.winners.no_package}Erika Musterfrau`]);
     });
 
     test('hides the edit button outside of development builds', () => {

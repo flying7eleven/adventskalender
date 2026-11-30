@@ -19,13 +19,17 @@ export const WinnerChip = ({ winner, updateWinnerList }: Props) => {
         <li className="flex items-center gap-2 rounded-lg bg-raised py-1 pr-1 pl-1">
             <DeleteWinnerDialog isOpen={deleteDialogOpen} userToDelete={winner} setDialogOpenStateFunction={setDeleteDialogOpen} updateWinnerList={updateWinnerList} />
             <span
-                aria-label={winner.presentIdentifier ? undefined : localizationContext.translate('winners.cards.winners.no_package')}
                 className={cn(
                     'flex size-7 items-center justify-center rounded-md font-display text-[15px] font-bold',
                     winner.presentIdentifier ? 'bg-primary text-primary-foreground' : 'border border-destructive text-destructive'
                 )}
             >
-                {winner.presentIdentifier || '–'}
+                {winner.presentIdentifier || (
+                    <>
+                        <span aria-hidden="true">–</span>
+                        <span className="sr-only">{localizationContext.translate('winners.cards.winners.no_package')}</span>
+                    </>
+                )}
             </span>
             <span>{winnerName}</span>
             <button

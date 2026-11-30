@@ -29,7 +29,12 @@ export const LoginView = () => {
         if (retrySeconds <= 0) {
             return;
         }
-        const tick = setTimeout(() => setRetrySeconds((seconds) => seconds - 1), 1000);
+        const tick = setTimeout(() => {
+            setRetrySeconds(retrySeconds - 1);
+            if (retrySeconds === 1) {
+                setAlertMessage(null);
+            }
+        }, 1000);
         return () => clearTimeout(tick);
     }, [retrySeconds]);
 
@@ -73,6 +78,7 @@ export const LoginView = () => {
                 finishSignin();
                 // the Retry-After seconds of the backend count down in the alert and block signing in until they ran out
                 if (waitTimeSeconds > 0) {
+                    setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message', [waitTimeSeconds]));
                     setRetrySeconds(waitTimeSeconds);
                 } else {
                     setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message_without_time'));
@@ -101,10 +107,18 @@ export const LoginView = () => {
                     <h1 className="mt-3 font-display text-[44px] font-bold leading-[1.05]">
                         <LocalizedText translationKey={'login.headlines.signin'} />
                     </h1>
-                    {(isRateLimited || alertMessage) && (
+                    {alertMessage && (
                         <div role="alert" className="flex gap-2.5 rounded-[10px] border border-alert-border bg-alert px-3.5 py-3 text-sm text-alert-foreground">
                             <CircleAlert aria-hidden="true" className="mt-px size-[18px] shrink-0" />
-                            <span>{isRateLimited ? localizationContext.translate('login.alerts.rate_limited.message', [retrySeconds]) : alertMessage}</span>
+                            {isRateLimited ? (
+                                <>
+                                    {/* screen readers hear the alert once with the initial wait time instead of on every tick */}
+                                    <span className="sr-only">{alertMessage}</span>
+                                    <span aria-hidden="true">{localizationContext.translate('login.alerts.rate_limited.message', [retrySeconds])}</span>
+                                </>
+                            ) : (
+                                <span>{alertMessage}</span>
+                            )}
                         </div>
                     )}
                     <div className="flex flex-col gap-1.5">

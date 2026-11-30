@@ -55,8 +55,7 @@ describe('WinnerChip', () => {
     test('marks a winner without a package', () => {
         renderChip({ id: 1, firstName: 'Max', lastName: 'Mustermann', presentIdentifier: null });
 
-        expect(screen.getByRole('listitem')).toHaveTextContent('–Max Mustermann');
-        expect(screen.getByLabelText(English.winners.cards.winners.no_package)).toBeInTheDocument();
+        expect(screen.getByRole('listitem')).toHaveTextContent(`–${English.winners.cards.winners.no_package}Max Mustermann`);
         expect(screen.queryByText(/null|undefined/)).not.toBeInTheDocument();
     });
 
