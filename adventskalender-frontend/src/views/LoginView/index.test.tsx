@@ -145,14 +145,29 @@ describe('LoginView sign in', () => {
         expect(toast.error).not.toHaveBeenCalled();
     });
 
-    test('enables the submit button again after a rate limited attempt', async () => {
-        mockFetch(() => Promise.resolve({ status: 429, ok: false, headers: new Headers({ 'Retry-After': '7' }) } as unknown as Response));
-        renderLoginView();
+    test('counts the rate limit down and blocks signing in until it ran out', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+            mockFetch(() => Promise.resolve({ status: 429, ok: false, headers: new Headers({ 'Retry-After': '2' }) } as unknown as Response));
+            renderLoginView();
 
-        await submitCredentials(userEvent.setup());
+            await submitCredentials(userEvent.setup({ advanceTimers: vi.advanceTimersByTime }));
 
-        expect(await screen.findByRole('alert')).toHaveTextContent(English.login.alerts.rate_limited.message.replace('{0}', '7'));
-        expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+            const rateLimitedMessage = (seconds: number) => English.login.alerts.rate_limited.message.replace('{0}', String(seconds));
+            expect(await screen.findByRole('alert')).toHaveTextContent(rateLimitedMessage(2));
+            expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+
+            act(() => vi.advanceTimersByTime(1000));
+            expect(screen.getByRole('alert')).toHaveTextContent(rateLimitedMessage(1));
+            expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+
+            act(() => vi.advanceTimersByTime(1000));
+            expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+            expect(tokenCalls()).toHaveLength(1);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     test('shows a generic error instead of the wrong credentials message when the session could not be started', async () => {

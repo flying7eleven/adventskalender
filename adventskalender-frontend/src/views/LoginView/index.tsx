@@ -1,4 +1,4 @@
-import { FormEvent, useContext, useRef, useState } from 'react';
+import { FormEvent, useContext, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,6 +22,16 @@ export const LoginView = () => {
     const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
     const signinPending = useRef<boolean>(false);
     const [alertMessage, setAlertMessage] = useState<string | null>(null);
+    const [retrySeconds, setRetrySeconds] = useState<number>(0);
+    const isRateLimited = retrySeconds > 0;
+
+    useEffect(() => {
+        if (retrySeconds <= 0) {
+            return;
+        }
+        const tick = setTimeout(() => setRetrySeconds((seconds) => seconds - 1), 1000);
+        return () => clearTimeout(tick);
+    }, [retrySeconds]);
 
     const usernameField = useRef<HTMLInputElement>(null);
     const passwordField = useRef<HTMLInputElement>(null);
@@ -36,7 +46,7 @@ export const LoginView = () => {
         event.preventDefault();
 
         // the ref blocks a second submit before the disabled button is rendered
-        if (signinPending.current) {
+        if (signinPending.current || isRateLimited) {
             return;
         }
         signinPending.current = true;
@@ -61,8 +71,8 @@ export const LoginView = () => {
             },
             onRateLimited: (waitTimeSeconds: number) => {
                 finishSignin();
-                // Rate limit hit - show user how long to wait (Retry-After seconds from the backend)
-                setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message', [waitTimeSeconds]));
+                // the Retry-After seconds of the backend count down in the alert and block signing in until they ran out
+                setRetrySeconds(waitTimeSeconds);
             },
             onError: () => {
                 finishSignin();
@@ -87,10 +97,10 @@ export const LoginView = () => {
                     <h1 className="mt-3 font-display text-[44px] font-bold leading-[1.05]">
                         <LocalizedText translationKey={'login.headlines.signin'} />
                     </h1>
-                    {alertMessage && (
+                    {(isRateLimited || alertMessage) && (
                         <div role="alert" className="flex gap-2.5 rounded-[10px] border border-alert-border bg-alert px-3.5 py-3 text-sm text-alert-foreground">
                             <CircleAlert aria-hidden="true" className="mt-px size-[18px] shrink-0" />
-                            <span>{alertMessage}</span>
+                            <span>{isRateLimited ? localizationContext.translate('login.alerts.rate_limited.message', [retrySeconds]) : alertMessage}</span>
                         </div>
                     )}
                     <div className="flex flex-col gap-1.5">
@@ -105,7 +115,7 @@ export const LoginView = () => {
                         </Label>
                         <Input id="password" name="password" type="password" required autoComplete="current-password" ref={passwordField} className="bg-card" />
                     </div>
-                    <Button type="submit" size="lg" className="mt-1" disabled={isSigningIn}>
+                    <Button type="submit" size="lg" className="mt-1" disabled={isSigningIn || isRateLimited}>
                         <LocalizedText translationKey={'login.form.sign_in_button'} />
                     </Button>
                 </form>
