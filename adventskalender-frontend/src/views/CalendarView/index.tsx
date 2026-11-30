@@ -16,6 +16,7 @@ import { formatRaffleDay, getDefaultRaffleDay, getRaffleYear, RAFFLE_DAYS } from
 
 export const CalendarView = () => {
     const [participantCount, setParticipantCount] = useState<ParticipantCount | null>(null);
+    const [hasCountLoadError, setHasCountLoadError] = useState<boolean>(false);
     const [loadingNewWinner, setLoadingNewWinner] = useState<boolean>(false);
     const [isLastWinnerDialogOpen, setIsLastWinnerDialogOpen] = useState<boolean>(false);
     const localizationContext = useContext(LocalizationContext);
@@ -49,11 +50,16 @@ export const CalendarView = () => {
 
         // since we are authenticated, we can query the backend for the participant count
         apiFetch('/participants/count', ParticipantCountSchema)
-            .then(setParticipantCount)
+            .then((count) => {
+                setParticipantCount(count);
+                setHasCountLoadError(false);
+            })
             .catch((error: unknown) => {
                 if (error instanceof ApiAuthExpiredError) {
                     logoutUser();
+                    return;
                 }
+                setHasCountLoadError(true);
             });
     };
 
@@ -184,6 +190,11 @@ export const CalendarView = () => {
                         isPicking={loadingNewWinner}
                         onPick={checkPicking}
                     />
+                    {hasCountLoadError && (
+                        <p role="alert" className="text-destructive">
+                            {localizationContext.translate('calendar.participants.load_error')}
+                        </p>
+                    )}
                     <ParticipantsCard
                         total={participantCount?.number_of_participants ?? 0}
                         won={participantCount?.number_of_participants_won ?? 0}

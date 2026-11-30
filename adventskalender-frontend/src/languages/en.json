@@ -176,7 +176,8 @@
         },
         "participants": {
             "title": "Participants",
-            "progress_label": "{0} of {1} participants have won"
+            "progress_label": "{0} of {1} participants have won",
+            "load_error": "The numbers of the participants could not be loaded. Please try again later."
         },
         "dialogs": {
             "new_winners": {
