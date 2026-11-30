@@ -1,4 +1,3 @@
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -132,72 +131,65 @@ export const SettingsView = () => {
     };
 
     return (
-        <>
+        <div className="flex flex-col gap-7">
             <PasswordChangedDialog isOpen={isPasswordChangedDialogOpen} setDialogOpenStateFunction={setIsPasswordChangedDialogOpen} />
             <PasswordNotChangedDialog isOpen={isPasswordChangeFailedDialogOpen} setDialogOpenStateFunction={setIsPasswordChangeFailedDialogOpen} />
-            <form onSubmit={changePassword}>
-                <div className="flex justify-center items-center p-4">
-                    <Card className="w-full max-w-md">
-                        <CardContent className="p-6">
-                            <div className="flex flex-col gap-4">
-                                <p className="text-sm font-medium text-left">
-                                    <LocalizedText translationKey={'settings.cards.password.headline'} />
-                                </p>
-                                <div className="space-y-2">
-                                    <Label htmlFor="current-password-input">{localizationContext.translate('settings.cards.password.labels.password_current')}</Label>
-                                    <Input id="current-password-input" type="password" autoComplete="current-password" onChange={handleCurrentPasswordChange} required className="w-full" />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="first-password-input">{localizationContext.translate('settings.cards.password.labels.password_first')}</Label>
-                                    <Input
-                                        id="first-password-input"
-                                        type="password"
-                                        autoComplete="new-password"
-                                        onChange={handleChangeOfFirstPassword}
-                                        className={cn('w-full', hasFirstPasswordError && 'border-destructive focus-visible:ring-destructive')}
-                                        aria-invalid={hasFirstPasswordError}
-                                        aria-describedby={hasFirstPasswordError ? 'first-password-error' : undefined}
-                                    />
-                                    {hasFirstPasswordError && (
-                                        <p id="first-password-error" className="text-sm text-destructive" role="alert">
-                                            <LocalizedText
-                                                translationKey={isFirstPasswordTooLong ? 'settings.cards.password.errors.password_too_long' : 'settings.cards.password.errors.password_too_weak'}
-                                            />
-                                        </p>
-                                    )}
-                                </div>
-                                <PasswordStrengthMeter score={passwordStrength} />
-                                <div className="space-y-2">
-                                    <Label htmlFor="second-password-input">{localizationContext.translate('settings.cards.password.labels.password_repeated')}</Label>
-                                    <Input
-                                        id="second-password-input"
-                                        type="password"
-                                        autoComplete="new-password"
-                                        onChange={handleChangeOfSecondPassword}
-                                        className={cn('w-full', isPasswordNotEqualSecond && 'border-destructive focus-visible:ring-destructive')}
-                                        aria-invalid={isPasswordNotEqualSecond}
-                                        aria-describedby={isPasswordNotEqualSecond ? 'second-password-error' : undefined}
-                                    />
-                                    {isPasswordNotEqualSecond && (
-                                        <p id="second-password-error" className="text-sm text-destructive" role="alert">
-                                            <LocalizedText translationKey={'settings.cards.password.errors.passwords_do_not_match'} />
-                                        </p>
-                                    )}
-                                </div>
-                                <Button
-                                    type="submit"
-                                    variant="default"
-                                    disabled={isTooShort(firstPassword) || isFirstPasswordTooLong || (passwordStrength ?? 0) < 2 || firstPassword !== secondPassword}
-                                    className="w-full"
-                                >
-                                    <LocalizedText translationKey={'settings.cards.password.buttons.change'} />
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
+            <h1 className="font-display text-[40px] font-bold leading-[1.1]">{localizationContext.translate('settings.title')}</h1>
+            <div className="flex flex-wrap items-start gap-6">
+                <form onSubmit={changePassword} className="flex min-w-0 flex-[1_1_400px] flex-col gap-[18px] rounded-2xl border bg-card p-6">
+                    <h2 className="font-display text-[22px] font-bold">
+                        <LocalizedText translationKey={'settings.cards.password.headline'} />
+                    </h2>
+                    <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="current-password-input">{localizationContext.translate('settings.cards.password.labels.password_current')}</Label>
+                        <Input id="current-password-input" type="password" autoComplete="current-password" onChange={handleCurrentPasswordChange} required />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="first-password-input">{localizationContext.translate('settings.cards.password.labels.password_first')}</Label>
+                        <Input
+                            id="first-password-input"
+                            type="password"
+                            autoComplete="new-password"
+                            onChange={handleChangeOfFirstPassword}
+                            className={cn(hasFirstPasswordError && 'border-destructive focus-visible:outline-destructive')}
+                            aria-invalid={hasFirstPasswordError}
+                            aria-describedby={hasFirstPasswordError ? 'first-password-error' : undefined}
+                        />
+                        <PasswordStrengthMeter score={passwordStrength} />
+                        {hasFirstPasswordError && (
+                            <p id="first-password-error" className="text-sm text-destructive" role="alert">
+                                <LocalizedText translationKey={isFirstPasswordTooLong ? 'settings.cards.password.errors.password_too_long' : 'settings.cards.password.errors.password_too_weak'} />
+                            </p>
+                        )}
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="second-password-input">{localizationContext.translate('settings.cards.password.labels.password_repeated')}</Label>
+                        <Input
+                            id="second-password-input"
+                            type="password"
+                            autoComplete="new-password"
+                            onChange={handleChangeOfSecondPassword}
+                            className={cn(isPasswordNotEqualSecond && 'border-destructive focus-visible:outline-destructive')}
+                            aria-invalid={isPasswordNotEqualSecond}
+                            aria-describedby={isPasswordNotEqualSecond ? 'second-password-error' : undefined}
+                        />
+                        {isPasswordNotEqualSecond && (
+                            <p id="second-password-error" className="text-sm text-destructive" role="alert">
+                                <LocalizedText translationKey={'settings.cards.password.errors.passwords_do_not_match'} />
+                            </p>
+                        )}
+                    </div>
+                    <Button type="submit" size="lg" disabled={isTooShort(firstPassword) || isFirstPasswordTooLong || (passwordStrength ?? 0) < 2 || firstPassword !== secondPassword}>
+                        <LocalizedText translationKey={'settings.cards.password.buttons.change'} />
+                    </Button>
+                    <p className="text-[13px] text-muted-foreground">
+                        <LocalizedText translationKey={'settings.cards.password.hint'} />
+                    </p>
+                </form>
+                <div className="min-w-0 flex-[1_1_400px]">
+                    <VersionDetails />
                 </div>
-            </form>
-            <VersionDetails />
-        </>
+            </div>
+        </div>
     );
 };

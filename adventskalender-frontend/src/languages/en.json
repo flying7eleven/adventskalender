@@ -76,9 +76,11 @@
         }
     },
     "settings": {
+        "title": "Settings",
         "cards": {
             "password": {
                 "headline": "Change password",
+                "hint": "Changing the password signs you out on all your other devices.",
                 "labels": {
                     "password_first": "New password",
                     "password_repeated": "Repeat password",

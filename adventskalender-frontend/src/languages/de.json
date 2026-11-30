@@ -76,9 +76,11 @@
         }
     },
     "settings": {
+        "title": "Einstellungen",
         "cards": {
             "password": {
                 "headline": "Passwort ändern",
+                "hint": "Das Ändern des Passworts meldet Sie auf allen anderen Geräten ab.",
                 "labels": {
                     "password_first": "Neues Passwort",
                     "password_repeated": "Passwort wiederholen",

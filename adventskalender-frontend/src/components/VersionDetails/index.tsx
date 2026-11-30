@@ -2,8 +2,6 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { API_BACKEND_URL, ApiAuthExpiredError, apiFetch, VersionInformation, MAX_WINNERS_PER_DAY } from '../../api';
 import packageJson from '../../../package.json';
-import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { LocalizedText } from '../LocalizedText';
 import { VersionInformationSchema, AuditEventCountSchema } from '../../schemas';
 import { useAuthentication } from '../../hooks/useAuthentication';
@@ -43,97 +41,51 @@ export const VersionDetails = () => {
             });
     }, []);
 
+    const sections: { headlineKey: string; rows: [string, string | number][] }[] = [
+        {
+            headlineKey: 'version.card.headline',
+            rows: [
+                ['version.card.categories.frontend_version', packageJson.version],
+                ['version.card.categories.backend_version', backendVersionInformation.backend_version],
+                ['version.card.categories.backend_arch', backendVersionInformation.backend_arch],
+                ['version.card.categories.backend_rustc_version', backendVersionInformation.rustc_version],
+                ['version.card.categories.frontend_build_date_time', __BUILD_DATE__],
+                ['version.card.categories.backend_build_date_time', `${backendVersionInformation.build_date} ${backendVersionInformation.build_time}`],
+            ],
+        },
+        {
+            headlineKey: 'configuration.card.headline',
+            rows: [
+                ['configuration.card.categories.used_backend_base_url', API_BACKEND_URL],
+                ['configuration.card.categories.number_of_audit_events', auditEventCount],
+                ['configuration.card.categories.max_winners_per_day', MAX_WINNERS_PER_DAY],
+            ],
+        },
+    ];
+
     return (
-        <div className="flex flex-col gap-4">
-            <div className="flex flex-col items-center gap-4 p-4">
-                <Card className="w-full max-w-2xl">
-                    <CardContent className="p-6">
-                        <div className="flex flex-col gap-2">
-                            <div className="grid grid-cols-2">
-                                <p className="text-sm font-medium text-left">
-                                    <LocalizedText translationKey={'version.card.headline'} />
-                                </p>
+        <div className="flex flex-col gap-6">
+            {sections.map(({ headlineKey, rows }) => (
+                <section key={headlineKey} className="rounded-2xl border bg-card p-6">
+                    <h2 className="mb-3 font-display text-[22px] font-bold">
+                        <LocalizedText translationKey={headlineKey} />
+                    </h2>
+                    <dl className="flex flex-col">
+                        {rows.map(([labelKey, value]) => (
+                            <div key={labelKey} className="flex justify-between gap-4 border-b border-border-subtle py-2.5 last:border-b-0 last:pb-0">
+                                <dt className="text-muted-foreground">
+                                    <LocalizedText translationKey={labelKey} />
+                                </dt>
+                                <dd className="text-right font-medium [overflow-wrap:anywhere]">{value}</dd>
                             </div>
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'version.card.categories.frontend_version'} />
-                                </p>
-                                <p className="text-base text-right">{packageJson.version}</p>
-                            </div>
-                            <Separator />
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'version.card.categories.backend_version'} />
-                                </p>
-                                <p className="text-base text-right">{backendVersionInformation.backend_version}</p>
-                            </div>
-                            <Separator />
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'version.card.categories.backend_arch'} />
-                                </p>
-                                <p className="text-base text-right">{backendVersionInformation.backend_arch}</p>
-                            </div>
-                            <Separator />
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'version.card.categories.backend_rustc_version'} />
-                                </p>
-                                <p className="text-base text-right">{backendVersionInformation.rustc_version}</p>
-                            </div>
-                            <Separator />
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'version.card.categories.frontend_build_date_time'} />
-                                </p>
-                                <p className="text-base text-right">{__BUILD_DATE__}</p>
-                            </div>
-                            <Separator />
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'version.card.categories.backend_build_date_time'} />
-                                </p>
-                                <p className="text-base text-right">{`${backendVersionInformation.build_date} ${backendVersionInformation.build_time}`}</p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-                <Card className="w-full max-w-2xl">
-                    <CardContent className="p-6">
-                        <div className="flex flex-col gap-2">
-                            <div className="grid grid-cols-2">
-                                <p className="text-sm font-medium text-left">
-                                    <LocalizedText translationKey={'configuration.card.headline'} />
-                                </p>
-                            </div>
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'configuration.card.categories.used_backend_base_url'} />
-                                </p>
-                                <p className="text-base text-right">{API_BACKEND_URL}</p>
-                            </div>
-                            <Separator />
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'configuration.card.categories.number_of_audit_events'} />
-                                </p>
-                                <p className="text-base text-right">{auditEventCount}</p>
-                            </div>
-                            <Separator />
-                            <div className="grid grid-cols-2">
-                                <p className="text-base text-left">
-                                    <LocalizedText translationKey={'configuration.card.categories.max_winners_per_day'} />
-                                </p>
-                                <p className="text-base text-right">{MAX_WINNERS_PER_DAY}</p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-            <p className="text-xs font-medium text-center">
+                        ))}
+                    </dl>
+                </section>
+            ))}
+            <p className="text-center text-xs font-medium text-muted-foreground">
                 {'Crafted with \u2764 in Düsseldorf.\u00a0'}
                 Get the source code at{' '}
-                <a href={'https://github.com/flying7eleven/adventskalender'} target={'_blank'} rel="noreferrer" className="text-primary hover:underline">
+                <a href={'https://github.com/flying7eleven/adventskalender'} target={'_blank'} rel="noreferrer">
                     GitHub
                 </a>
                 .
