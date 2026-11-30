@@ -64,10 +64,6 @@ const pickPackage = async (name: string, letter: string) => {
 describe('WinnerDialog', () => {
     beforeEach(() => {
         mockFetch();
-        Element.prototype.scrollIntoView = () => {};
-        Element.prototype.hasPointerCapture = vi.fn();
-        Element.prototype.releasePointerCapture = vi.fn();
-        Element.prototype.setPointerCapture = vi.fn();
         (globalThis as unknown as { __DEV__: boolean }).__DEV__ = true;
     });
 

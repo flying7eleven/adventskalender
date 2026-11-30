@@ -56,10 +56,6 @@ const selectPackageForUser = async (userName: string, letter: string) => {
 
 describe('EditWinnerDialog', () => {
     beforeEach(() => {
-        Element.prototype.scrollIntoView = () => {};
-        Element.prototype.hasPointerCapture = vi.fn();
-        Element.prototype.releasePointerCapture = vi.fn();
-        Element.prototype.setPointerCapture = vi.fn();
         (globalThis as unknown as { __DEV__: boolean }).__DEV__ = true;
     });
 

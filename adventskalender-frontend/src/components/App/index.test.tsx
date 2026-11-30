@@ -42,10 +42,6 @@ describe('App routing', () => {
     beforeEach(() => {
         localStorage.clear();
         mockPrefersDarkColorScheme(false);
-        Element.prototype.scrollIntoView = vi.fn();
-        Element.prototype.hasPointerCapture = vi.fn();
-        Element.prototype.releasePointerCapture = vi.fn();
-        Element.prototype.setPointerCapture = vi.fn();
     });
 
     afterEach(() => {

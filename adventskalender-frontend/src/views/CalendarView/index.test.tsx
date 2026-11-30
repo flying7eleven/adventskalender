@@ -55,10 +55,6 @@ const selectDay = async (day: number) => {
 describe('CalendarView', () => {
     beforeEach(() => {
         (toast.error as Mock).mockClear();
-        Element.prototype.scrollIntoView = vi.fn();
-        Element.prototype.hasPointerCapture = vi.fn();
-        Element.prototype.releasePointerCapture = vi.fn();
-        Element.prototype.setPointerCapture = vi.fn();
     });
 
     test('shows a message when the day already has the maximum number of winners', async () => {

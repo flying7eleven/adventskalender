@@ -35,10 +35,6 @@ describe('WinnerCard', () => {
                 json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
             } as Response)
         );
-        Element.prototype.scrollIntoView = () => {};
-        Element.prototype.hasPointerCapture = vi.fn();
-        Element.prototype.releasePointerCapture = vi.fn();
-        Element.prototype.setPointerCapture = vi.fn();
         (globalThis as unknown as { __DEV__: boolean }).__DEV__ = true;
     });
 
