@@ -221,6 +221,35 @@ describe('CalendarView', () => {
         expect(within(packages).getByRole('button', { name: 'Package B' })).not.toBeDisabled();
     });
 
+    test('tells that the winners could not be loaded and offers no picking', async () => {
+        mockFetchWith({
+            ...pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })),
+            [`${API_BACKEND_URL}/participants/won`]: () => ({ status: 500, ok: false, json: () => Promise.resolve({}) }),
+        });
+        renderView();
+        await waitForAuth();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.winners.load_error);
+        expect(screen.getByRole('button', { name: /Pick new winners/ })).toBeDisabled();
+    });
+
+    test('offers picking only once the participant counts arrived', async () => {
+        let resolveCount!: (value: { status: number; ok: boolean; json: () => Promise<unknown> }) => void;
+        mockFetchWith({
+            ...pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })),
+            [`${API_BACKEND_URL}/participants/count`]: () => new Promise((resolve) => (resolveCount = resolve)),
+        });
+        renderView();
+        await waitFor(() => expect(winnersRequests()).toHaveLength(1));
+        await waitFor(() => expect(resolveCount).toBeDefined());
+
+        expect(screen.getByRole('button', { name: /Pick new winners/ })).toBeDisabled();
+
+        resolveCount({ status: 200, ok: true, json: () => Promise.resolve({ number_of_participants: 10, number_of_participants_won: 3, number_of_participants_still_in_raffle: 7 }) });
+
+        await waitFor(() => expect(screen.getByRole('button', { name: /Pick new winners/ })).toBeEnabled());
+    });
+
     describe('default raffle day', () => {
         afterEach(() => {
             vi.useRealTimers();

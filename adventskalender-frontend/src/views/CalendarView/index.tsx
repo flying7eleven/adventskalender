@@ -15,11 +15,11 @@ import { ParticipantCountSchema, ParticipantArraySchema } from '../../schemas';
 import { FIRST_RAFFLE_DAY, formatRaffleDay, getDefaultRaffleDay, getRaffleYear, LAST_RAFFLE_DAY } from '../../utils/raffleDate';
 
 export const CalendarView = () => {
-    const [participantCount, setParticipantCount] = useState<ParticipantCount>({ number_of_participants: 0, number_of_participants_won: 0, number_of_participants_still_in_raffle: 0 });
+    const [participantCount, setParticipantCount] = useState<ParticipantCount | null>(null);
     const [loadingNewWinner, setLoadingNewWinner] = useState<boolean>(false);
     const [isLastWinnerDialogOpen, setIsLastWinnerDialogOpen] = useState<boolean>(false);
     const localizationContext = useContext(LocalizationContext);
-    const { winners: winnersByDate, reload: reloadWinners } = useWinnersByDate();
+    const { winners: winnersByDate, hasLoadError: hasWinnersLoadError, reload: reloadWinners } = useWinnersByDate();
     const auth = useAuthentication();
     const navigate = useNavigate();
     const [selectedDay, setSelectedDay] = useState<number>(getDefaultRaffleDay);
@@ -84,7 +84,7 @@ export const CalendarView = () => {
         }
 
         // Don't try to pick more winners than there are eligible participants
-        const actualWinnersToPick = Math.min(winnersStillToPick, participantCount.number_of_participants_still_in_raffle);
+        const actualWinnersToPick = Math.min(winnersStillToPick, participantCount?.number_of_participants_still_in_raffle ?? 0);
         if (actualWinnersToPick <= 0) {
             setLoadingNewWinner(false);
             return;
@@ -171,6 +171,11 @@ export const CalendarView = () => {
                         </div>
                         <p className="max-w-[280px] text-muted-foreground">{localizationContext.translate('calendar.heading.lead')}</p>
                     </div>
+                    {hasWinnersLoadError && (
+                        <p role="alert" className="text-destructive">
+                            {localizationContext.translate('winners.load_error')}
+                        </p>
+                    )}
                     <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} maxWinners={MAX_WINNERS_PER_DAY} onSelectDay={handleDateSelectionChange} />
                 </section>
                 <aside className="flex min-w-0 grow basis-[340px] flex-col gap-5">
@@ -178,14 +183,14 @@ export const CalendarView = () => {
                         day={selectedDay}
                         winners={selectedDayWinners}
                         maxWinners={MAX_WINNERS_PER_DAY}
-                        canPick={winnersByDate !== null}
+                        canPick={winnersByDate !== null && participantCount !== null}
                         isPicking={loadingNewWinner}
                         onPick={checkPicking}
                     />
                     <ParticipantsCard
-                        total={participantCount.number_of_participants}
-                        won={participantCount.number_of_participants_won}
-                        eligible={participantCount.number_of_participants_still_in_raffle}
+                        total={participantCount?.number_of_participants ?? 0}
+                        won={participantCount?.number_of_participants_won ?? 0}
+                        eligible={participantCount?.number_of_participants_still_in_raffle ?? 0}
                     />
                 </aside>
             </div>
