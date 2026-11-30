@@ -386,9 +386,10 @@ fn picking_for_an_invalid_date_is_a_bad_request() {
 
 #[test]
 fn picking_more_winners_than_the_day_allows_is_a_conflict() {
-    let database = TestDatabase::start(7);
+    let max = adventskalender_backend::routes::MAX_WINNERS_PER_DAY;
+    let database = TestDatabase::start(max as i32 + 2);
     let client = logged_in_client(&database);
-    pick_winners(&client, 4, &date_this_year(12, 24));
+    pick_winners(&client, max - 1, &date_this_year(12, 24));
 
     let response = client
         .post(format!(
@@ -400,7 +401,7 @@ fn picking_more_winners_than_the_day_allows_is_a_conflict() {
     assert_eq!(response.status(), Status::Conflict);
     assert_eq!(
         database.count("SELECT COUNT(*) AS count FROM participants WHERE won_on IS NOT NULL"),
-        4
+        (max - 1) as i64
     );
 }
 
@@ -1294,7 +1295,7 @@ fn only_the_packages_the_ui_offers_are_valid() {
     let winner_id = pick_winners(&client, 1, &date_this_year(12, 24))[0];
 
     assert_eq!(
-        select_package(&client, winner_id, "F"),
+        select_package(&client, winner_id, "I"),
         Status::UnprocessableEntity
     );
     assert_eq!(
@@ -1303,6 +1304,7 @@ fn only_the_packages_the_ui_offers_are_valid() {
         )),
         1
     );
+    assert_eq!(select_package(&client, winner_id, "H"), Status::NoContent);
 }
 
 #[test]

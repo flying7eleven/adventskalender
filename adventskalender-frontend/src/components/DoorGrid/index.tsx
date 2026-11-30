@@ -47,7 +47,7 @@ export const DoorGrid = ({ selectedDay, winnerCounts, maxWinners, onSelectDay }:
                                 {format(getRaffleDate(day), weekdayFormat, { locale: localizationContext.dateLocale })}
                             </span>
                             <span className="font-display text-[clamp(22px,4.2vw,46px)] font-bold leading-none">{day}</span>
-                            <span aria-hidden="true" className="flex gap-[3px]">
+                            <span aria-hidden="true" className="flex gap-0.5">
                                 {Array.from({ length: maxWinners }, (_, index) => (
                                     <span
                                         key={index}

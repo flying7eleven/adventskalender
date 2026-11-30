@@ -80,7 +80,7 @@ export async function apiFetch<T>(path: string, schemaOrInit?: ZodType<T> | ApiR
     }
 }
 
-export const MAX_WINNERS_PER_DAY = 5;
+export const MAX_WINNERS_PER_DAY = 8;
 
 export interface ParticipantCount {
     number_of_participants: number;

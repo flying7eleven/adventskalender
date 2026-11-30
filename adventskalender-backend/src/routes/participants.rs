@@ -442,7 +442,7 @@ pub async fn count_won_participants_on_day(
     Err(Status::InternalServerError)
 }
 
-pub const MAX_WINNERS_PER_DAY: usize = 5;
+pub const MAX_WINNERS_PER_DAY: usize = 8;
 
 #[derive(Debug)]
 pub enum PickWinnersError {

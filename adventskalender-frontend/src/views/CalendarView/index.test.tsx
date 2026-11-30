@@ -180,11 +180,11 @@ describe('CalendarView', () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(year, 11, 5, 12, 0, 0));
         try {
-            mockFetchWith(pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) }), { [`${year}-12-05`]: [1, 2, 3, 4, 5].map((id) => participant(id, 'A')) }));
+            mockFetchWith(pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) }), { [`${year}-12-05`]: [1, 2, 3, 4, 5, 6, 7, 8].map((id) => participant(id, 'A')) }));
             renderView();
             await waitForAuth();
 
-            await waitFor(() => expect(screen.getByText(/There are 5 winner/)).toBeInTheDocument());
+            await waitFor(() => expect(screen.getByText(/There are 8 winner/)).toBeInTheDocument());
             expect(screen.queryByRole('button', { name: /Pick new winners/ })).not.toBeInTheDocument();
             expect(screen.getByText(English.calendar.dialogs.max_winners_per_day)).toBeInTheDocument();
         } finally {
@@ -215,6 +215,27 @@ describe('CalendarView', () => {
         const packages = await screen.findByRole('group', { name: 'Package for First7 Last7' });
         expect(within(packages).getByRole('button', { name: 'Package A, already taken' })).toBeDisabled();
         expect(within(packages).getByRole('button', { name: 'Package B' })).not.toBeDisabled();
+    });
+
+    test('offers eight winners per day with the packages A to H', async () => {
+        const year = new Date().getFullYear();
+        mockFetchWith(pickHandlers(() => ({ status: 200, ok: true, json: () => Promise.resolve([participant(7)]) }), { [`${year}-12-02`]: [participant(1, 'A')] }));
+        renderView();
+        await waitForAuth();
+        await selectDay(2);
+
+        expect(screen.getByRole('button', { name: 'Door 2, 1 of 8 winners' })).toBeInTheDocument();
+        expect(screen.getAllByText(English.calendar.selected_door.open_slot)).toHaveLength(7);
+
+        fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(expect.stringMatching(/\/participants\/pick\/7\/for\//), expect.anything()));
+        const packages = await screen.findByRole('group', { name: 'Package for First7 Last7' });
+        expect(
+            within(packages)
+                .getAllByRole('button')
+                .map((button) => button.textContent)
+        ).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
     });
 
     test('tells that the winners could not be loaded and offers no picking', async () => {

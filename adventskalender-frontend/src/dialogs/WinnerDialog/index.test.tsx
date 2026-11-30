@@ -16,7 +16,7 @@ vi.mock('sonner', () => ({
 
 import { toast } from 'sonner';
 
-const winners = [1, 2, 3, 4, 5].map((id) => ({ id, firstName: `First${id}`, lastName: `Last${id}` }));
+const winners = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => ({ id, firstName: `First${id}`, lastName: `Last${id}` }));
 
 const mockFetch = (participantPutStatus?: number) => {
     global.fetch = vi.fn().mockImplementation((url: string) =>
