@@ -181,6 +181,7 @@
                 "text": "The following participants won on the selected day. Please select the corresponding packages for the winner and click on 'continue':",
                 "winner_paragraph_prefix": "The winners for",
                 "date_format": "EEEE, MMMM dd, yyyy",
+                "missing_package": "Please select a package.",
                 "table": {
                     "column_winner": "Winner",
                     "column_package": "Package",

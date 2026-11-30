@@ -154,6 +154,9 @@ export const CalendarView = () => {
                 date={getSelectedDateAsString()}
                 numberOfMaxSubPackages={MAX_WINNERS_PER_DAY}
                 winner={lastWinners}
+                existingPackages={selectedDayWinners
+                    .filter((winner) => !lastWinners.some((newWinner) => newWinner.id === winner.id))
+                    .flatMap((winner) => (winner.present_identifier ? [winner.present_identifier] : []))}
                 isOpen={isLastWinnerDialogOpen}
                 setDialogOpenStateFunction={handleWinnerDialogVisibilityChange}
             />

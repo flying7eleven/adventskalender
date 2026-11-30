@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { vi, type Mock } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { CalendarView } from './index';
@@ -205,6 +205,20 @@ describe('CalendarView', () => {
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
 
         await waitFor(() => expect(winnersRequests()).toHaveLength(2));
+    });
+
+    test('keeps the packages of the earlier winners of the day out of reach for the new winners', async () => {
+        const year = new Date().getFullYear();
+        mockFetchWith(pickHandlers(() => ({ status: 200, ok: true, json: () => Promise.resolve([participant(7)]) }), { [`${year}-12-02`]: [participant(1, 'A'), participant(2, null)] }));
+        renderView();
+        await waitForAuth();
+        await selectDay(2);
+
+        fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
+
+        const packages = await screen.findByRole('group', { name: 'Package for First7 Last7' });
+        expect(within(packages).getByRole('button', { name: 'Package A, already taken' })).toBeDisabled();
+        expect(within(packages).getByRole('button', { name: 'Package B' })).not.toBeDisabled();
     });
 
     describe('default raffle day', () => {

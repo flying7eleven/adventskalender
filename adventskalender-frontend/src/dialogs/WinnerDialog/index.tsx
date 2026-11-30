@@ -1,10 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Select, SelectContent, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Label } from '@/components/ui/label';
 import { LocalizedText } from '../../components/LocalizedText';
-import { PackageSelectItems } from '../../components/PackageSelectItems';
+import { PackagePicker } from '../../components/PackagePicker';
 import { SpecialTextItem, WinnerSummary } from '../../components/WinnerSummary';
 import { useContext, useState } from 'react';
 import { useAuthentication } from '../../hooks/useAuthentication';
@@ -16,8 +13,11 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { cn } from '@/lib/utils';
 
+type PackageSelectionError = 'missing' | 'failed';
+
 interface Props {
     winner: WinnerInformation[];
+    existingPackages: string[];
     numberOfMaxSubPackages: number;
     date: string;
     isOpen: boolean;
@@ -32,7 +32,7 @@ export const WinnerDialog = (props: Props) => {
     const [packageSelections, setPackageSelections] = useState<Record<string, string>>({});
     const [fetchedWinners, setFetchedWinners] = useState<Participant[]>([]);
     const [fetchError, setFetchError] = useState<boolean>(false);
-    const [packageSelectionErrorStates, setPackageSelectionErrorStates] = useState<Record<string, boolean>>({});
+    const [packageSelectionErrorStates, setPackageSelectionErrorStates] = useState<Record<string, PackageSelectionError | false>>({});
     const [unpickedWinnerIds, setUnpickedWinnerIds] = useState<number[]>([]);
     const remainingWinners = props.winner.filter((currentWinner) => !unpickedWinnerIds.includes(currentWinner.id));
     const USABLE_PACKAGE_ALPHABET = Array.from(Array(MAX_WINNERS_PER_DAY))
@@ -62,7 +62,7 @@ export const WinnerDialog = (props: Props) => {
 
         // for each not-selected package / participant, mark the field as 'error'
         // eslint-disable-next-line no-prototype-builtins
-        remainingWinners.filter((currentWinner) => !previouslySelectedPackages.hasOwnProperty(currentWinner.id)).map((winnerNotFound) => (previousErrorStates[winnerNotFound.id] = true));
+        remainingWinners.filter((currentWinner) => !previouslySelectedPackages.hasOwnProperty(currentWinner.id)).forEach((winnerNotFound) => (previousErrorStates[winnerNotFound.id] = 'missing'));
 
         // set the new error states
         setPackageSelectionErrorStates(previousErrorStates);
@@ -92,11 +92,11 @@ export const WinnerDialog = (props: Props) => {
     const handleFillPackageSelectionAutomatically = () => {
         if (__DEV__) {
             const selectedPackages: Record<string, string> = {};
-            let currentAlphabetIdx = 0;
+            const freePackages = USABLE_PACKAGE_ALPHABET.filter((letter) => !props.existingPackages.includes(letter));
             remainingWinners
                 .map((currentWinner) => currentWinner.id)
-                .forEach((id) => {
-                    selectedPackages[id.toString()] = USABLE_PACKAGE_ALPHABET[currentAlphabetIdx++];
+                .forEach((id, index) => {
+                    selectedPackages[id.toString()] = freePackages[index];
                     selectPackageForUser(id, selectedPackages[id.toString()], false);
                 });
             setPackageSelections(selectedPackages);
@@ -133,14 +133,11 @@ export const WinnerDialog = (props: Props) => {
         });
     };
 
-    const selectPackageForUser = (userId: number, selectedPackage: string, doUpdateState: boolean = true) => {
+    const selectPackageForUser = (userId: number, packageValue: string, doUpdateState: boolean = true) => {
         // if we are not authenticated, skip fetching the infos
         if (!auth.isAuthenticated) {
             return;
         }
-
-        // Convert "__none__" sentinel value to empty string for the API
-        const packageValue = selectedPackage === '__none__' ? '' : selectedPackage;
 
         // since we have a token, we can update the package selection for the given user id
         apiFetch(`/participants/${userId}`, { method: 'PUT', body: { package: packageValue } })
@@ -163,7 +160,7 @@ export const WinnerDialog = (props: Props) => {
                     toast.error(localizationContext.translate('calendar.dialogs.new_winners.table.error_package_selection'), { duration: 6000 });
                 }
                 if (doUpdateState) {
-                    setPackageSelectionErrorStates((previousErrorStates) => ({ ...previousErrorStates, [userId]: true }));
+                    setPackageSelectionErrorStates((previousErrorStates) => ({ ...previousErrorStates, [userId]: 'failed' }));
                 }
             });
     };
@@ -225,55 +222,46 @@ export const WinnerDialog = (props: Props) => {
                     )}
                 </DialogHeader>
                 {activeStep === 0 ? (
-                    <div className="rounded-md border">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>
-                                        <LocalizedText translationKey={'calendar.dialogs.new_winners.table.column_winner'} />
-                                    </TableHead>
-                                    <TableHead>
-                                        <LocalizedText translationKey={'calendar.dialogs.new_winners.table.column_package'} />
-                                    </TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {remainingWinners.map((currentWinner) => {
-                                    return (
-                                        <TableRow key={currentWinner.id}>
-                                            <TableCell>
-                                                {currentWinner.firstName}&nbsp;{currentWinner.lastName}
-                                            </TableCell>
-                                            <TableCell>
-                                                <div className="w-full space-y-1">
-                                                    <Label htmlFor={`winner-${currentWinner.id}-package-selection`} className="sr-only">
-                                                        <LocalizedText translationKey={'calendar.dialogs.new_winners.table.select.package_label'} />
-                                                    </Label>
-                                                    <Select value={packageSelections[currentWinner.id] || '__none__'} onValueChange={(value) => selectPackageForUser(currentWinner.id, value)}>
-                                                        <SelectTrigger
-                                                            id={`winner-${currentWinner.id}-package-selection`}
-                                                            className={cn('w-full', packageSelectionErrorStates[currentWinner.id] && 'border-destructive focus-visible:ring-destructive')}
-                                                            aria-invalid={packageSelectionErrorStates[currentWinner.id]}
-                                                        >
-                                                            <SelectValue placeholder="-" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            <PackageSelectItems userId={currentWinner.id} maxPackageCount={props.numberOfMaxSubPackages} />
-                                                        </SelectContent>
-                                                    </Select>
-                                                    {packageSelectionErrorStates[currentWinner.id] && (
-                                                        <p className="text-sm text-destructive" role="alert">
-                                                            <LocalizedText translationKey={'calendar.dialogs.new_winners.table.error_package_selection'} />
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    );
-                                })}
-                            </TableBody>
-                        </Table>
-                    </div>
+                    <ul className="flex flex-col gap-2">
+                        {remainingWinners.map((currentWinner) => {
+                            const winnerName = `${currentWinner.firstName} ${currentWinner.lastName}`;
+                            const selectedPackage = packageSelections[currentWinner.id];
+                            const selectionError = packageSelectionErrorStates[currentWinner.id];
+                            const packagesOfOthers = remainingWinners
+                                .filter((otherWinner) => otherWinner.id !== currentWinner.id)
+                                .map((otherWinner) => packageSelections[otherWinner.id])
+                                .filter((otherPackage) => !!otherPackage);
+                            return (
+                                <li
+                                    key={currentWinner.id}
+                                    className={cn(
+                                        'flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-xl border-[1.5px] bg-raised py-2.5 pr-2.5 pl-4',
+                                        selectionError ? 'border-destructive' : 'border-transparent'
+                                    )}
+                                >
+                                    <div>
+                                        <div className="text-base font-semibold">{winnerName}</div>
+                                        {selectionError && (
+                                            <p className="text-[13px] text-destructive" role="alert">
+                                                <LocalizedText
+                                                    translationKey={
+                                                        selectionError === 'failed' ? 'calendar.dialogs.new_winners.table.error_package_selection' : 'calendar.dialogs.new_winners.missing_package'
+                                                    }
+                                                />
+                                            </p>
+                                        )}
+                                    </div>
+                                    <PackagePicker
+                                        winnerName={winnerName}
+                                        packageCount={props.numberOfMaxSubPackages}
+                                        selectedPackage={selectedPackage}
+                                        takenPackages={[...props.existingPackages, ...packagesOfOthers]}
+                                        onSelect={(newPackage) => selectPackageForUser(currentWinner.id, newPackage ?? '')}
+                                    />
+                                </li>
+                            );
+                        })}
+                    </ul>
                 ) : (
                     <div className="text-sm text-foreground">{renderWinnerText()}</div>
                 )}

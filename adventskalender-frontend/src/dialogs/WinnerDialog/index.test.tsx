@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { vi, type Mock } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { WinnerDialog } from './index';
@@ -28,12 +28,19 @@ const mockFetch = (participantPutStatus?: number) => {
     );
 };
 
-const renderDialog = (setDialogOpenStateFunction: (open: boolean) => void) =>
+const renderDialog = (setDialogOpenStateFunction: (open: boolean) => void, { dialogWinners = winners, existingPackages = [] as string[] } = {}) =>
     render(
         <MemoryRouter>
             <AuthenticationProvider>
                 <LocalizationProvider resources={{ english: English, german: English }}>
-                    <WinnerDialog isOpen={true} winner={winners} numberOfMaxSubPackages={5} date={'2026-12-06'} setDialogOpenStateFunction={setDialogOpenStateFunction} />
+                    <WinnerDialog
+                        isOpen={true}
+                        winner={dialogWinners}
+                        existingPackages={existingPackages}
+                        numberOfMaxSubPackages={5}
+                        date={'2026-12-06'}
+                        setDialogOpenStateFunction={setDialogOpenStateFunction}
+                    />
                 </LocalizationProvider>
             </AuthenticationProvider>
         </MemoryRouter>
@@ -44,6 +51,14 @@ const goToSecondStep = async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Select automatically' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument());
+};
+
+const packageButton = (name: string, letter: string) => within(screen.getByRole('group', { name: `Package for ${name}` })).getByRole('button', { name: new RegExp(`^Package ${letter}`) });
+
+const rowOf = (name: string) => screen.getByRole('group', { name: `Package for ${name}` }).closest('li')!;
+
+const pickPackage = async (name: string, letter: string) => {
+    await userEvent.setup().click(packageButton(name, letter));
 };
 
 describe('WinnerDialog', () => {
@@ -119,14 +134,11 @@ describe('WinnerDialog', () => {
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
         fireEvent.click(screen.getByRole('button', { name: 'Select automatically' }));
+        await waitFor(() => expect(packageButton('First1 Last1', 'A')).toHaveAttribute('aria-pressed', 'true'));
 
-        const user = userEvent.setup();
-        const firstRowCombobox = screen.getByText('First1 Last1').closest('tr')!.querySelector('button[role="combobox"]')!;
-        await user.click(firstRowCombobox);
-        await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
-        await user.click(screen.getByRole('option', { name: '-' }));
+        await pickPackage('First1 Last1', 'A');
 
-        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/1`, expect.objectContaining({ method: 'PUT' })));
+        await waitFor(() => expect(packageButton('First1 Last1', 'A')).toHaveAttribute('aria-pressed', 'false'));
         const participantOneCalls = (global.fetch as Mock).mock.calls.filter(([url]) => url === `${API_BACKEND_URL}/participants/1`);
         const [, init] = participantOneCalls[participantOneCalls.length - 1]!;
         expect(JSON.parse(init.body)).toEqual({ package: '' });
@@ -135,6 +147,28 @@ describe('WinnerDialog', () => {
         await waitFor(() => expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument());
         expect(screen.getByText(/\(6\)/)).toBeInTheDocument();
         expect(screen.queryByText(/6__/)).not.toBeInTheDocument();
+    });
+
+    test('disables the packages of earlier winners of the day and of the other new winners', async () => {
+        renderDialog(vi.fn(), { existingPackages: ['A'] });
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
+
+        expect(packageButton('First2 Last2', 'A')).toBeDisabled();
+        await pickPackage('First1 Last1', 'B');
+
+        await waitFor(() => expect(packageButton('First2 Last2', 'B')).toBeDisabled());
+        expect(packageButton('First1 Last1', 'B')).not.toBeDisabled();
+        expect(packageButton('First2 Last2', 'C')).not.toBeDisabled();
+    });
+
+    test('selects automatically only the packages which are still free on that day', async () => {
+        renderDialog(vi.fn(), { dialogWinners: winners.slice(0, 2), existingPackages: ['A', 'C'] });
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Select automatically' }));
+
+        await waitFor(() => expect(packageButton('First1 Last1', 'B')).toHaveAttribute('aria-pressed', 'true'));
+        expect(packageButton('First2 Last2', 'D')).toHaveAttribute('aria-pressed', 'true');
     });
 
     test('shows an error toast when un-picking the winners fails', async () => {
@@ -164,12 +198,7 @@ describe('WinnerDialog', () => {
         renderDialog(setDialogOpenStateFunction);
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-
-        const user = userEvent.setup();
-        const firstRowCombobox = screen.getByText('First1 Last1').closest('tr')!.querySelector('button[role="combobox"]')!;
-        await user.click(firstRowCombobox);
-        await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
-        await user.click(screen.getByRole('option', { name: 'A' }));
+        await pickPackage('First1 Last1', 'A');
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/1`, expect.objectContaining({ method: 'PUT' })));
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('already taken'), expect.anything()));
@@ -181,15 +210,24 @@ describe('WinnerDialog', () => {
         renderDialog(setDialogOpenStateFunction);
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-
-        const user = userEvent.setup();
-        const firstRowCombobox = screen.getByText('First1 Last1').closest('tr')!.querySelector('button[role="combobox"]')!;
-        await user.click(firstRowCombobox);
-        await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
-        await user.click(screen.getByRole('option', { name: 'A' }));
+        await pickPackage('First1 Last1', 'A');
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/1`, expect.objectContaining({ method: 'PUT' })));
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Failed to select package'), expect.anything()));
+        expect(within(rowOf('First1 Last1')).getByRole('alert')).toHaveTextContent(English.calendar.dialogs.new_winners.table.error_package_selection);
+    });
+
+    test('asks for the missing packages when continuing', async () => {
+        renderDialog(vi.fn(), { dialogWinners: winners.slice(0, 2) });
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
+        await pickPackage('First1 Last1', 'A');
+        await waitFor(() => expect(packageButton('First1 Last1', 'A')).toHaveAttribute('aria-pressed', 'true'));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+        expect(await within(rowOf('First2 Last2')).findByRole('alert')).toHaveTextContent(English.calendar.dialogs.new_winners.missing_package);
+        expect(within(rowOf('First1 Last1')).queryByRole('alert')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
     });
 
     test('the summary step has no cancel button', async () => {
@@ -218,7 +256,7 @@ describe('WinnerDialog', () => {
             <MemoryRouter>
                 <AuthenticationProvider>
                     <LocalizationProvider resources={{ english: language, german: language }}>
-                        <WinnerDialog isOpen={true} winner={winners.slice(0, 4)} numberOfMaxSubPackages={5} date={'2026-12-06'} setDialogOpenStateFunction={vi.fn()} />
+                        <WinnerDialog isOpen={true} winner={winners.slice(0, 4)} existingPackages={[]} numberOfMaxSubPackages={5} date={'2026-12-06'} setDialogOpenStateFunction={vi.fn()} />
                     </LocalizationProvider>
                 </AuthenticationProvider>
             </MemoryRouter>
@@ -290,31 +328,18 @@ describe('WinnerDialog', () => {
             } as Response);
         });
         const setDialogOpenStateFunction = vi.fn();
-        render(
-            <MemoryRouter>
-                <AuthenticationProvider>
-                    <LocalizationProvider resources={{ english: English, german: English }}>
-                        <WinnerDialog isOpen={true} winner={winners.slice(0, 3)} numberOfMaxSubPackages={5} date={'2026-12-06'} setDialogOpenStateFunction={setDialogOpenStateFunction} />
-                    </LocalizationProvider>
-                </AuthenticationProvider>
-            </MemoryRouter>
-        );
+        renderDialog(setDialogOpenStateFunction, { dialogWinners: winners.slice(0, 3) });
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
 
-        const user = userEvent.setup();
-        for (const [name, option] of [
+        for (const [name, letter] of [
             ['First1 Last1', 'A'],
             ['First2 Last2', 'B'],
         ]) {
-            const combobox = screen.getByText(name).closest('tr')!.querySelector('button[role="combobox"]')!;
-            await user.click(combobox);
-            await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
-            await user.click(screen.getByRole('option', { name: option }));
-            await waitFor(() => expect(combobox).toHaveTextContent(option));
+            await pickPackage(name, letter);
+            await waitFor(() => expect(packageButton(name, letter)).toHaveAttribute('aria-pressed', 'true'));
         }
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-        await waitFor(() => expect(screen.getByText('First3 Last3').closest('tr')!.querySelector('button[role="combobox"]')!).toHaveAttribute('aria-invalid', 'true'));
-
+        await waitFor(() => expect(within(rowOf('First3 Last3')).getByRole('alert')).toBeInTheDocument());
         failFirstWinner = true;
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('could not be removed'), expect.anything()));
@@ -339,38 +364,23 @@ describe('WinnerDialog', () => {
                 json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
             } as Response);
         });
-        render(
-            <MemoryRouter>
-                <AuthenticationProvider>
-                    <LocalizationProvider resources={{ english: English, german: English }}>
-                        <WinnerDialog isOpen={true} winner={winners.slice(0, 3)} numberOfMaxSubPackages={5} date={'2026-12-06'} setDialogOpenStateFunction={vi.fn()} />
-                    </LocalizationProvider>
-                </AuthenticationProvider>
-            </MemoryRouter>
-        );
+        renderDialog(vi.fn(), { dialogWinners: winners.slice(0, 3) });
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
 
-        const user = userEvent.setup();
-        const comboboxOf = (name: string) => screen.getByText(name).closest('tr')!.querySelector('button[role="combobox"]')!;
-        const selectPackage = async (name: string, option: string) => {
-            await user.click(comboboxOf(name));
-            await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
-            await user.click(screen.getByRole('option', { name: option }));
-        };
-        await selectPackage('First1 Last1', 'A');
-        await waitFor(() => expect(comboboxOf('First1 Last1')).toHaveTextContent('A'));
-        await selectPackage('First2 Last2', 'B');
-        await waitFor(() => expect(comboboxOf('First2 Last2')).toHaveTextContent('B'));
-        await selectPackage('First2 Last2', 'C');
-        await waitFor(() => expect(comboboxOf('First2 Last2')).toHaveAttribute('aria-invalid', 'true'));
-        expect(comboboxOf('First2 Last2')).toHaveTextContent('B');
+        await pickPackage('First1 Last1', 'A');
+        await waitFor(() => expect(packageButton('First1 Last1', 'A')).toHaveAttribute('aria-pressed', 'true'));
+        await pickPackage('First2 Last2', 'B');
+        await waitFor(() => expect(packageButton('First2 Last2', 'B')).toHaveAttribute('aria-pressed', 'true'));
+        await pickPackage('First2 Last2', 'C');
+        await waitFor(() => expect(within(rowOf('First2 Last2')).getByRole('alert')).toBeInTheDocument());
+        expect(packageButton('First2 Last2', 'B')).toHaveAttribute('aria-pressed', 'true');
 
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-        await waitFor(() => expect(comboboxOf('First3 Last3')).toHaveAttribute('aria-invalid', 'true'));
+        await waitFor(() => expect(within(rowOf('First3 Last3')).getByRole('alert')).toBeInTheDocument());
         expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
 
-        await selectPackage('First3 Last3', 'D');
-        await waitFor(() => expect(comboboxOf('First3 Last3')).toHaveAttribute('aria-invalid', 'false'));
+        await pickPackage('First3 Last3', 'D');
+        await waitFor(() => expect(within(rowOf('First3 Last3')).queryByRole('alert')).not.toBeInTheDocument());
         fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
         await waitFor(() => expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument());
@@ -388,19 +398,12 @@ describe('WinnerDialog', () => {
         renderDialog(vi.fn());
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
 
-        const user = userEvent.setup();
-        for (const [name, option] of [
-            ['First1 Last1', 'A'],
-            ['First2 Last2', 'B'],
-        ]) {
-            await user.click(screen.getByText(name).closest('tr')!.querySelector('button[role="combobox"]')!);
-            await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
-            await user.click(screen.getByRole('option', { name: option }));
-        }
+        await pickPackage('First1 Last1', 'A');
+        await pickPackage('First2 Last2', 'B');
         await waitFor(() => expect(pendingPuts).toHaveLength(2));
         pendingPuts.forEach((resolve) => resolve());
 
-        await waitFor(() => expect(screen.getByText('First2 Last2').closest('tr')!.querySelector('button[role="combobox"]')!).toHaveTextContent('B'));
-        expect(screen.getByText('First1 Last1').closest('tr')!.querySelector('button[role="combobox"]')!).toHaveTextContent('A');
+        await waitFor(() => expect(packageButton('First2 Last2', 'B')).toHaveAttribute('aria-pressed', 'true'));
+        expect(packageButton('First1 Last1', 'A')).toHaveAttribute('aria-pressed', 'true');
     });
 });
