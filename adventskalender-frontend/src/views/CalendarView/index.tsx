@@ -181,7 +181,7 @@ export const CalendarView = () => {
                     )}
                     <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} maxWinners={MAX_WINNERS_PER_DAY} onSelectDay={handleDateSelectionChange} />
                 </section>
-                <aside className="flex min-w-0 grow basis-[340px] flex-col gap-5">
+                <aside className="flex min-w-0 grow basis-[420px] flex-col gap-5">
                     <SelectedDoorCard
                         day={selectedDay}
                         winners={selectedDayWinners}

@@ -24,15 +24,14 @@ export const SelectedDoorCard = ({ day, winners, maxWinners, canPick, isPicking,
     const openSlots = Math.max(maxWinners - winners.length, 0);
 
     return (
-        <div className="flex flex-col gap-[18px] rounded-2xl border bg-card p-6">
-            <div className="flex items-center gap-4">
-                <DoorBadge day={day} />
-                <div>
-                    <h2 className="font-display text-2xl font-bold leading-tight">{localizationContext.translate('calendar.selected_door.title', [day])}</h2>
-                    <p className="mt-0.5 text-muted-foreground">
-                        {format(getRaffleDate(day), localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale })}
-                    </p>
-                </div>
+        <div className="@container flex flex-col gap-[18px] rounded-2xl border bg-card p-6">
+            {/* the date never wraps: next to the badge where the card is wide enough, below badge and title where it is not */}
+            <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1">
+                <DoorBadge day={day} className="@[22.5rem]:row-span-2" />
+                <h2 className="font-display text-2xl font-bold leading-tight @[22.5rem]:self-end">{localizationContext.translate('calendar.selected_door.title', [day])}</h2>
+                <p className="col-span-2 whitespace-nowrap text-muted-foreground @[22.5rem]:col-span-1 @[22.5rem]:self-start">
+                    {format(getRaffleDate(day), localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale })}
+                </p>
             </div>
             <p className="text-muted-foreground">{localizationContext.translate('calendar.cards.pick_new_winner.description', [winners.length])}</p>
             <ul className="flex flex-col gap-1.5">
