@@ -153,12 +153,7 @@
                 "title": "Gewinner:in bearbeiten",
                 "close_button": "Schließen",
                 "table": {
-                    "column_winner": "Gewinner:in",
-                    "column_package": "Paket",
-                    "error_package_selection": "Paket konnte nicht bearbeitet werden",
-                    "select": {
-                        "package_label": "Paket"
-                    }
+                    "error_package_selection": "Paket konnte nicht bearbeitet werden"
                 }
             }
         }
@@ -191,12 +186,7 @@
                 "date_format": "EEEE 'den' dd. MMMM yyyy",
                 "missing_package": "Bitte ein Paket auswählen.",
                 "table": {
-                    "column_winner": "Gewinner:in",
-                    "column_package": "Paket",
-                    "error_package_selection": "Paket konnte nicht gewählt werden",
-                    "select": {
-                        "package_label": "Paket"
-                    }
+                    "error_package_selection": "Paket konnte nicht gewählt werden"
                 },
                 "accept_button": "Weiter",
                 "cancel_button": "Abbrechen",

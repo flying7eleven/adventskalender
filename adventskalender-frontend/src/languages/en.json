@@ -153,12 +153,7 @@
                 "title": "Edit winner",
                 "close_button": "Close",
                 "table": {
-                    "column_winner": "Winner",
-                    "column_package": "Package",
-                    "error_package_selection": "Failed to select package",
-                    "select": {
-                        "package_label": "Package"
-                    }
+                    "error_package_selection": "Failed to select package"
                 }
             }
         }
@@ -191,12 +186,7 @@
                 "date_format": "EEEE, MMMM dd, yyyy",
                 "missing_package": "Please select a package.",
                 "table": {
-                    "column_winner": "Winner",
-                    "column_package": "Package",
-                    "error_package_selection": "Failed to select package",
-                    "select": {
-                        "package_label": "Package"
-                    }
+                    "error_package_selection": "Failed to select package"
                 },
                 "accept_button": "Continue",
                 "cancel_button": "Cancel",
