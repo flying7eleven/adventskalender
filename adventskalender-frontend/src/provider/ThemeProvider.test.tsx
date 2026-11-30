@@ -1,26 +1,24 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 import { ThemeProvider } from './ThemeProvider';
 import { useTheme } from '../hooks/useTheme';
-import { mockPrefersDarkColorScheme } from '../test/mockMatchMedia';
 
 const STORAGE_KEY = 'test-ui-theme';
 
 const ThemeProbe = () => {
-    const { theme, resolvedTheme, setTheme } = useTheme();
+    const { theme, setTheme } = useTheme();
     return (
         <>
             <p data-testid="theme">{theme}</p>
-            <p data-testid="resolved-theme">{resolvedTheme}</p>
-            <button onClick={() => setTheme('dark')}>dark</button>
-            <button onClick={() => setTheme('system')}>system</button>
+            <button onClick={() => setTheme('light')}>light</button>
         </>
     );
 };
 
 const renderProvider = () =>
     render(
-        <ThemeProvider defaultTheme="system" storageKey={STORAGE_KEY}>
+        <ThemeProvider storageKey={STORAGE_KEY}>
             <ThemeProbe />
         </ThemeProvider>
     );
@@ -31,75 +29,45 @@ describe('ThemeProvider', () => {
         document.documentElement.classList.remove('light', 'dark');
     });
 
-    test('resolves the system theme from the OS color scheme', () => {
-        mockPrefersDarkColorScheme(false);
-        renderProvider();
-
-        expect(screen.getByTestId('theme')).toHaveTextContent('system');
-        expect(screen.getByTestId('resolved-theme')).toHaveTextContent('light');
-        expect(document.documentElement).toHaveClass('light');
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
-    test('follows OS color scheme changes while the theme is system', () => {
-        const colorScheme = mockPrefersDarkColorScheme(false);
+    test('starts in the dark theme without asking the browser for its color scheme', () => {
+        const matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+        window.matchMedia = matchMedia;
         renderProvider();
 
-        act(() => colorScheme.setPrefersDark(true));
-
-        expect(screen.getByTestId('resolved-theme')).toHaveTextContent('dark');
+        expect(screen.getByTestId('theme')).toHaveTextContent('dark');
         expect(document.documentElement).toHaveClass('dark');
-        expect(document.documentElement).not.toHaveClass('light');
-
-        act(() => colorScheme.setPrefersDark(false));
-
-        expect(screen.getByTestId('resolved-theme')).toHaveTextContent('light');
-        expect(document.documentElement).toHaveClass('light');
-        expect(document.documentElement).not.toHaveClass('dark');
+        expect(matchMedia).not.toHaveBeenCalled();
     });
 
-    test('ignores OS color scheme changes while an explicit theme is stored', () => {
+    test('keeps the light theme the user chose before', () => {
         localStorage.setItem(STORAGE_KEY, 'light');
-        const colorScheme = mockPrefersDarkColorScheme(true);
         renderProvider();
 
-        expect(screen.getByTestId('resolved-theme')).toHaveTextContent('light');
-
-        act(() => colorScheme.setPrefersDark(false));
-        act(() => colorScheme.setPrefersDark(true));
-
-        expect(screen.getByTestId('resolved-theme')).toHaveTextContent('light');
+        expect(screen.getByTestId('theme')).toHaveTextContent('light');
         expect(document.documentElement).toHaveClass('light');
         expect(document.documentElement).not.toHaveClass('dark');
     });
 
-    test('persists an explicitly selected theme and resolves it', async () => {
-        mockPrefersDarkColorScheme(false);
+    test.each(['system', 'unknown'])('starts in the dark theme when %s is stored', (storedTheme) => {
+        localStorage.setItem(STORAGE_KEY, storedTheme);
         renderProvider();
 
-        await userEvent.setup().click(screen.getByRole('button', { name: 'dark' }));
-
-        expect(localStorage.getItem(STORAGE_KEY)).toBe('dark');
-        expect(screen.getByTestId('resolved-theme')).toHaveTextContent('dark');
+        expect(screen.getByTestId('theme')).toHaveTextContent('dark');
         expect(document.documentElement).toHaveClass('dark');
     });
 
-    test('returns to the OS color scheme when switching back to system', async () => {
-        localStorage.setItem(STORAGE_KEY, 'dark');
-        mockPrefersDarkColorScheme(false);
+    test('applies and remembers the theme the user selects', async () => {
         renderProvider();
 
-        await userEvent.setup().click(screen.getByRole('button', { name: 'system' }));
+        await userEvent.setup().click(screen.getByRole('button', { name: 'light' }));
 
-        expect(screen.getByTestId('resolved-theme')).toHaveTextContent('light');
+        expect(localStorage.getItem(STORAGE_KEY)).toBe('light');
+        expect(screen.getByTestId('theme')).toHaveTextContent('light');
         expect(document.documentElement).toHaveClass('light');
-    });
-
-    test('stops listening to OS color scheme changes after unmounting', () => {
-        const colorScheme = mockPrefersDarkColorScheme(false);
-        const { unmount } = renderProvider();
-
-        unmount();
-
-        expect(colorScheme.listenerCount()).toBe(0);
+        expect(document.documentElement).not.toHaveClass('dark');
     });
 });

@@ -1,39 +1,28 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ResolvedTheme, Theme, ThemeContext } from '../hooks/useTheme';
+import { useEffect, useState } from 'react';
+import { Theme, ThemeContext } from '../hooks/useTheme';
 
 type ThemeProviderProps = {
     children: React.ReactNode;
-    defaultTheme?: Theme;
     storageKey?: string;
 };
 
-const DARK_COLOR_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+// the theme is always the user's own choice: dark unless they picked light, independent of the browser or OS setting
+const readStoredTheme = (storageKey: string): Theme => (localStorage.getItem(storageKey) === 'light' ? 'light' : 'dark');
 
-const subscribeToColorScheme = (onChange: () => void) => {
-    const mediaQueryList = window.matchMedia(DARK_COLOR_SCHEME_QUERY);
-    mediaQueryList.addEventListener('change', onChange);
-    return () => mediaQueryList.removeEventListener('change', onChange);
-};
-
-const systemPrefersDark = () => window.matchMedia(DARK_COLOR_SCHEME_QUERY).matches;
-
-export function ThemeProvider({ children, defaultTheme = 'system', storageKey = 'ui-theme', ...props }: ThemeProviderProps) {
-    const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem(storageKey) as Theme) || defaultTheme);
-    const prefersDark = useSyncExternalStore(subscribeToColorScheme, systemPrefersDark);
-    const resolvedTheme: ResolvedTheme = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
+export function ThemeProvider({ children, storageKey = 'ui-theme', ...props }: ThemeProviderProps) {
+    const [theme, setTheme] = useState<Theme>(() => readStoredTheme(storageKey));
 
     useEffect(() => {
         const root = window.document.documentElement;
         root.classList.remove('light', 'dark');
-        root.classList.add(resolvedTheme);
-    }, [resolvedTheme]);
+        root.classList.add(theme);
+    }, [theme]);
 
     const value = {
         theme,
-        resolvedTheme,
-        setTheme: (theme: Theme) => {
-            localStorage.setItem(storageKey, theme);
-            setTheme(theme);
+        setTheme: (newTheme: Theme) => {
+            localStorage.setItem(storageKey, newTheme);
+            setTheme(newTheme);
         },
     };
 

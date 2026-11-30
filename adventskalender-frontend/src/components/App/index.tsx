@@ -15,7 +15,7 @@ import { Toaster } from '@/components/ui/sonner';
 export const App = () => {
     return (
         <BrowserRouter>
-            <ThemeProvider defaultTheme="system" storageKey="adventskalender-ui-theme">
+            <ThemeProvider storageKey="adventskalender-ui-theme">
                 <LocalizationProvider resources={{ english: English, german: German }}>
                     <AuthenticationProvider>
                         <Toaster position="bottom-right" />

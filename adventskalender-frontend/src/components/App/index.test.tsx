@@ -10,7 +10,6 @@ vi.mock('sonner', () => ({
 import { App } from './index';
 import English from '../../languages/en.json';
 import { API_BACKEND_URL } from '../../api';
-import { mockPrefersDarkColorScheme } from '../../test/mockMatchMedia';
 
 const json = (body: unknown, status = 200) => ({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) }) as Response;
 
@@ -41,7 +40,6 @@ const openApp = (path: string) => {
 describe('App routing', () => {
     beforeEach(() => {
         localStorage.clear();
-        mockPrefersDarkColorScheme(false);
     });
 
     afterEach(() => {

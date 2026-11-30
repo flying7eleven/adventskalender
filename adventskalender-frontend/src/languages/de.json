@@ -11,8 +11,7 @@
         },
         "theme_toggle": {
             "switch_to_light": "Zum hellen Design wechseln",
-            "switch_to_dark": "Zum dunklen Design wechseln",
-            "switch_to_system": "Design des Systems verwenden"
+            "switch_to_dark": "Zum dunklen Design wechseln"
         },
         "package_picker": {
             "group_label": "Paket für {0}",

@@ -1,18 +1,14 @@
 import { createContext, useContext } from 'react';
 
-export type Theme = 'dark' | 'light' | 'system';
-
-export type ResolvedTheme = Exclude<Theme, 'system'>;
+export type Theme = 'dark' | 'light';
 
 interface ThemeContextType {
     theme: Theme;
-    resolvedTheme: ResolvedTheme;
     setTheme: (theme: Theme) => void;
 }
 
 export const ThemeContext = createContext<ThemeContextType>({
-    theme: 'system',
-    resolvedTheme: 'light',
+    theme: 'dark',
     setTheme: () => null,
 });
 
