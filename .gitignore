@@ -18,3 +18,4 @@ security.txt
 public_key.gpg
 rust-clippy-results.sarif
 adventskalender-backend/.env
+redesign/
