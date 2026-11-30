@@ -4,7 +4,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { LocalizedText } from '@/components/LocalizedText';
 
 export function ThemeToggle() {
-    const { theme, setTheme } = useTheme();
+    const { theme, resolvedTheme, setTheme } = useTheme();
 
     const toggleTheme = () => {
         if (theme === 'light') {
@@ -17,9 +17,8 @@ export function ThemeToggle() {
     };
 
     return (
-        <Button variant="ghost" size="icon" onClick={toggleTheme} className="text-primary-foreground hover:bg-primary-foreground/10">
-            <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+        <Button variant="outline" size="icon" onClick={toggleTheme}>
+            {resolvedTheme === 'dark' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
             <span className="sr-only">
                 <LocalizedText
                     translationKey={theme === 'light' ? 'global.theme_toggle.switch_to_dark' : theme === 'dark' ? 'global.theme_toggle.switch_to_system' : 'global.theme_toggle.switch_to_light'}
