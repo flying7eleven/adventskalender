@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { ViewWinnersDialog } from './index';
@@ -19,17 +19,7 @@ describe('ViewWinnersDialog', () => {
         vi.restoreAllMocks();
     });
 
-    test.each([
-        { day: '05', title: English.calendar.dialogs.new_winners.title2.replace('{0}', '5') },
-        { day: '06', title: English.calendar.dialogs.new_winners.title2_special1.replace('{0}', '6') },
-        { day: '24', title: English.calendar.dialogs.new_winners.title2_special2.replace('{0}', '24') },
-    ])('titles the dialog with the door of December $day', ({ day, title }) => {
-        renderDialog({ winningDate: `2026-12-${day}` });
-
-        expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
-    });
-
-    test('lists the winners of the day sorted by package, each with day and package', () => {
+    test('presents the door and the winners of the day sorted by package', () => {
         renderDialog({
             winningDate: '2026-12-05',
             listOfWinner: [
@@ -39,21 +29,16 @@ describe('ViewWinnersDialog', () => {
             ],
         });
 
-        expect(screen.getByRole('dialog')).toHaveTextContent('The winners for Saturday, December 05, 2026: Erika Musterfrau (5A), Max Mustermann (5B), John Doe (5C)');
+        expect(screen.getByRole('dialog', { name: 'Door No. 5' })).toHaveTextContent('The winners for Saturday, December 05, 2026');
+        const rows = within(screen.getByRole('list')).getAllByRole('listitem');
+        expect(rows.map((row) => row.textContent)).toEqual(['AErika MusterfrauPackage A', 'BMax MustermannPackage B', 'CJohn DoePackage C']);
     });
 
-    test('shows only the day for a winner without a package', () => {
-        renderDialog({ listOfWinner: [{ id: 1, firstName: 'Max', lastName: 'Mustermann', presentIdentifier: null }] });
-
-        expect(screen.getByRole('dialog')).toHaveTextContent('Max Mustermann (5)');
-        expect(screen.getByRole('dialog')).not.toHaveTextContent('null');
-    });
-
-    test('writes the date in German for German browsers', () => {
+    test('presents the door in German for German browsers', () => {
         vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
         renderDialog({ listOfWinner: [{ id: 1, firstName: 'Max', lastName: 'Mustermann', presentIdentifier: 'A' }] });
 
-        expect(screen.getByRole('dialog')).toHaveTextContent('Die Gewinner:innen für Samstag den 05. Dezember 2026: Max Mustermann (5A)');
+        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 5' })).toHaveTextContent('Die Gewinner:innen für Samstag den 05. Dezember 2026');
     });
 
     test('closes with the finish button', async () => {

@@ -1,7 +1,7 @@
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { LocalizedText } from '../../components/LocalizedText';
-import { SpecialTextItem, WinnerSummary } from '../../components/WinnerSummary';
+import { WinnerReveal } from '../../components/WinnerReveal';
 import { WinnerInformation } from '../../api.ts';
 
 interface Props {
@@ -14,20 +14,13 @@ interface Props {
 export const ViewWinnersDialog = (props: Props) => {
     return (
         <Dialog open={props.isOpen} onOpenChange={(open) => !open && props.onClose()}>
-            <DialogContent className="max-w-3xl">
-                <DialogHeader>
-                    <DialogTitle>
-                        <SpecialTextItem date={props.winningDate} />
-                    </DialogTitle>
-                </DialogHeader>
-                <div className="text-sm text-foreground">
-                    <WinnerSummary date={props.winningDate} winners={props.listOfWinner} />
-                </div>
-                <DialogFooter>
-                    <Button onClick={props.onClose}>
+            <DialogContent aria-describedby={undefined} className="max-h-[90vh] max-w-[720px] overflow-y-auto border-[1.5px] border-primary">
+                <WinnerReveal date={props.winningDate} winners={props.listOfWinner} />
+                <div className="flex justify-center">
+                    <Button className="px-8 text-base" onClick={props.onClose}>
                         <LocalizedText translationKey={'calendar.dialogs.new_winners.finish_button'} />
                     </Button>
-                </DialogFooter>
+                </div>
             </DialogContent>
         </Dialog>
     );
