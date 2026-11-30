@@ -172,8 +172,10 @@ describe('EditWinnerDialog', () => {
         await selectPackageForUser('Erika Musterfrau', 'C');
 
         const erikasPackages = screen.getByRole('group', { name: 'Package for Erika Musterfrau' });
-        await waitFor(() => expect(within(erikasPackages).getByRole('button', { name: 'Package D' })).toBeDisabled());
+        await waitFor(() => expect(within(erikasPackages).getByRole('button', { name: 'Package D' })).toHaveAttribute('aria-disabled', 'true'));
+        await selectPackageForUser('Erika Musterfrau', 'D');
+        expect(vi.mocked(global.fetch).mock.calls.filter(([, init]) => init?.method === 'PUT')).toHaveLength(1);
         pendingPuts.forEach((resolve) => resolve());
-        await waitFor(() => expect(within(erikasPackages).getByRole('button', { name: 'Package D' })).not.toBeDisabled());
+        await waitFor(() => expect(within(erikasPackages).getByRole('button', { name: 'Package D' })).not.toHaveAttribute('aria-disabled', 'true'));
     });
 });

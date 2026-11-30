@@ -302,6 +302,37 @@ describe('WinnerDialog', () => {
         expect(screen.getByText('First2 Last2')).toBeInTheDocument();
     });
 
+    test('ignores a late answer for the winners of the previous draw', async () => {
+        let answerFirstDraw!: (response: Response) => void;
+        const winnersOfTheDay: (() => Promise<Response>)[] = [() => new Promise<Response>((resolve) => (answerFirstDraw = resolve)), () => new Promise<Response>(() => undefined)];
+        (global.fetch as Mock).mockImplementation((url: string) => {
+            if (url.endsWith('/participants/won/2026-12-06')) {
+                return winnersOfTheDay.shift()!();
+            }
+            return Promise.resolve({ status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 3600 }) } as Response);
+        });
+        const tree = (dialogWinners: typeof winners) => (
+            <MemoryRouter>
+                <AuthenticationProvider>
+                    <LocalizationProvider resources={{ english: English, german: English }}>
+                        <WinnerDialog isOpen={true} winner={dialogWinners} existingPackages={[]} numberOfMaxSubPackages={5} date={'2026-12-06'} setDialogOpenStateFunction={vi.fn()} />
+                    </LocalizationProvider>
+                </AuthenticationProvider>
+            </MemoryRouter>
+        );
+        const { rerender } = render(tree(winners.slice(0, 1)));
+        await goToSecondStep();
+        fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+        rerender(tree(winners.slice(1, 2)));
+        await goToSecondStep();
+
+        answerFirstDraw({ status: 200, ok: true, json: () => Promise.resolve([{ id: 9, first_name: 'Earlier', last_name: 'Winner', present_identifier: 'A' }]) } as Response);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        expect(screen.queryByText(/Earlier/)).not.toBeInTheDocument();
+        expect(screen.getByText('First2 Last2')).toBeInTheDocument();
+    });
+
     test.each([
         ['English', English],
         ['German', German],
@@ -484,9 +515,16 @@ describe('WinnerDialog', () => {
 
         await pickPackage('First1 Last1', 'A');
 
-        await waitFor(() => expect(packageButton('First1 Last1', 'B')).toBeDisabled());
-        expect(packageButton('First2 Last2', 'B')).not.toBeDisabled();
+        await waitFor(() => expect(packageButton('First1 Last1', 'B')).toHaveAttribute('aria-disabled', 'true'));
+        expect(packageButton('First1 Last1', 'B')).not.toBeDisabled();
+        expect(packageButton('First2 Last2', 'B')).not.toHaveAttribute('aria-disabled', 'true');
+        expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+
+        await pickPackage('First1 Last1', 'B');
+        expect((global.fetch as Mock).mock.calls.filter(([, init]) => init?.method === 'PUT')).toHaveLength(1);
+
         pendingPuts.forEach((resolve) => resolve());
-        await waitFor(() => expect(packageButton('First1 Last1', 'B')).not.toBeDisabled());
+        await waitFor(() => expect(packageButton('First1 Last1', 'B')).not.toHaveAttribute('aria-disabled', 'true'));
+        expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
     });
 });

@@ -4,7 +4,7 @@ import { LocalizedText } from '../../components/LocalizedText';
 import { DoorBadge } from '../../components/DoorBadge';
 import { PackagePicker } from '../../components/PackagePicker';
 import { WinnerReveal } from '../../components/WinnerReveal';
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import { format, parse } from 'date-fns';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { useNavigate } from 'react-router';
@@ -34,6 +34,7 @@ export const WinnerDialog = (props: Props) => {
     const [activeStep, setActiveStep] = useState(0);
     const [packageSelections, setPackageSelections] = useState<Record<string, string>>({});
     const [fetchedWinners, setFetchedWinners] = useState<Participant[]>([]);
+    const winnersRequestIdRef = useRef<number>(0);
     const [fetchError, setFetchError] = useState<boolean>(false);
     const [packageSelectionErrorStates, setPackageSelectionErrorStates] = useState<Record<string, PackageSelectionError | false>>({});
     const [unpickedWinnerIds, setUnpickedWinnerIds] = useState<number[]>([]);
@@ -81,6 +82,7 @@ export const WinnerDialog = (props: Props) => {
         setUnpickedWinnerIds([]);
         setFetchedWinners([]);
         setFetchError(false);
+        setSavingWinnerIds([]);
         props.setDialogOpenStateFunction(false);
     };
 
@@ -189,28 +191,29 @@ export const WinnerDialog = (props: Props) => {
     };
 
     const prepareWinnerData = (refetchWinners: boolean) => {
-        if (refetchWinners) {
-            // Fetch winners from backend to get all winners for the day; the result of an earlier draw must not show meanwhile
-            setFetchedWinners([]);
-            setFetchError(false);
-            apiFetch(`/participants/won/${props.date}`, z.array(ParticipantSchema))
-                .then((winners) => {
-                    setFetchedWinners(winners);
-                    setFetchError(false);
-                })
-                .catch((error: unknown) => {
-                    // if it seems that we are not authorized, invalidate the token. By invalidating the token,
-                    // the user should automatically be redirected to the login page
-                    if (error instanceof ApiAuthExpiredError) {
-                        logoutUser();
-                    }
-                    setFetchError(true);
-                });
-        } else {
-            // Clear fetched winners when not refetching
-            setFetchedWinners([]);
-            setFetchError(false);
+        // the result of an earlier draw must not show while or after the winners of this draw load
+        const requestId = ++winnersRequestIdRef.current;
+        setFetchedWinners([]);
+        setFetchError(false);
+        if (!refetchWinners) {
+            return;
         }
+        apiFetch(`/participants/won/${props.date}`, z.array(ParticipantSchema))
+            .then((winners) => {
+                if (requestId === winnersRequestIdRef.current) {
+                    setFetchedWinners(winners);
+                }
+            })
+            .catch((error: unknown) => {
+                // if it seems that we are not authorized, invalidate the token. By invalidating the token,
+                // the user should automatically be redirected to the login page
+                if (error instanceof ApiAuthExpiredError) {
+                    logoutUser();
+                }
+                if (requestId === winnersRequestIdRef.current) {
+                    setFetchError(true);
+                }
+            });
     };
 
     const summarizedWinners: WinnerInformation[] =
@@ -308,7 +311,7 @@ export const WinnerDialog = (props: Props) => {
                             </Button>
                         )}
                         <span className="grow" />
-                        <Button className="px-7 text-base" onClick={handleDialogNextPage}>
+                        <Button className="px-7 text-base" disabled={savingWinnerIds.length > 0} onClick={handleDialogNextPage}>
                             <LocalizedText translationKey={'calendar.dialogs.new_winners.accept_button'} />
                         </Button>
                     </div>
