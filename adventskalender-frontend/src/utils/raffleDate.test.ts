@@ -1,5 +1,5 @@
 import { vi } from 'vitest';
-import { formatRaffleDay, getDefaultRaffleDay, getRaffleDate, getRaffleYear } from './raffleDate';
+import { formatRaffleDay, getDefaultRaffleDay, getRaffleDate, getRaffleYear, isRaffleToday } from './raffleDate';
 
 describe('raffleDate', () => {
     afterEach(() => {
@@ -59,5 +59,17 @@ describe('raffleDate', () => {
         today(2027, 0, 3);
 
         expect(formatRaffleDay(getDefaultRaffleDay())).toBe('2027-12-01');
+    });
+
+    test.each([
+        { label: 'December 7', date: [2026, 11, 7], day: 7, expected: true },
+        { label: 'December 7', date: [2026, 11, 7], day: 8, expected: false },
+        { label: 'December 24', date: [2026, 11, 24], day: 24, expected: true },
+        { label: 'November 7', date: [2026, 10, 7], day: 7, expected: false },
+        { label: 'January 7', date: [2027, 0, 7], day: 7, expected: false },
+    ])('treats day $day as today on $label: $expected', ({ date: [year, monthIndex, dayOfMonth], day, expected }) => {
+        today(year, monthIndex, dayOfMonth);
+
+        expect(isRaffleToday(day)).toBe(expected);
     });
 });

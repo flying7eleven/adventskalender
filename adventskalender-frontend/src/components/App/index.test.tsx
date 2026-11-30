@@ -58,14 +58,14 @@ describe('App routing', () => {
 
         expect(await screen.findByRole('button', { name: English.login.form.sign_in_button })).toBeInTheDocument();
         expect(window.location.pathname).toBe('/login');
-        expect(screen.queryByRole('combobox', { name: English.calendar.day_selection })).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: English.calendar.heading.title })).not.toBeInTheDocument();
     });
 
     test('shows the calendar to an authenticated user', async () => {
         mockBackend({ authenticated: true });
         openApp('/');
 
-        expect(await screen.findByRole('combobox', { name: English.calendar.day_selection })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: English.calendar.heading.title })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: English.global.navigation.calendar })).toHaveAttribute('aria-current', 'page');
         expect(window.location.pathname).toBe('/');
     });

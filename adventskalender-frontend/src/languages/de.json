@@ -205,7 +205,21 @@
             "max_winners_per_day": "Die maximale Anzahl an Gewinnern für diesen Tag ist bereits erreicht."
         },
         "pick_winner_button": "Neue:n Gewinner:innen ziehen",
-        "day_selection": "Tag des Gewinns",
-        "date_format_dropdown": "EEE, dd. MMMM yyyy"
+        "heading": {
+            "eyebrow": "Verlosung {0}",
+            "title": "24 Türchen im Dezember",
+            "lead": "Türchen auswählen, um die Gewinner:innen zu sehen oder neue zu ziehen."
+        },
+        "doors": {
+            "weekday_format": "EEEEEE",
+            "door_label": "Türchen {0}, {1} von {2} Gewinner:innen",
+            "today_suffix": ", heute",
+            "legend": {
+                "full": "Alle Gewinner:innen gezogen",
+                "today": "Heute",
+                "selected": "Ausgewählt",
+                "dot": "Ein Punkt pro Gewinner:in"
+            }
+        }
     }
 }

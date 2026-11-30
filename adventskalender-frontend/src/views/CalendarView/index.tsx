@@ -1,5 +1,5 @@
 import { OutlinedCard } from '../../components/OutlinedCard';
-import { WinningDaySelector } from '../../components/WinningDaySelector';
+import { DoorGrid } from '../../components/DoorGrid';
 import { PickNewWinner } from '../../components/PickNewWinner';
 import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, ParticipantCount, WinnerInformation } from '../../api';
 import { useContext, useEffect, useState } from 'react';
@@ -12,7 +12,7 @@ import { UnknownErrorDialog } from '../../dialogs/UnknownErrorDialog';
 import { toast } from 'sonner';
 import { NoParticipantsErrorDialog } from '../../dialogs/NoParticipantsErrorDialog';
 import { ParticipantCountSchema, ParticipantArraySchema } from '../../schemas';
-import { formatRaffleDay, getDefaultRaffleDay } from '../../utils/raffleDate';
+import { FIRST_RAFFLE_DAY, formatRaffleDay, getDefaultRaffleDay, getRaffleYear, LAST_RAFFLE_DAY } from '../../utils/raffleDate';
 
 export const CalendarView = () => {
     const [participantCount, setParticipantCount] = useState<ParticipantCount>({ number_of_participants: 0, number_of_participants_won: 0, number_of_participants_still_in_raffle: 0 });
@@ -142,6 +142,11 @@ export const CalendarView = () => {
         pickMultipleNewWinner(winnersOnSelectedDay);
     };
 
+    const winnerCounts: Partial<Record<number, number>> = {};
+    for (let day = FIRST_RAFFLE_DAY; day <= LAST_RAFFLE_DAY; day++) {
+        winnerCounts[day] = winnersByDate?.[formatRaffleDay(day)]?.length ?? 0;
+    }
+
     return (
         <>
             <WinnerDialog
@@ -153,39 +158,48 @@ export const CalendarView = () => {
             />
             <UnknownErrorDialog isOpen={isUnknownErrorDialogOpen} setDialogOpenStateFunction={setIsUnknownErrorDialogOpen} />
             <NoParticipantsErrorDialog isOpen={isNoParticipantsErrorDialogOpen} setDialogOpenStateFunction={setIsNoParticipantsErrorDialogOpen} />
-            <div className="flex flex-wrap justify-center items-center gap-4">
-                <OutlinedCard
-                    headline={localizationContext.translate('calendar.cards.total.title')}
-                    value={`${participantCount.number_of_participants}`}
-                    description={localizationContext.translate('calendar.cards.total.description')}
-                />
-                <OutlinedCard
-                    headline={localizationContext.translate('calendar.cards.won.title')}
-                    value={`${participantCount.number_of_participants_won}`}
-                    description={localizationContext.translate('calendar.cards.won.description')}
-                />
-                <OutlinedCard
-                    headline={localizationContext.translate('calendar.cards.eligible.title')}
-                    value={`${participantCount.number_of_participants_still_in_raffle}`}
-                    description={localizationContext.translate('calendar.cards.eligible.description')}
-                />
-            </div>
-            <div className="flex justify-center items-center my-4">
-                <OutlinedCard
-                    headline={localizationContext.translate('calendar.cards.pick_new_winner.title')}
-                    value={
-                        <div className="flex flex-col gap-4 my-4">
-                            <WinningDaySelector label={localizationContext.translate('calendar.day_selection')} selectedDay={selectedDay} changeHandler={handleDateSelectionChange} />
-                            <PickNewWinner
-                                isEnabled={winnersByDate !== null && getNumberOfWinnersToPick(winnersOnSelectedDay) > 0}
-                                isLoadingNewWinner={loadingNewWinner}
-                                onRequestWinner={checkPicking}
-                                label={localizationContext.translate('calendar.pick_winner_button')}
-                            />
+            <div className="flex flex-wrap items-start gap-10">
+                <section className="flex min-w-0 grow-[999] basis-[560px] flex-col gap-7">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{localizationContext.translate('calendar.heading.eyebrow', [getRaffleYear()])}</p>
+                            <h1 className="font-display text-[40px] font-bold leading-[1.1]">{localizationContext.translate('calendar.heading.title')}</h1>
                         </div>
-                    }
-                    description={localizationContext.translate('calendar.cards.pick_new_winner.description', [winnersOnSelectedDay])}
-                />
+                        <p className="max-w-[280px] text-muted-foreground">{localizationContext.translate('calendar.heading.lead')}</p>
+                    </div>
+                    <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} maxWinners={MAX_WINNERS_PER_DAY} onSelectDay={handleDateSelectionChange} />
+                </section>
+                <aside className="flex min-w-0 grow basis-[340px] flex-col gap-5">
+                    <OutlinedCard
+                        headline={localizationContext.translate('calendar.cards.pick_new_winner.title')}
+                        value={
+                            <div className="my-4 flex flex-col gap-4">
+                                <PickNewWinner
+                                    isEnabled={winnersByDate !== null && getNumberOfWinnersToPick(winnersOnSelectedDay) > 0}
+                                    isLoadingNewWinner={loadingNewWinner}
+                                    onRequestWinner={checkPicking}
+                                    label={localizationContext.translate('calendar.pick_winner_button')}
+                                />
+                            </div>
+                        }
+                        description={localizationContext.translate('calendar.cards.pick_new_winner.description', [winnersOnSelectedDay])}
+                    />
+                    <OutlinedCard
+                        headline={localizationContext.translate('calendar.cards.total.title')}
+                        value={`${participantCount.number_of_participants}`}
+                        description={localizationContext.translate('calendar.cards.total.description')}
+                    />
+                    <OutlinedCard
+                        headline={localizationContext.translate('calendar.cards.won.title')}
+                        value={`${participantCount.number_of_participants_won}`}
+                        description={localizationContext.translate('calendar.cards.won.description')}
+                    />
+                    <OutlinedCard
+                        headline={localizationContext.translate('calendar.cards.eligible.title')}
+                        value={`${participantCount.number_of_participants_still_in_raffle}`}
+                        description={localizationContext.translate('calendar.cards.eligible.description')}
+                    />
+                </aside>
             </div>
         </>
     );

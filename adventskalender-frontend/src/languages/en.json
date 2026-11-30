@@ -205,7 +205,21 @@
             "max_winners_per_day": "The maximum number of winners for this day is already picked."
         },
         "pick_winner_button": "Pick new winners",
-        "day_selection": "Day of the win",
-        "date_format_dropdown": "EEE, MMMM dd, yyyy"
+        "heading": {
+            "eyebrow": "Raffle {0}",
+            "title": "24 doors in December",
+            "lead": "Choose a door to see its winners or to draw new ones."
+        },
+        "doors": {
+            "weekday_format": "EEE",
+            "door_label": "Door {0}, {1} of {2} winners",
+            "today_suffix": ", today",
+            "legend": {
+                "full": "All winners drawn",
+                "today": "Today",
+                "selected": "Selected",
+                "dot": "One dot per winner"
+            }
+        }
     }
 }

@@ -48,11 +48,8 @@ const waitForAuth = async () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 };
 
-const selectDay = async (dayOption: RegExp) => {
-    const user = userEvent.setup();
-    await user.click(screen.getAllByRole('combobox')[0]);
-    await waitFor(() => expect(screen.getByRole('option', { name: dayOption })).toBeInTheDocument());
-    await user.click(screen.getByRole('option', { name: dayOption }));
+const selectDay = async (day: number) => {
+    await userEvent.setup().click(screen.getByRole('button', { name: new RegExp(`^Door ${day},`) }));
 };
 
 describe('CalendarView', () => {
@@ -174,10 +171,10 @@ describe('CalendarView', () => {
         renderView();
         await waitForAuth();
 
-        await selectDay(/December 02/);
+        await selectDay(2);
         await waitFor(() => expect(screen.getByText(/There are 2 winner/)).toBeInTheDocument());
 
-        await selectDay(/December 03/);
+        await selectDay(3);
         await waitFor(() => expect(screen.getByText(/There are 0 winner/)).toBeInTheDocument());
         expect((global.fetch as Mock).mock.calls.some(([url]) => String(url).endsWith('/count') && String(url).includes('/participants/won/'))).toBe(false);
     });
@@ -220,18 +217,19 @@ describe('CalendarView', () => {
         };
 
         test.each([
-            { label: 'November 27', date: [2026, 10, 27], expectedDate: '2026-12-01', expectedOption: /December 01, 2026/ },
-            { label: 'December 5', date: [2026, 11, 5], expectedDate: '2026-12-05', expectedOption: /December 05, 2026/ },
-            { label: 'December 26', date: [2026, 11, 26], expectedDate: '2026-12-24', expectedOption: /December 24, 2026/ },
-            { label: 'January 3', date: [2027, 0, 3], expectedDate: '2027-12-01', expectedOption: /December 01, 2027/ },
-        ])('preselects $expectedDate on $label', async ({ date: [year, monthIndex, day], expectedOption }) => {
+            { label: 'November 27', date: [2026, 10, 27], expectedDate: '2026-12-01', expectedDoor: /^Door 1,/ },
+            { label: 'December 5', date: [2026, 11, 5], expectedDate: '2026-12-05', expectedDoor: /^Door 5,/ },
+            { label: 'December 26', date: [2026, 11, 26], expectedDate: '2026-12-24', expectedDoor: /^Door 24,/ },
+            { label: 'January 3', date: [2027, 0, 3], expectedDate: '2027-12-01', expectedDoor: /^Door 1,/ },
+        ])('preselects $expectedDate on $label', async ({ date: [year, monthIndex, day], expectedDate, expectedDoor }) => {
             today(year, monthIndex, day);
             mockFetchWith(pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })));
             renderView();
             await waitForAuth();
 
             await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/won`, expect.anything()));
-            expect(screen.getAllByRole('combobox')[0]).toHaveTextContent(expectedOption);
+            expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName(expectedDoor);
+            expect(screen.getByText(`Raffle ${expectedDate.slice(0, 4)}`)).toBeInTheDocument();
         });
 
         test('picks winners for the zero padded raffle date', async () => {
