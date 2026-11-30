@@ -13,6 +13,11 @@
             "switch_to_light": "Zum hellen Design wechseln",
             "switch_to_dark": "Zum dunklen Design wechseln",
             "switch_to_system": "Design des Systems verwenden"
+        },
+        "package_picker": {
+            "group_label": "Paket für {0}",
+            "package_label": "Paket {0}",
+            "taken_suffix": ", bereits vergeben"
         }
     },
     "login": {
