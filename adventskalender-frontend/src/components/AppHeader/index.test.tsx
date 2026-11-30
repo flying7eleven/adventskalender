@@ -1,20 +1,22 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
+import { MemoryRouter } from 'react-router';
 import { AppHeader } from './index';
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import German from '../../languages/de.json';
 
-const renderHeader = () => {
-    const onMenuClick = vi.fn();
+const renderHeader = (path = '/') => {
     const onLogout = vi.fn();
     render(
-        <LocalizationProvider resources={{ english: English, german: German }}>
-            <AppHeader open={false} onMenuClick={onMenuClick} onLogout={onLogout} title="Adventskalender" logoutLabel="Logout" />
-        </LocalizationProvider>
+        <MemoryRouter initialEntries={[path]}>
+            <LocalizationProvider resources={{ english: English, german: German }}>
+                <AppHeader onLogout={onLogout} />
+            </LocalizationProvider>
+        </MemoryRouter>
     );
-    return { onMenuClick, onLogout };
+    return { onLogout };
 };
 
 describe('AppHeader', () => {
@@ -22,34 +24,43 @@ describe('AppHeader', () => {
         vi.restoreAllMocks();
     });
 
-    test('shows the title as the page heading', () => {
+    test('shows the app name', () => {
         renderHeader();
 
-        expect(screen.getByRole('heading', { name: 'Adventskalender' })).toBeInTheDocument();
+        expect(screen.getByText(English.global.header.app_title)).toBeInTheDocument();
     });
 
-    test('opens the navigation with the menu button', async () => {
-        const { onMenuClick, onLogout } = renderHeader();
+    test('links the calendar, the past winners and the settings', () => {
+        renderHeader();
+        const navigation = screen.getByRole('navigation');
 
-        await userEvent.setup().click(screen.getByRole('button', { name: English.global.navigation_buttons.open_menu }));
-
-        expect(onMenuClick).toHaveBeenCalledTimes(1);
-        expect(onLogout).not.toHaveBeenCalled();
+        expect(within(navigation).getByRole('link', { name: English.global.navigation.calendar })).toHaveAttribute('href', '/');
+        expect(within(navigation).getByRole('link', { name: English.global.navigation.winners })).toHaveAttribute('href', '/winners');
+        expect(within(navigation).getByRole('link', { name: English.global.navigation.settings })).toHaveAttribute('href', '/settings');
     });
 
-    test('names the menu button in German for German browsers', () => {
+    test('marks only the link of the current page as current', () => {
+        renderHeader('/winners');
+
+        expect(screen.getByRole('link', { name: English.global.navigation.winners })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: English.global.navigation.calendar })).not.toHaveAttribute('aria-current');
+        expect(screen.getByRole('link', { name: English.global.navigation.settings })).not.toHaveAttribute('aria-current');
+    });
+
+    test('names the links in German for German browsers', () => {
         vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
         renderHeader();
 
-        expect(screen.getByRole('button', { name: German.global.navigation_buttons.open_menu })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: German.global.navigation.calendar })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: German.global.navigation.winners })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: German.global.header.logout_button })).toBeInTheDocument();
     });
 
     test('logs out with the logout button', async () => {
-        const { onMenuClick, onLogout } = renderHeader();
+        const { onLogout } = renderHeader();
 
-        await userEvent.setup().click(screen.getByRole('button', { name: 'Logout' }));
+        await userEvent.setup().click(screen.getByRole('button', { name: English.global.header.logout_button }));
 
         expect(onLogout).toHaveBeenCalledTimes(1);
-        expect(onMenuClick).not.toHaveBeenCalled();
     });
 });

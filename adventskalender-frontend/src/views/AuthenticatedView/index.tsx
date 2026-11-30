@@ -1,16 +1,12 @@
 import { useState, useContext, ReactElement, useEffect, useRef } from 'react';
 import { useAuthentication } from '../../hooks/useAuthentication';
-import { useLocation, useNavigate } from 'react-router';
-import { LayoutDashboard, Calendar, Settings } from 'lucide-react';
-import { LocalizedText } from '../../components/LocalizedText';
+import { useNavigate } from 'react-router';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { sessionManager } from '../../utils/SessionManager';
 import { SessionExpiryWarningDialog } from '../../dialogs/SessionExpiryWarningDialog';
-import { NavigationDrawer } from '../../components/NavigationDrawer';
 import { AppHeader } from '../../components/AppHeader';
 import { apiFetch } from '../../api';
 import { SessionInformationSchema } from '../../schemas';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 interface Props {
@@ -18,32 +14,10 @@ interface Props {
 }
 
 export const AuthenticatedView = (props: Props) => {
-    const [navigationDrawerOpen, setNavigationDrawerOpen] = useState<boolean>(false);
     const [showExpiryWarning, setShowExpiryWarning] = useState<boolean>(false);
     const auth = useAuthentication();
     const navigate = useNavigate();
-    const location = useLocation();
     const localizationContext = useContext(LocalizationContext);
-
-    const onClickOnDashboard = () => {
-        navigate('/');
-    };
-
-    const onClickOnCalendar = () => {
-        navigate('/winners');
-    };
-
-    const onClickSettings = () => {
-        navigate('/settings');
-    };
-
-    const isSelected = (url: string) => {
-        return location.pathname === url;
-    };
-
-    const toggleDrawer = () => {
-        setNavigationDrawerOpen(!navigationDrawerOpen);
-    };
 
     const sessionExpiredRef = useRef(false);
 
@@ -101,61 +75,11 @@ export const AuthenticatedView = (props: Props) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [auth.isAuthenticated, auth.expiresIn]);
 
-    // Define navigation items
-    const mainNavItems = [
-        {
-            key: 'Dashboard',
-            icon: <LayoutDashboard className="h-5 w-5" />,
-            label: localizationContext.translate('global.navigation.dashboard'),
-            onClick: onClickOnDashboard,
-            selected: isSelected('/'),
-        },
-        {
-            key: 'Calendar',
-            icon: <Calendar className="h-5 w-5" />,
-            label: localizationContext.translate('global.navigation.calendar'),
-            onClick: onClickOnCalendar,
-            selected: isSelected('/winners'),
-        },
-    ];
-
-    const settingsNavItems = [
-        {
-            key: 'Settings',
-            icon: <Settings className="h-5 w-5" />,
-            label: localizationContext.translate('global.navigation.settings'),
-            onClick: onClickSettings,
-            selected: isSelected('/settings'),
-        },
-    ];
-
     return (
         <>
             <SessionExpiryWarningDialog isOpen={showExpiryWarning} onExtendSession={handleExtendSession} onLogout={logoutUser} />
-
-            <NavigationDrawer open={navigationDrawerOpen} onToggle={toggleDrawer} items={mainNavItems} settingsItems={settingsNavItems} />
-
-            <AppHeader
-                open={navigationDrawerOpen}
-                onMenuClick={toggleDrawer}
-                onLogout={logoutUser}
-                title={<LocalizedText translationKey={'calendar.navigation.app_title'} />}
-                logoutLabel={<LocalizedText translationKey={'calendar.navigation.logout_button'} />}
-            />
-
-            {/* Main content area */}
-            <main
-                className={cn(
-                    // Base styles - pt-[88px] matches MUI's toolbar (64px) + p-3 (24px)
-                    'pt-[88px] px-6 pb-6',
-                    // Transition to match drawer/header
-                    'transition-all duration-300 ease-[cubic-bezier(0.4,0,0.6,1)]',
-                    // Margin based on drawer state
-                    navigationDrawerOpen ? 'ml-[300px]' : 'ml-[57px]'
-                )}
-            >
-                {props.content}
-            </main>
+            <AppHeader onLogout={logoutUser} />
+            <main className="mx-auto max-w-[1200px] px-6 pt-9 pb-14">{props.content}</main>
         </>
     );
 };

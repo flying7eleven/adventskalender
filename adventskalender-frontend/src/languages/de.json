@@ -1,18 +1,18 @@
 {
     "global": {
         "navigation": {
-            "dashboard": "Neue Gewinner:innen ziehen",
-            "calendar": "Vergangene Gewinner:innen",
+            "calendar": "Kalender",
+            "winners": "Vergangene Gewinner:innen",
             "settings": "Einstellungen"
+        },
+        "header": {
+            "app_title": "Adventskalender",
+            "logout_button": "Abmelden"
         },
         "theme_toggle": {
             "switch_to_light": "Zum hellen Design wechseln",
             "switch_to_dark": "Zum dunklen Design wechseln",
             "switch_to_system": "Design des Systems verwenden"
-        },
-        "navigation_buttons": {
-            "open_menu": "Navigationsmenü öffnen",
-            "toggle_drawer": "Navigationsleiste ein- oder ausklappen"
         }
     },
     "login": {
@@ -149,10 +149,6 @@
         }
     },
     "calendar": {
-        "navigation": {
-            "app_title": "Adventskalender",
-            "logout_button": "Abmelden"
-        },
         "cards": {
             "total": {
                 "title": "Alle Teilnehmer:innen",
