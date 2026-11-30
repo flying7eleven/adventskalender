@@ -72,7 +72,11 @@ export const LoginView = () => {
             onRateLimited: (waitTimeSeconds: number) => {
                 finishSignin();
                 // the Retry-After seconds of the backend count down in the alert and block signing in until they ran out
-                setRetrySeconds(waitTimeSeconds);
+                if (waitTimeSeconds > 0) {
+                    setRetrySeconds(waitTimeSeconds);
+                } else {
+                    setAlertMessage(localizationContext.translate('login.alerts.rate_limited.message_without_time'));
+                }
             },
             onError: () => {
                 finishSignin();

@@ -205,6 +205,16 @@ describe('LoginView sign in', () => {
         }
     });
 
+    test('still tells about the rate limit when the backend names no wait time', async () => {
+        mockFetch(() => Promise.resolve({ status: 429, ok: false, headers: new Headers() } as unknown as Response));
+        renderLoginView();
+
+        await submitCredentials(userEvent.setup());
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.login.alerts.rate_limited.message_without_time);
+        expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+    });
+
     test('shows a generic error instead of the wrong credentials message when the session could not be started', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         mockFetch(() => Promise.resolve(jsonResponse({ username: 'test' })));

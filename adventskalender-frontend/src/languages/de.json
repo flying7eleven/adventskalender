@@ -35,7 +35,8 @@
                 "message": "Fehler bei der Authentifizierung mit den eingegebenen Informationen. Sind Sie sicher, dass diese korrekt sind?"
             },
             "rate_limited": {
-                "message": "Zu viele Anmeldeversuche. Bitte warten Sie {0} Sekunde(n), bevor Sie es erneut versuchen."
+                "message": "Zu viele Anmeldeversuche. Bitte warten Sie {0} Sekunde(n), bevor Sie es erneut versuchen.",
+                "message_without_time": "Zu viele Anmeldeversuche. Bitte warten Sie einen Moment, bevor Sie es erneut versuchen."
             },
             "unexpected_error": {
                 "message": "Die Anmeldung ist aufgrund eines unerwarteten Fehlers fehlgeschlagen. Bitte versuchen Sie es erneut."
