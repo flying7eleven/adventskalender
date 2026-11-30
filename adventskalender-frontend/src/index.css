@@ -3,91 +3,87 @@
 @plugin "tailwindcss-animate";
 
 @layer base {
-    /* CSS Variables for Light Mode */
     :root {
-        --background: 0 0% 100%;
-        --foreground: 222.2 84% 4.9%;
+        --background: #f3f6f3;
+        --foreground: #12261f;
+        --card: #ffffff;
+        --raised: #e9f0ec;
+        --muted-foreground: #4e655c;
+        --subtle-foreground: #586f65;
+        --border: #c5d3cb;
+        --border-subtle: #dce5e0;
+        --input: #7d958b;
+        --primary: #e5b95c;
+        --primary-foreground: #1a1608;
+        --gold-ink: #8a5a00;
+        --gold-line: #b8860b;
+        --destructive: #b3261e;
+        --destructive-foreground: #ffffff;
+        --alert: #fcedeb;
+        --alert-border: #e0a29c;
+        --alert-foreground: #8c1d18;
+        --overlay: #dde5e0;
+        --disabled: #8a9a93;
 
-        --card: 0 0% 100%;
-        --card-foreground: 222.2 84% 4.9%;
-
-        --popover: 0 0% 100%;
-        --popover-foreground: 222.2 84% 4.9%;
-
-        --primary: 221.2 83.2% 53.3%;
-        --primary-foreground: 210 40% 98%;
-
-        --secondary: 210 40% 96.1%;
-        --secondary-foreground: 222.2 47.4% 11.2%;
-
-        --muted: 210 40% 96.1%;
-        --muted-foreground: 215.4 16.3% 46.9%;
-
-        --accent: 210 40% 96.1%;
-        --accent-foreground: 222.2 47.4% 11.2%;
-
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 210 40% 98%;
-
-        --border: 214.3 31.8% 91.4%;
-        --input: 214.3 31.8% 91.4%;
-        --ring: 221.2 83.2% 53.3%;
-
-        --radius: 0.5rem;
+        --radius: 0.625rem;
     }
 
-    /* CSS Variables for Dark Mode */
     .dark {
-        --background: 222.2 84% 4.9%;
-        --foreground: 210 40% 98%;
-
-        --card: 222.2 84% 4.9%;
-        --card-foreground: 210 40% 98%;
-
-        --popover: 222.2 84% 4.9%;
-        --popover-foreground: 210 40% 98%;
-
-        --primary: 217.2 91.2% 59.8%;
-        --primary-foreground: 222.2 47.4% 11.2%;
-
-        --secondary: 217.2 32.6% 17.5%;
-        --secondary-foreground: 210 40% 98%;
-
-        --muted: 217.2 32.6% 17.5%;
-        --muted-foreground: 215 20.2% 65.1%;
-
-        --accent: 217.2 32.6% 17.5%;
-        --accent-foreground: 210 40% 98%;
-
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 210 40% 98%;
-
-        --border: 217.2 32.6% 17.5%;
-        --input: 217.2 32.6% 17.5%;
-        --ring: 224.3 76.3% 48%;
+        --background: #0e1f1a;
+        --foreground: #f2efe6;
+        --card: #15302a;
+        --raised: #1c3d35;
+        --muted-foreground: #a9bdb4;
+        --subtle-foreground: #8fa89e;
+        --border: #2b5248;
+        --border-subtle: #24463d;
+        --input: #3b6a5e;
+        --primary: #e5b95c;
+        --primary-foreground: #1a1608;
+        --gold-ink: #e5b95c;
+        --gold-line: #e5b95c;
+        --destructive: #ffa79c;
+        --destructive-foreground: #3a1d1a;
+        --alert: #3a1d1a;
+        --alert-border: #a8483f;
+        --alert-foreground: #ffc2ba;
+        --overlay: #081410;
+        --disabled: #5f7e73;
     }
 }
 
 @theme inline {
-    --color-background: hsl(var(--background));
-    --color-foreground: hsl(var(--foreground));
-    --color-card: hsl(var(--card));
-    --color-card-foreground: hsl(var(--card-foreground));
-    --color-popover: hsl(var(--popover));
-    --color-popover-foreground: hsl(var(--popover-foreground));
-    --color-primary: hsl(var(--primary));
-    --color-primary-foreground: hsl(var(--primary-foreground));
-    --color-secondary: hsl(var(--secondary));
-    --color-secondary-foreground: hsl(var(--secondary-foreground));
-    --color-muted: hsl(var(--muted));
-    --color-muted-foreground: hsl(var(--muted-foreground));
-    --color-accent: hsl(var(--accent));
-    --color-accent-foreground: hsl(var(--accent-foreground));
-    --color-destructive: hsl(var(--destructive));
-    --color-destructive-foreground: hsl(var(--destructive-foreground));
-    --color-border: hsl(var(--border));
-    --color-input: hsl(var(--input));
-    --color-ring: hsl(var(--ring));
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--foreground);
+    --color-popover: var(--card);
+    --color-popover-foreground: var(--foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--raised);
+    --color-secondary-foreground: var(--foreground);
+    --color-raised: var(--raised);
+    --color-muted: var(--raised);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-subtle-foreground: var(--subtle-foreground);
+    --color-accent: var(--raised);
+    --color-accent-foreground: var(--foreground);
+    --color-gold-ink: var(--gold-ink);
+    --color-gold-line: var(--gold-line);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-alert: var(--alert);
+    --color-alert-border: var(--alert-border);
+    --color-alert-foreground: var(--alert-foreground);
+    --color-overlay: var(--overlay);
+    --color-disabled: var(--disabled);
+    --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
+    --color-input: var(--input);
+    --color-ring: var(--foreground);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
     --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 }
@@ -125,7 +121,7 @@
 
     /* Link Styles */
     a {
-        @apply text-primary underline-offset-4 hover:underline;
+        @apply text-gold-ink underline-offset-4 hover:underline;
     }
 
     /* Scrollbar Styles */
