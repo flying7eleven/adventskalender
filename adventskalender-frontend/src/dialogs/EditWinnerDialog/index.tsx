@@ -19,6 +19,7 @@ interface Props {
 
 export const EditWinnerDialog = (props: Props) => {
     const [packageSelectionErrorStates, setPackageSelectionErrorStates] = useState<{ [key: string]: boolean }>({});
+    const [savingWinnerIds, setSavingWinnerIds] = useState<number[]>([]);
     const auth = useAuthentication();
     const navigate = useNavigate();
     const [packageSelections, setPackageSelections] = useState<Record<string, string>>(props.packageSelections);
@@ -34,6 +35,8 @@ export const EditWinnerDialog = (props: Props) => {
             return;
         }
 
+        // the picker of the winner stays blocked until the backend answered, so two quick selections cannot be stored in a different order than shown
+        setSavingWinnerIds((previousIds) => [...previousIds, userId]);
         apiFetch(`/participants/${userId}`, { method: 'PUT', body: { package: packageValue } })
             .then(() => {
                 setPackageSelections((previousSelections) => ({ ...previousSelections, [userId]: packageValue }));
@@ -48,7 +51,8 @@ export const EditWinnerDialog = (props: Props) => {
                     logoutUser();
                 }
                 setPackageSelectionErrorStates((previousErrorStates) => ({ ...previousErrorStates, [userId]: true }));
-            });
+            })
+            .finally(() => setSavingWinnerIds((previousIds) => previousIds.filter((id) => id !== userId)));
     };
 
     const logoutUser = () => {
@@ -91,6 +95,7 @@ export const EditWinnerDialog = (props: Props) => {
                                     packageCount={props.numberOfMaxSubPackages}
                                     selectedPackage={packageSelections[currentWinner.id]}
                                     takenPackages={packagesOfOthers}
+                                    disabled={savingWinnerIds.includes(currentWinner.id)}
                                     onSelect={(newPackage) => selectPackageForUser(currentWinner.id, newPackage ?? '')}
                                 />
                             </li>

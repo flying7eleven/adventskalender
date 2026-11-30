@@ -150,4 +150,34 @@ describe('EditWinnerDialog', () => {
         await waitFor(() => expect(selectedPackageOf('Erika Musterfrau')).toBe('C'));
         expect(selectedPackageOf('Max Mustermann')).toBe('B');
     });
+
+    test('disables the packages the other winners of the day already have', async () => {
+        mockFetch(204);
+        renderDialog(vi.fn(), vi.fn());
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
+
+        const erikasPackages = screen.getByRole('group', { name: 'Package for Erika Musterfrau' });
+        expect(within(erikasPackages).getByRole('button', { name: 'Package A, already taken' })).toBeDisabled();
+        expect(within(erikasPackages).getByRole('button', { name: 'Package B' })).not.toBeDisabled();
+    });
+
+    test('blocks the packages of a winner while the selection of that winner is saved', async () => {
+        const pendingPuts: (() => void)[] = [];
+        global.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) } as Response;
+            if (init?.method === 'PUT') {
+                return new Promise<Response>((resolve) => pendingPuts.push(() => resolve(response)));
+            }
+            return Promise.resolve(response);
+        });
+        renderDialog(vi.fn(), vi.fn());
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
+
+        await selectPackageForUser('Erika Musterfrau', 'C');
+
+        const erikasPackages = screen.getByRole('group', { name: 'Package for Erika Musterfrau' });
+        await waitFor(() => expect(within(erikasPackages).getByRole('button', { name: 'Package D' })).toBeDisabled());
+        pendingPuts.forEach((resolve) => resolve());
+        await waitFor(() => expect(within(erikasPackages).getByRole('button', { name: 'Package D' })).not.toBeDisabled());
+    });
 });

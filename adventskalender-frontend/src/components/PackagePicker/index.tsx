@@ -7,10 +7,11 @@ interface Props {
     packageCount: number;
     selectedPackage: string | null | undefined;
     takenPackages: string[];
+    disabled?: boolean;
     onSelect: (selectedPackage: string | null) => void;
 }
 
-export const PackagePicker = ({ winnerName, packageCount, selectedPackage, takenPackages, onSelect }: Props) => {
+export const PackagePicker = ({ winnerName, packageCount, selectedPackage, takenPackages, disabled = false, onSelect }: Props) => {
     const localizationContext = useContext(LocalizationContext);
     const packages = Array.from({ length: packageCount }, (_, index) => String.fromCharCode(65 + index));
 
@@ -23,7 +24,7 @@ export const PackagePicker = ({ winnerName, packageCount, selectedPackage, taken
                     <button
                         key={letter}
                         type="button"
-                        disabled={isTaken}
+                        disabled={disabled || isTaken}
                         aria-pressed={isSelected}
                         aria-label={
                             localizationContext.translate('global.package_picker.package_label', [letter]) + (isTaken ? localizationContext.translate('global.package_picker.taken_suffix') : '')
@@ -31,7 +32,8 @@ export const PackagePicker = ({ winnerName, packageCount, selectedPackage, taken
                         onClick={() => onSelect(isSelected ? null : letter)}
                         className={cn(
                             'size-11 cursor-pointer rounded-[10px] border-[1.5px] font-display text-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed',
-                            isSelected ? 'border-primary bg-primary text-primary-foreground' : isTaken ? 'border-border-subtle text-disabled' : 'border-input text-foreground hover:bg-raised'
+                            isSelected ? 'border-primary bg-primary text-primary-foreground' : isTaken ? 'border-border-subtle text-disabled' : 'border-input text-foreground hover:bg-raised',
+                            disabled && 'opacity-60'
                         )}
                     >
                         {letter}

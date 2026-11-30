@@ -36,6 +36,8 @@ export const WinnerDialog = (props: Props) => {
     const [fetchError, setFetchError] = useState<boolean>(false);
     const [packageSelectionErrorStates, setPackageSelectionErrorStates] = useState<Record<string, PackageSelectionError | false>>({});
     const [unpickedWinnerIds, setUnpickedWinnerIds] = useState<number[]>([]);
+    const [isRevealed, setIsRevealed] = useState<boolean>(false);
+    const [savingWinnerIds, setSavingWinnerIds] = useState<number[]>([]);
     const remainingWinners = props.winner.filter((currentWinner) => !unpickedWinnerIds.includes(currentWinner.id));
     const USABLE_PACKAGE_ALPHABET = Array.from(Array(MAX_WINNERS_PER_DAY))
         .map((_, i) => i + 65)
@@ -74,9 +76,12 @@ export const WinnerDialog = (props: Props) => {
 
     const handleDialogClose = () => {
         setActiveStep(0);
+        setIsRevealed(false);
         setPackageSelections({});
         setPackageSelectionErrorStates({});
         setUnpickedWinnerIds([]);
+        setFetchedWinners([]);
+        setFetchError(false);
         props.setDialogOpenStateFunction(false);
     };
 
@@ -87,9 +92,15 @@ export const WinnerDialog = (props: Props) => {
         }
         prepareWinnerData(remainingWinners.length < MAX_WINNERS_PER_DAY);
         setActiveStep(activeStep + 1);
+        setIsRevealed(true);
     };
 
+    // winners who were already presented stay winners, so cancelling only works before the first reveal
     const handleDialogCancelClick = () => {
+        if (isRevealed) {
+            handleDialogClose();
+            return;
+        }
         unselectAllWinnersForDay();
     };
 
@@ -143,7 +154,11 @@ export const WinnerDialog = (props: Props) => {
             return;
         }
 
-        // since we have a token, we can update the package selection for the given user id
+        // since we have a token, we can update the package selection for the given user id; the picker of the winner stays
+        // blocked until the backend answered, so two quick selections cannot be stored in a different order than shown
+        if (doUpdateState) {
+            setSavingWinnerIds((previousIds) => [...previousIds, userId]);
+        }
         apiFetch(`/participants/${userId}`, { method: 'PUT', body: { package: packageValue } })
             .then(() => {
                 if (doUpdateState) {
@@ -166,12 +181,19 @@ export const WinnerDialog = (props: Props) => {
                 if (doUpdateState) {
                     setPackageSelectionErrorStates((previousErrorStates) => ({ ...previousErrorStates, [userId]: 'failed' }));
                 }
+            })
+            .finally(() => {
+                if (doUpdateState) {
+                    setSavingWinnerIds((previousIds) => previousIds.filter((id) => id !== userId));
+                }
             });
     };
 
     const prepareWinnerData = (refetchWinners: boolean) => {
         if (refetchWinners) {
-            // Fetch winners from backend to get all winners for the day
+            // Fetch winners from backend to get all winners for the day; the result of an earlier draw must not show meanwhile
+            setFetchedWinners([]);
+            setFetchError(false);
             apiFetch(`/participants/won/${props.date}`, z.array(ParticipantSchema))
                 .then((winners) => {
                     setFetchedWinners(winners);
@@ -260,6 +282,7 @@ export const WinnerDialog = (props: Props) => {
                                         packageCount={props.numberOfMaxSubPackages}
                                         selectedPackage={selectedPackage}
                                         takenPackages={[...props.existingPackages, ...packagesOfOthers]}
+                                        disabled={savingWinnerIds.includes(currentWinner.id)}
                                         onSelect={(newPackage) => selectPackageForUser(currentWinner.id, newPackage ?? '')}
                                     />
                                 </li>
@@ -275,9 +298,11 @@ export const WinnerDialog = (props: Props) => {
                 )}
                 {activeStep === 0 ? (
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <Button variant="outline" onClick={handleDialogCancelClick}>
-                            <LocalizedText translationKey={'calendar.dialogs.new_winners.cancel_button'} />
-                        </Button>
+                        {!isRevealed && (
+                            <Button variant="outline" onClick={handleDialogCancelClick}>
+                                <LocalizedText translationKey={'calendar.dialogs.new_winners.cancel_button'} />
+                            </Button>
+                        )}
                         {__DEV__ && (
                             <Button variant="outline" onClick={handleFillPackageSelectionAutomatically}>
                                 <LocalizedText translationKey={'calendar.dialogs.new_winners.autofill_button'} />
