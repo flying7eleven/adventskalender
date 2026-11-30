@@ -1,6 +1,6 @@
 [package]
 name = "adventskalender-backend"
-version = "2025.12.1"
+version = "2026.11.30"
 edition = "2024"
 authors = ["Tim Janke <tim+github@janke.biz>"]
 description = "A simple tool for organizing a christmas raffle (like a advent calendar)"
