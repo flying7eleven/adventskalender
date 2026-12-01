@@ -26,11 +26,11 @@ export const DoorGrid = ({ selectedDay, winnerCounts, winnerLimits, onSelectDay 
                     const maxWinners = winnerLimits[day];
                     const isSelected = day === selectedDay;
                     const isToday = isRaffleToday(day);
-                    const isFull = count >= maxWinners;
+                    const isNoDraw = maxWinners === 0;
+                    const isFull = !isNoDraw && count >= maxWinners;
                     const label =
-                        (maxWinners === 0
-                            ? localizationContext.translate('calendar.doors.door_label_no_draw', [day])
-                            : localizationContext.translate('calendar.doors.door_label', [day, count, maxWinners])) + (isToday ? localizationContext.translate('calendar.doors.today_suffix') : '');
+                        (isNoDraw ? localizationContext.translate('calendar.doors.door_label_no_draw', [day]) : localizationContext.translate('calendar.doors.door_label', [day, count, maxWinners])) +
+                        (isToday ? localizationContext.translate('calendar.doors.today_suffix') : '');
 
                     return (
                         <button
@@ -47,7 +47,9 @@ export const DoorGrid = ({ selectedDay, winnerCounts, winnerLimits, onSelectDay 
                                       ? 'border-gold-line bg-raised text-foreground'
                                       : isFull
                                         ? 'border-border bg-card text-foreground/80'
-                                        : 'border-border-subtle text-subtle-foreground hover:bg-raised'
+                                        : isNoDraw
+                                          ? 'border-dashed border-border-subtle text-subtle-foreground hover:bg-raised'
+                                          : 'border-border-subtle text-subtle-foreground hover:bg-raised'
                             )}
                         >
                             <span className={cn('text-[11px] font-semibold uppercase tracking-[0.06em]', isSelected ? 'text-primary-foreground/75' : isToday && 'text-gold-ink')}>
@@ -79,6 +81,10 @@ export const DoorGrid = ({ selectedDay, winnerCounts, winnerLimits, onSelectDay 
                 <span className="flex items-center gap-2">
                     <span aria-hidden="true" className="size-3.5 rounded border-[1.5px] border-border bg-card" />
                     {localizationContext.translate('calendar.doors.legend.full')}
+                </span>
+                <span className="flex items-center gap-2">
+                    <span aria-hidden="true" className="size-3.5 rounded border-[1.5px] border-dashed border-border-subtle" />
+                    {localizationContext.translate('calendar.doors.legend.no_draw')}
                 </span>
                 <span className="flex items-center gap-2">
                     <span aria-hidden="true" className="size-3.5 rounded border-[1.5px] border-gold-line" />

@@ -276,6 +276,7 @@
             "today_suffix": ", heute",
             "legend": {
                 "full": "Alle Gewinner:innen gezogen",
+                "no_draw": "Keine Ziehung",
                 "today": "Heute",
                 "selected": "Ausgewählt",
                 "dot": "Ein Punkt pro Gewinner:in"

@@ -276,6 +276,7 @@
             "today_suffix": ", today",
             "legend": {
                 "full": "All winners drawn",
+                "no_draw": "No draw",
                 "today": "Today",
                 "selected": "Selected",
                 "dot": "One dot per winner"
