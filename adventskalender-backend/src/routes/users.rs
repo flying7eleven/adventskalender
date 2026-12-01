@@ -261,6 +261,9 @@ pub async fn set_user_role(
     in_transaction(db_connection_pool, move |connection| {
         let active_admins = lock_active_admins(connection)?;
         let mut user = lock_user(connection, user_id)?;
+        if user.role == new_role {
+            return Ok(user);
+        }
         if new_role == Role::Drawer && is_last_active_admin(&active_admins, &user) {
             return Err(UserManagementError::LAST_ADMIN);
         }
@@ -335,7 +338,8 @@ pub async fn set_user_active(
     .map(Json)
 }
 
-/// Sets a new password for a user and ends all its sessions.
+/// Sets a new password for a user and ends all its sessions. Admins change their own password in
+/// the settings instead, which keeps their current session.
 #[put("/users/<user_id>/password", data = "<new_password>")]
 pub async fn reset_user_password(
     db_connection_pool: &State<AdventskalenderDatabaseConnection>,
@@ -347,6 +351,9 @@ pub async fn reset_user_password(
     use diesel::{ExpressionMethods, QueryDsl, RunQueryDsl, update};
 
     let password = new_password.into_inner().password;
+    if user_id == admin.user.user_id {
+        return Err(UserManagementError::OWN_ACCOUNT);
+    }
     check_password_rules(&password)?;
 
     let admin_id = admin.user.user_id;

@@ -105,10 +105,13 @@ fn load_winner_limits(connection: &mut PgConnection) -> QueryResult<WinnerLimits
     })
 }
 
-/// The first package letter a day with the given number of winners does not offer, since the
-/// packages of a day run from A up to the letter matching its number of winners.
-pub fn package_letter_beyond(limit: i16) -> String {
-    char::from(b'A' + limit as u8).to_string()
+/// The package letters a day with the given number of winners does not offer, since the packages
+/// of a day run from A up to the letter matching its number of winners. They are a set instead of
+/// a lower bound, since the `en_US` collation of the database sorts punctuation before letters.
+pub fn package_letters_beyond(limit: i16) -> Vec<String> {
+    (limit..HIGHEST_WINNER_LIMIT)
+        .map(|index| char::from(b'A' + index as u8).to_string())
+        .collect()
 }
 
 /// Whether the winners already drawn on the day and their packages fit into the given limit.
@@ -121,12 +124,11 @@ fn day_fits_limit(connection: &mut PgConnection, day: Date, limit: i16) -> Query
         .filter(won_on.eq(day))
         .count()
         .get_result::<i64>(connection)?;
-    let has_package_beyond_limit = select(exists(
-        participants
-            .filter(won_on.eq(day))
-            .filter(present_identifier.ge(package_letter_beyond(limit))),
-    ))
-    .get_result::<bool>(connection)?;
+    let has_package_beyond_limit =
+        select(exists(participants.filter(won_on.eq(day)).filter(
+            present_identifier.eq_any(package_letters_beyond(limit)),
+        )))
+        .get_result::<bool>(connection)?;
     Ok(winners <= i64::from(limit) && !has_package_beyond_limit)
 }
 

@@ -258,7 +258,9 @@ pub async fn update_participant_values(
     current_participant_id: i32,
     new_package_selection: Json<NewPackageSelection>,
 ) -> Status {
-    use super::{lock_default_winner_limit, package_letter_beyond, winner_limit_of_day};
+    use super::{
+        advent_days, lock_default_winner_limit, package_letters_beyond, winner_limit_of_day,
+    };
     use crate::record_action;
     use crate::schema::participants::dsl::{id, participants, present_identifier, won_on};
     use diesel::result::{DatabaseErrorKind, Error as DieselError};
@@ -316,9 +318,13 @@ pub async fn update_participant_values(
                 // only winners can get a package
                 let day_won = day_won.ok_or(PackageSelectionError::NotAWinner)?;
 
-                if let Some(selected_package) = &selected_package {
+                // the limits only cover the advent days of the current year, so winners of
+                // earlier years keep all package letters
+                if let Some(selected_package) = &selected_package
+                    && advent_days().any(|advent_day| advent_day == day_won)
+                {
                     let limit = winner_limit_of_day(connection, day_won, default_limit)?;
-                    if *selected_package >= package_letter_beyond(limit) {
+                    if package_letters_beyond(limit).contains(selected_package) {
                         return Err(PackageSelectionError::PackageBeyondLimit);
                     }
                 }

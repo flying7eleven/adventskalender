@@ -426,3 +426,33 @@ fn a_limit_cannot_drop_below_a_package_already_assigned() {
     assert_eq!(set_default(&admin, json!(4)), Status::Ok);
     assert_eq!(reset_day(&admin, &date_this_year(12, 6)), Status::Conflict);
 }
+
+#[test]
+fn a_day_with_packages_can_allow_twenty_six_winners() {
+    let database = TestDatabase::start(5);
+    let (admin, _) = admin_client(&database);
+    pick(&admin, 1, 6);
+    let winner = first_winner_on(&database, 6);
+    assert_eq!(select_package(&admin, winner, "A"), Status::NoContent);
+
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 6), json!(26)),
+        Status::Ok
+    );
+    assert_eq!(set_default(&admin, json!(26)), Status::Ok);
+    assert_eq!(reset_day(&admin, &date_this_year(12, 6)), Status::Ok);
+}
+
+#[test]
+fn winners_of_earlier_years_keep_all_package_letters() {
+    let database = TestDatabase::start(5);
+    let (admin, _) = admin_client(&database);
+    assert_eq!(set_default(&admin, json!(3)), Status::Ok);
+    database.execute(&format!(
+        "UPDATE participants SET won_on = '{}-12-06' WHERE id = (SELECT MIN(id) FROM participants)",
+        current_year() - 1
+    ));
+    let winner = database.count("SELECT CAST(MIN(id) AS BIGINT) AS count FROM participants");
+
+    assert_eq!(select_package(&admin, winner, "H"), Status::NoContent);
+}

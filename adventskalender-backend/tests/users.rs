@@ -459,3 +459,26 @@ fn changing_an_unknown_user_is_not_found() {
         Status::NotFound
     );
 }
+
+#[test]
+fn admins_reset_their_own_password_in_the_settings_only() {
+    let database = TestDatabase::start(0);
+    let (admin, _, admin_id) = admin_client(&database);
+
+    let response = reset_password(&admin, admin_id, STRONG_PASSWORD);
+
+    assert_eq!(response.status(), Status::Conflict);
+    assert_eq!(reason(response), "own_account");
+    assert_eq!(admin.get("/v1/auth/me").dispatch().status(), Status::Ok);
+}
+
+#[test]
+fn setting_the_current_role_again_changes_and_audits_nothing() {
+    let database = TestDatabase::start(0);
+    let (admin, _, admin_id) = admin_client(&database);
+
+    let response = set_role(&admin, database.picking_user_id, "drawer");
+
+    assert_eq!(response.status(), Status::Ok);
+    assert_eq!(audit_count(&database, "user_role_changed", admin_id), 0);
+}
