@@ -8,6 +8,7 @@
 ## Tests and commits
 
 - The pre-commit hook runs the frontend lint, format check, `npm audit` and tests for every commit, backend-only commits included. A fresh checkout or worktree needs `npm ci` in `adventskalender-frontend` before its first commit.
+- The format check runs Prettier over the whole `adventskalender-frontend` folder, untracked files included, so an unformatted scratch file there fails every commit. Keep scratch files outside it or format them.
 - Backend tests start PostgreSQL through Testcontainers, so Docker must be running. Run them with `cargo test --no-fail-fast`. Several checkouts testing at once can cause `PortNotExposed` or pool connection errors; rerun the failing test target.
 - Picks are only valid for December 1–24 of the current year. Build test dates with the current-year helpers in `adventskalender-backend/tests/common/mod.rs`, never with fixed years.
 
