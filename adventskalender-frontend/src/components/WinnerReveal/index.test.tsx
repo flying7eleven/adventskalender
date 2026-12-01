@@ -83,6 +83,14 @@ describe('WinnerReveal', () => {
         expect(screen.queryByRole('list')).not.toBeInTheDocument();
     });
 
+    test('leaves the count and the list out on an ordinary door without winners', () => {
+        renderReveal('2026-12-07', []);
+
+        expect(screen.getByRole('dialog', { name: 'Door No. 7' })).toBeInTheDocument();
+        expect(screen.queryByText(/already has/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
+
     test('dresses St. Nicholas Day up in German for German browsers', () => {
         vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
         renderReveal('2026-12-06');

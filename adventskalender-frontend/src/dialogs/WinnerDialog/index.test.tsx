@@ -299,7 +299,7 @@ describe('WinnerDialog', () => {
         await goToSecondStep();
 
         expect(screen.queryByText(/Earlier/)).not.toBeInTheDocument();
-        expect(screen.getByText('First2 Last2')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Door No. 6' })).toBeInTheDocument();
     });
 
     test('ignores a late answer for the winners of the previous draw', async () => {
@@ -330,40 +330,13 @@ describe('WinnerDialog', () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
 
         expect(screen.queryByText(/Earlier/)).not.toBeInTheDocument();
-        expect(screen.getByText('First2 Last2')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Door No. 6' })).toBeInTheDocument();
     });
 
     test.each([
         ['English', English],
         ['German', German],
     ])('shows a translated error in %s when the winners of the day cannot be loaded', async (_, language) => {
-        global.fetch = vi.fn().mockImplementation((url: string) => {
-            if (url.endsWith('/auth/me')) {
-                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response);
-            }
-            if (url.endsWith('/participants/won/2026-12-06')) {
-                return Promise.resolve({ status: 500, ok: false } as Response);
-            }
-            return Promise.resolve({ status: 204, ok: true } as Response);
-        });
-        render(
-            <MemoryRouter>
-                <AuthenticationProvider>
-                    <LocalizationProvider resources={{ english: language, german: language }}>
-                        <WinnerDialog isOpen={true} winner={winners.slice(0, 4)} existingPackages={[]} numberOfMaxSubPackages={5} date={'2026-12-06'} setDialogOpenStateFunction={vi.fn()} />
-                    </LocalizationProvider>
-                </AuthenticationProvider>
-            </MemoryRouter>
-        );
-
-        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
-        fireEvent.click(screen.getByRole('button', { name: language.calendar.dialogs.new_winners.autofill_button }));
-        fireEvent.click(screen.getByRole('button', { name: language.calendar.dialogs.new_winners.accept_button }));
-
-        expect(await screen.findByText(language.calendar.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
-    });
-
-    test('does not count the winners of an ordinary door whose winners cannot be loaded', async () => {
         global.fetch = vi.fn().mockImplementation((url: string) => {
             if (url.endsWith('/auth/me')) {
                 return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response);
@@ -376,8 +349,37 @@ describe('WinnerDialog', () => {
         render(
             <MemoryRouter>
                 <AuthenticationProvider>
-                    <LocalizationProvider resources={{ english: English, german: English }}>
+                    <LocalizationProvider resources={{ english: language, german: language }}>
                         <WinnerDialog isOpen={true} winner={winners.slice(0, 4)} existingPackages={[]} numberOfMaxSubPackages={5} date={'2026-12-07'} setDialogOpenStateFunction={vi.fn()} />
+                    </LocalizationProvider>
+                </AuthenticationProvider>
+            </MemoryRouter>
+        );
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
+        fireEvent.click(screen.getByRole('button', { name: language.calendar.dialogs.new_winners.autofill_button }));
+        fireEvent.click(screen.getByRole('button', { name: language.calendar.dialogs.new_winners.accept_button }));
+
+        expect(await screen.findByText(language.calendar.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
+        expect(screen.queryByText(language.calendar.reveal.winner_count.replace('{0}', '4'))).not.toBeInTheDocument();
+    });
+
+    test('counts the winners of the door only once all of them have loaded', async () => {
+        let answerWinners!: (response: Response) => void;
+        global.fetch = vi.fn().mockImplementation((url: string) => {
+            if (url.endsWith('/auth/me')) {
+                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response);
+            }
+            if (url.endsWith('/participants/won/2026-12-07')) {
+                return new Promise<Response>((resolve) => (answerWinners = resolve));
+            }
+            return Promise.resolve({ status: 204, ok: true } as Response);
+        });
+        render(
+            <MemoryRouter>
+                <AuthenticationProvider>
+                    <LocalizationProvider resources={{ english: English, german: English }}>
+                        <WinnerDialog isOpen={true} winner={winners.slice(0, 2)} existingPackages={[]} numberOfMaxSubPackages={5} date={'2026-12-07'} setDialogOpenStateFunction={vi.fn()} />
                     </LocalizationProvider>
                 </AuthenticationProvider>
             </MemoryRouter>
@@ -387,8 +389,13 @@ describe('WinnerDialog', () => {
         fireEvent.click(screen.getByRole('button', { name: English.calendar.dialogs.new_winners.autofill_button }));
         fireEvent.click(screen.getByRole('button', { name: English.calendar.dialogs.new_winners.accept_button }));
 
-        expect(await screen.findByText(English.calendar.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Door No. 7' })).toBeInTheDocument();
         expect(screen.queryByText(/already has/)).not.toBeInTheDocument();
+
+        const earlierWinners = [3, 4, 5].map((id) => ({ id, first_name: 'Earlier', last_name: `Winner${id}`, present_identifier: String.fromCharCode(64 + id) }));
+        answerWinners({ status: 200, ok: true, json: () => Promise.resolve([...earlierWinners, { id: 1, first_name: 'First1', last_name: 'Last1', present_identifier: 'A' }]) } as Response);
+
+        expect(await screen.findByText('This day already has 4 winner(s)')).toBeInTheDocument();
     });
 
     test('the cancel button un-picks all winners on the first step and closes the dialog', async () => {

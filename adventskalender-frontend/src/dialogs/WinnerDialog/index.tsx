@@ -36,7 +36,7 @@ export const WinnerDialog = (props: Props) => {
     const [packageSelections, setPackageSelections] = useState<Record<string, string>>({});
     const [fetchedWinners, setFetchedWinners] = useState<Participant[]>([]);
     const winnersRequestIdRef = useRef<number>(0);
-    const [fetchError, setFetchError] = useState<boolean>(false);
+    const [winnersStatus, setWinnersStatus] = useState<'ready' | 'loading' | 'failed'>('ready');
     const [packageSelectionErrorStates, setPackageSelectionErrorStates] = useState<Record<string, PackageSelectionError | false>>({});
     const [unpickedWinnerIds, setUnpickedWinnerIds] = useState<number[]>([]);
     const [isRevealed, setIsRevealed] = useState<boolean>(false);
@@ -82,7 +82,7 @@ export const WinnerDialog = (props: Props) => {
         setPackageSelectionErrorStates({});
         setUnpickedWinnerIds([]);
         setFetchedWinners([]);
-        setFetchError(false);
+        setWinnersStatus('ready');
         setSavingWinnerIds([]);
         props.setDialogOpenStateFunction(false);
     };
@@ -195,14 +195,16 @@ export const WinnerDialog = (props: Props) => {
         // the result of an earlier draw must not show while or after the winners of this draw load
         const requestId = ++winnersRequestIdRef.current;
         setFetchedWinners([]);
-        setFetchError(false);
         if (!refetchWinners) {
+            setWinnersStatus('ready');
             return;
         }
+        setWinnersStatus('loading');
         apiFetch(`/participants/won/${props.date}`, z.array(ParticipantSchema))
             .then((winners) => {
                 if (requestId === winnersRequestIdRef.current) {
                     setFetchedWinners(winners);
+                    setWinnersStatus('ready');
                 }
             })
             .catch((error: unknown) => {
@@ -212,7 +214,7 @@ export const WinnerDialog = (props: Props) => {
                     logoutUser();
                 }
                 if (requestId === winnersRequestIdRef.current) {
-                    setFetchError(true);
+                    setWinnersStatus('failed');
                 }
             });
     };
@@ -248,7 +250,8 @@ export const WinnerDialog = (props: Props) => {
                         </DialogDescription>
                     </DialogHeader>
                 ) : (
-                    <WinnerReveal date={props.date} winners={fetchError ? [] : summarizedWinners} />
+                    // a partial list would show a wrong count, so the winners appear once all of them have loaded
+                    <WinnerReveal date={props.date} winners={winnersStatus === 'ready' ? summarizedWinners : []} />
                 )}
                 {activeStep === 0 ? (
                     <ul className="flex flex-col gap-2">
@@ -293,7 +296,7 @@ export const WinnerDialog = (props: Props) => {
                         })}
                     </ul>
                 ) : (
-                    fetchError && (
+                    winnersStatus === 'failed' && (
                         <p role="alert" className="text-center text-destructive">
                             <LocalizedText translationKey={'calendar.dialogs.new_winners.error_loading_winners'} />
                         </p>

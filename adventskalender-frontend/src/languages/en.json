@@ -175,7 +175,7 @@
                 "description": "people can still win"
             },
             "pick_new_winner": {
-                "description": "The selected day has {0} winner(s) so far."
+                "description": "The selected day has {0} winner(s) so far"
             }
         },
         "participants": {

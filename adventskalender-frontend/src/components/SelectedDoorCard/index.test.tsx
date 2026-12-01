@@ -52,7 +52,7 @@ describe('SelectedDoorCard', () => {
         expect(slots[1]).toHaveTextContent('Lena Roth');
         expect(slots[1]).toHaveTextContent('Package B');
         expect(slots.slice(2).every((slot) => slot.textContent?.includes(English.calendar.selected_door.open_slot))).toBe(true);
-        expect(screen.getByText('The selected day has 2 winner(s) so far.')).toBeInTheDocument();
+        expect(screen.getByText('The selected day has 2 winner(s) so far')).toBeInTheDocument();
     });
 
     test('marks a winner who has no package yet', () => {
