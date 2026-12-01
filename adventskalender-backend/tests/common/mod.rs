@@ -10,8 +10,8 @@ use diesel::{PgConnection, QueryableByName, RunQueryDsl, sql_query};
 use diesel_migrations::{EmbeddedMigrations, MigrationHarness, embed_migrations};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use testcontainers_modules::postgres::Postgres;
-use testcontainers_modules::testcontainers::Container;
 use testcontainers_modules::testcontainers::runners::SyncRunner;
+use testcontainers_modules::testcontainers::{Container, ImageExt};
 use time::{Date, Month, OffsetDateTime};
 
 const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations/");
@@ -123,8 +123,11 @@ impl CustomizeConnection<PgConnection, diesel::r2d2::Error> for RepeatableReadBy
     }
 }
 
+/// The tests run on the image of `docker-compose.yml`, whose `en_US.utf8` collation orders strings
+/// differently from the byte order of the module's Alpine default.
 fn start_postgres() -> (Container<Postgres>, Pool<ConnectionManager<PgConnection>>) {
     let container = Postgres::default()
+        .with_tag("19")
         .start()
         .expect("Docker is required to run the database tests");
     let url = format!(
