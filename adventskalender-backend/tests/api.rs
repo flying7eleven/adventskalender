@@ -317,7 +317,7 @@ fn picking_for_an_invalid_date_is_a_bad_request() {
 
 #[test]
 fn picking_more_winners_than_the_day_allows_is_a_conflict() {
-    let max = adventskalender_backend::routes::MAX_WINNERS_PER_DAY;
+    let max = common::DEFAULT_WINNER_LIMIT;
     let database = TestDatabase::start(max as i32 + 2);
     let client = logged_in_client(&database);
     pick_winners(&client, max - 1, &date_this_year(12, 24));
@@ -1446,7 +1446,7 @@ fn picking_an_invalid_number_of_winners_is_a_bad_request_and_marks_nobody() {
 
     for count in [
         "0".to_string(),
-        (adventskalender_backend::routes::MAX_WINNERS_PER_DAY + 1).to_string(),
+        (adventskalender_backend::routes::HIGHEST_WINNER_LIMIT + 1).to_string(),
         usize::MAX.to_string(),
         "99999999999999999999999999".to_string(),
         "-1".to_string(),
@@ -1501,7 +1501,7 @@ fn picking_on_the_first_and_the_last_advent_day_succeeds() {
 
 #[test]
 fn picking_the_maximum_number_of_winners_succeeds() {
-    let max = adventskalender_backend::routes::MAX_WINNERS_PER_DAY;
+    let max = common::DEFAULT_WINNER_LIMIT;
     let database = TestDatabase::start(max as i32);
     let client = logged_in_client(&database);
 

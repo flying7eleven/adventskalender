@@ -287,3 +287,142 @@ fn every_limit_change_is_audited_with_the_admin() {
         );
     }
 }
+
+fn pick_status(client: &Client, count: usize, day: u32) -> Status {
+    client
+        .post(format!(
+            "/v1/participants/pick/{count}/for/{}",
+            date_this_year(12, day)
+        ))
+        .dispatch()
+        .status()
+}
+
+fn number_of_winners_on(database: &TestDatabase, day: u32) -> i64 {
+    database.count(&format!(
+        "SELECT COUNT(*) AS count FROM participants WHERE won_on = '{}'",
+        date_this_year(12, day)
+    ))
+}
+
+#[test]
+fn picks_stop_at_a_lowered_day_limit() {
+    let database = TestDatabase::start(10);
+    let (admin, _) = admin_client(&database);
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 6), json!(3)),
+        Status::Ok
+    );
+
+    assert_eq!(pick_status(&admin, 3, 6), Status::Ok);
+    assert_eq!(pick_status(&admin, 1, 6), Status::Conflict);
+    assert_eq!(number_of_winners_on(&database, 6), 3);
+}
+
+#[test]
+fn picks_go_beyond_eight_on_a_raised_day_limit() {
+    let database = TestDatabase::start(30);
+    let (admin, _) = admin_client(&database);
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 24), json!(26)),
+        Status::Ok
+    );
+
+    assert_eq!(pick_status(&admin, 20, 24), Status::Ok);
+    assert_eq!(pick_status(&admin, 7, 24), Status::Conflict);
+    assert_eq!(pick_status(&admin, 6, 24), Status::Ok);
+    assert_eq!(number_of_winners_on(&database, 24), 26);
+}
+
+#[test]
+fn picks_follow_a_changed_default() {
+    let database = TestDatabase::start(10);
+    let (admin, _) = admin_client(&database);
+    assert_eq!(set_default(&admin, json!(2)), Status::Ok);
+
+    assert_eq!(pick_status(&admin, 3, 6), Status::Conflict);
+    assert_eq!(pick_status(&admin, 2, 6), Status::Ok);
+    assert_eq!(number_of_winners_on(&database, 6), 2);
+}
+
+#[test]
+fn a_day_with_a_limit_of_zero_accepts_no_pick() {
+    let database = TestDatabase::start(5);
+    let (admin, _) = admin_client(&database);
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 6), json!(0)),
+        Status::Ok
+    );
+
+    assert_eq!(pick_status(&admin, 1, 6), Status::Conflict);
+    assert_eq!(number_of_winners_on(&database, 6), 0);
+}
+
+fn select_package(client: &Client, participant_id: i64, package: &str) -> Status {
+    client
+        .put(format!("/v1/participants/{participant_id}"))
+        .header(ContentType::JSON)
+        .body(json!({ "package": package }).to_string())
+        .dispatch()
+        .status()
+}
+
+fn first_winner_on(database: &TestDatabase, day: u32) -> i64 {
+    database.count(&format!(
+        "SELECT CAST(MIN(id) AS BIGINT) AS count FROM participants WHERE won_on = '{}'",
+        date_this_year(12, day)
+    ))
+}
+
+#[test]
+fn packages_run_from_a_up_to_the_limit_of_the_winners_day() {
+    let database = TestDatabase::start(5);
+    let (admin, _) = admin_client(&database);
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 6), json!(3)),
+        Status::Ok
+    );
+    pick(&admin, 1, 6);
+    let winner = first_winner_on(&database, 6);
+
+    assert_eq!(
+        select_package(&admin, winner, "D"),
+        Status::UnprocessableEntity
+    );
+    assert_eq!(select_package(&admin, winner, "C"), Status::NoContent);
+}
+
+#[test]
+fn the_letter_z_is_a_package_on_a_day_with_twenty_six_winners() {
+    let database = TestDatabase::start(5);
+    let (admin, _) = admin_client(&database);
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 24), json!(26)),
+        Status::Ok
+    );
+    pick(&admin, 1, 24);
+    let winner = first_winner_on(&database, 24);
+
+    assert_eq!(select_package(&admin, winner, "Z"), Status::NoContent);
+}
+
+#[test]
+fn a_limit_cannot_drop_below_a_package_already_assigned() {
+    let database = TestDatabase::start(5);
+    let (admin, _) = admin_client(&database);
+    pick(&admin, 1, 6);
+    let winner = first_winner_on(&database, 6);
+    assert_eq!(select_package(&admin, winner, "E"), Status::NoContent);
+
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 6), json!(4)),
+        Status::Conflict
+    );
+    assert_eq!(set_default(&admin, json!(4)), Status::Conflict);
+    assert_eq!(
+        set_day(&admin, &date_this_year(12, 6), json!(5)),
+        Status::Ok
+    );
+    assert_eq!(set_default(&admin, json!(4)), Status::Ok);
+    assert_eq!(reset_day(&admin, &date_this_year(12, 6)), Status::Conflict);
+}

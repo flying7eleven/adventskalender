@@ -82,7 +82,7 @@ fn picking_more_winners_than_the_day_allows_marks_nobody() {
 
     let result = rocket::execute(pick_winners(
         &database.pool,
-        adventskalender_backend::routes::MAX_WINNERS_PER_DAY + 1,
+        common::DEFAULT_WINNER_LIMIT + 1,
         christmas_eve(),
         database.picking_user_id,
     ));
@@ -130,13 +130,10 @@ fn parallel_picks_never_exceed_the_maximum_number_of_winners_per_day() {
             Err(error) => panic!("unexpected pick error: {error:?}"),
         }
     }
-    assert_eq!(
-        total_winners,
-        adventskalender_backend::routes::MAX_WINNERS_PER_DAY
-    );
+    assert_eq!(total_winners, common::DEFAULT_WINNER_LIMIT);
     assert_eq!(
         database.count("SELECT COUNT(*) AS count FROM participants WHERE won_on IS NOT NULL"),
-        adventskalender_backend::routes::MAX_WINNERS_PER_DAY as i64
+        common::DEFAULT_WINNER_LIMIT as i64
     );
 }
 
@@ -283,5 +280,48 @@ fn a_failing_audit_insert_rolls_back_the_removal_of_a_winner() {
             "SELECT COUNT(*) AS count FROM participants WHERE id = {winner_id} AND won_on IS NOT NULL"
         )),
         1
+    );
+}
+
+#[test]
+fn a_pick_waits_for_a_running_limit_change_and_checks_against_the_new_limit() {
+    use diesel::{Connection, RunQueryDsl, sql_query};
+
+    let database = Arc::new(TestDatabase::start(5));
+    let mut connection = database.connection();
+
+    // a limit change holds the exclusive lock on the default row until it commits
+    let pick = connection
+        .transaction::<_, diesel::result::Error, _>(|connection| {
+            sql_query("SELECT max_winners FROM default_winner_limit FOR UPDATE")
+                .execute(connection)?;
+            let pick = {
+                let database = Arc::clone(&database);
+                std::thread::spawn(move || {
+                    rocket::execute(pick_winners(
+                        &database.pool,
+                        1,
+                        christmas_eve(),
+                        database.picking_user_id,
+                    ))
+                })
+            };
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            sql_query(format!(
+                "INSERT INTO winner_limits (day, max_winners) VALUES ('{}', 0)",
+                christmas_eve()
+            ))
+            .execute(connection)?;
+            Ok(pick)
+        })
+        .unwrap();
+
+    assert!(matches!(
+        pick.join().unwrap(),
+        Err(PickWinnersError::TooManyWinnersForDay)
+    ));
+    assert_eq!(
+        database.count("SELECT COUNT(*) AS count FROM participants WHERE won_on IS NOT NULL"),
+        0
     );
 }

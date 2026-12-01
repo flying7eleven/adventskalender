@@ -258,16 +258,18 @@ pub async fn update_participant_values(
     current_participant_id: i32,
     new_package_selection: Json<NewPackageSelection>,
 ) -> Status {
+    use super::{lock_default_winner_limit, package_letter_beyond, winner_limit_of_day};
     use crate::record_action;
     use crate::schema::participants::dsl::{id, participants, present_identifier, won_on};
     use diesel::result::{DatabaseErrorKind, Error as DieselError};
-    use diesel::{Connection, ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl, update};
+    use diesel::{ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl, update};
     use log::error;
 
     /// The reasons why updating the package selection of a participant can fail.
     enum PackageSelectionError {
         UnknownParticipant,
         NotAWinner,
+        PackageBeyondLimit,
         PackageAlreadyAssigned,
         Database(DieselError),
     }
@@ -281,13 +283,12 @@ pub async fn update_participant_values(
     let user_id = authenticated_user.user_id;
     let package = new_package_selection.package.clone();
 
-    // a package is one of the letters the UI offers: A up to the letter matching the maximum
-    // number of winners per day; an empty string clears the selection and is stored as NULL
-    let highest_package_letter = b'A' + MAX_WINNERS_PER_DAY as u8 - 1;
+    // a package is a letter from A up to the letter matching the number of winners of the
+    // winner's day, which is checked below; an empty string clears the selection and is stored
+    // as NULL
     let selected_package: Option<String> = if package.is_empty() {
         None
-    } else if package.len() == 1 && (b'A'..=highest_package_letter).contains(&package.as_bytes()[0])
-    {
+    } else if package.len() == 1 && package.as_bytes()[0].is_ascii_uppercase() {
         Some(package.clone())
     } else {
         return Status::UnprocessableEntity;
@@ -297,33 +298,42 @@ pub async fn update_participant_values(
     // failing audit insert rolls the update back and the async runtime is not blocked
     let outcome = db_connection_pool
         .run_blocking(move |db_connection| {
-            db_connection.transaction(|connection| {
-                let previous_package = participants
+            // READ COMMITTED, so that the limit read after the lock is the committed one; the
+            // limit lock comes first, in the same order as in a pick
+            db_connection
+                .build_transaction()
+                .read_committed()
+                .read_write()
+                .run(|connection| {
+                let default_limit = lock_default_winner_limit(connection, false)?;
+                let (previous_package, day_won) = participants
                     .filter(id.eq(current_participant_id))
-                    .select(present_identifier)
+                    .select((present_identifier, won_on))
                     .for_update()
-                    .first::<Option<String>>(connection)
+                    .first::<(Option<String>, Option<Date>)>(connection)
                     .optional()?
                     .ok_or(PackageSelectionError::UnknownParticipant)?;
+                // only winners can get a package
+                let day_won = day_won.ok_or(PackageSelectionError::NotAWinner)?;
 
-                // only winners can get a package; a unique partial index on the database ensures
-                // that a package is only assigned once per day
-                let rows_updated = update(
-                    participants
-                        .filter(id.eq(current_participant_id))
-                        .filter(won_on.is_not_null()),
-                )
-                .set(present_identifier.eq(selected_package))
-                .execute(connection)
-                .map_err(|error| match error {
-                    DieselError::DatabaseError(DatabaseErrorKind::UniqueViolation, _) => {
-                        PackageSelectionError::PackageAlreadyAssigned
+                if let Some(selected_package) = &selected_package {
+                    let limit = winner_limit_of_day(connection, day_won, default_limit)?;
+                    if *selected_package >= package_letter_beyond(limit) {
+                        return Err(PackageSelectionError::PackageBeyondLimit);
                     }
-                    error => PackageSelectionError::Database(error),
-                })?;
-                if rows_updated == 0 {
-                    return Err(PackageSelectionError::NotAWinner);
                 }
+
+                // a unique partial index on the database ensures that a package is only assigned
+                // once per day
+                update(participants.filter(id.eq(current_participant_id)))
+                    .set(present_identifier.eq(selected_package))
+                    .execute(connection)
+                    .map_err(|error| match error {
+                        DieselError::DatabaseError(DatabaseErrorKind::UniqueViolation, _) => {
+                            PackageSelectionError::PackageAlreadyAssigned
+                        }
+                        error => PackageSelectionError::Database(error),
+                    })?;
 
                 let (action, description) = match previous_package {
                     None => (
@@ -360,6 +370,7 @@ pub async fn update_participant_values(
             );
             Status::Conflict
         }
+        Ok(Err(PackageSelectionError::PackageBeyondLimit)) => Status::UnprocessableEntity,
         Ok(Err(PackageSelectionError::PackageAlreadyAssigned)) => {
             error!(
                 "Tried to select a package for the participant with the id {current_participant_id} but the package was already assigned to another participant for the date of this win"
@@ -433,8 +444,6 @@ pub async fn count_won_participants_on_day(
     Err(Status::InternalServerError)
 }
 
-pub const MAX_WINNERS_PER_DAY: usize = 8;
-
 #[derive(Debug)]
 pub enum PickWinnersError {
     NotEnoughParticipants,
@@ -453,13 +462,15 @@ impl From<diesel::result::Error> for PickWinnersError {
 /// Randomly picks `count` participants who did not win yet and marks them as won in one
 /// transaction. The open participants stay row-locked until the commit, so a parallel pick waits
 /// and, since READ COMMITTED re-checks the filter after the wait, only draws from the participants
-/// who are still open afterwards.
+/// who are still open afterwards. The shared limit lock makes a pick wait for a running limit
+/// change and check against its result.
 pub async fn pick_winners(
     db_connection_pool: &AdventskalenderDatabaseConnection,
     count: usize,
     picked_for_date: Date,
     user_who_picked: i32,
 ) -> Result<Vec<Participant>, PickWinnersError> {
+    use super::{lock_default_winner_limit, winner_limit_of_day};
     use crate::fairings::BlockingDatabaseError;
     use crate::models::{Participant as DatabaseParticipant, ParticipantPicking};
     use crate::record_action;
@@ -479,6 +490,8 @@ pub async fn pick_winners(
                 .read_committed()
                 .read_write()
                 .run(|connection| {
+                    let default_limit = lock_default_winner_limit(connection, false)?;
+                    let limit = winner_limit_of_day(connection, picked_for_date, default_limit)?;
                     let participants_in_raffle = participants
                         .filter(won_on.is_null())
                         .for_update()
@@ -490,7 +503,7 @@ pub async fn pick_winners(
                         as usize;
                     if winners_on_day
                         .checked_add(count)
-                        .is_none_or(|total| total > MAX_WINNERS_PER_DAY)
+                        .is_none_or(|total| total > limit as usize)
                     {
                         return Err(PickWinnersError::TooManyWinnersForDay);
                     }
@@ -558,7 +571,8 @@ pub async fn pick_multiple_random_participant_from_raffle_list(
     let Ok(count) = count.parse::<usize>() else {
         return Err(Status::BadRequest);
     };
-    if !(1..=MAX_WINNERS_PER_DAY).contains(&count) {
+    // a pick beyond the free places of the day is rejected as a conflict by `pick_winners`
+    if !(1..=super::HIGHEST_WINNER_LIMIT as usize).contains(&count) {
         return Err(Status::BadRequest);
     }
 

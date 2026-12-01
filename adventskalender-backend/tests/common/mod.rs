@@ -4,7 +4,7 @@
 pub mod client;
 
 use adventskalender_backend::fairings::AdventskalenderDatabaseConnection;
-use diesel::r2d2::{ConnectionManager, CustomizeConnection, Pool};
+use diesel::r2d2::{ConnectionManager, CustomizeConnection, Pool, PooledConnection};
 use diesel::sql_types::{BigInt, Integer, Text};
 use diesel::{PgConnection, QueryableByName, RunQueryDsl, sql_query};
 use diesel_migrations::{EmbeddedMigrations, MigrationHarness, embed_migrations};
@@ -16,6 +16,8 @@ use time::{Date, Month, OffsetDateTime};
 
 const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations/");
 pub const PICKING_USER_PASSWORD: &str = "picker-password";
+/// The number of winners of every day without an own number in a fresh database.
+pub const DEFAULT_WINNER_LIMIT: usize = 8;
 static CREATED_USERS: AtomicUsize = AtomicUsize::new(0);
 
 pub struct TestDatabase {
@@ -202,6 +204,10 @@ impl TestDatabase {
 
     pub fn try_execute(&self, statement: &str) -> Result<usize, diesel::result::Error> {
         sql_query(statement).execute(&mut self.raw_pool.get().unwrap())
+    }
+
+    pub fn connection(&self) -> PooledConnection<ConnectionManager<PgConnection>> {
+        self.raw_pool.get().unwrap()
     }
 
     pub fn stop(&self) {

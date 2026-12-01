@@ -105,14 +105,29 @@ fn load_winner_limits(connection: &mut PgConnection) -> QueryResult<WinnerLimits
     })
 }
 
-fn winners_on_day(connection: &mut PgConnection, day: Date) -> QueryResult<i64> {
-    use crate::schema::participants::dsl::{participants, won_on};
+/// The first package letter a day with the given number of winners does not offer, since the
+/// packages of a day run from A up to the letter matching its number of winners.
+pub fn package_letter_beyond(limit: i16) -> String {
+    char::from(b'A' + limit as u8).to_string()
+}
+
+/// Whether the winners already drawn on the day and their packages fit into the given limit.
+fn day_fits_limit(connection: &mut PgConnection, day: Date, limit: i16) -> QueryResult<bool> {
+    use crate::schema::participants::dsl::{participants, present_identifier, won_on};
+    use diesel::dsl::{exists, select};
     use diesel::{ExpressionMethods, QueryDsl, RunQueryDsl};
 
-    participants
+    let winners = participants
         .filter(won_on.eq(day))
         .count()
-        .get_result(connection)
+        .get_result::<i64>(connection)?;
+    let has_package_beyond_limit = select(exists(
+        participants
+            .filter(won_on.eq(day))
+            .filter(present_identifier.ge(package_letter_beyond(limit))),
+    ))
+    .get_result::<bool>(connection)?;
+    Ok(winners <= i64::from(limit) && !has_package_beyond_limit)
 }
 
 enum LimitChangeError {
@@ -204,8 +219,8 @@ pub async fn get_winner_limits(
     }
 }
 
-/// Sets the default number of winners. It is rejected with 409 if a day without an own number
-/// already has more winners.
+/// Sets the default number of winners. It is rejected with 409 if the winners of a day without
+/// an own number or their packages do not fit into the new default.
 #[put("/winner-limits/default", data = "<new_limit>")]
 pub async fn set_default_winner_limit(
     db_connection_pool: &State<AdventskalenderDatabaseConnection>,
@@ -213,26 +228,19 @@ pub async fn set_default_winner_limit(
     new_limit: Json<NewWinnerLimit>,
 ) -> Result<Json<WinnerLimits>, Status> {
     use crate::schema::default_winner_limit::dsl::{default_winner_limit, max_winners};
-    use crate::schema::participants::dsl::{participants, won_on};
     use crate::schema::winner_limits::dsl::{day, winner_limits};
-    use diesel::dsl::count_star;
     use diesel::{ExpressionMethods, QueryDsl, RunQueryDsl, update};
 
     let limit = validated_limit(&new_limit)?;
     let user_id = admin.user.user_id;
     change_winner_limits(db_connection_pool, move |connection, _| {
         let days_with_own_limit: Vec<Date> = winner_limits.select(day).load(connection)?;
-        let most_winners_on_a_default_day = participants
-            .filter(won_on.eq_any(advent_days()))
-            .filter(won_on.ne_all(days_with_own_limit))
-            .group_by(won_on)
-            .select(count_star())
-            .load::<i64>(connection)?
-            .into_iter()
-            .max()
-            .unwrap_or(0);
-        if most_winners_on_a_default_day > i64::from(limit) {
-            return Err(LimitChangeError::Conflict);
+        for default_day in
+            advent_days().filter(|advent_day| !days_with_own_limit.contains(advent_day))
+        {
+            if !day_fits_limit(connection, default_day, limit)? {
+                return Err(LimitChangeError::Conflict);
+            }
         }
 
         update(default_winner_limit)
@@ -252,7 +260,7 @@ pub async fn set_default_winner_limit(
 }
 
 /// Sets the number of winners of an advent day. It is rejected with 409 if the day already has
-/// more winners.
+/// more winners or a package beyond the new number.
 #[put("/winner-limits/days/<day_as_str>", data = "<new_limit>")]
 pub async fn set_winner_limit_of_day(
     db_connection_pool: &State<AdventskalenderDatabaseConnection>,
@@ -267,7 +275,7 @@ pub async fn set_winner_limit_of_day(
     let limit = validated_limit(&new_limit)?;
     let user_id = admin.user.user_id;
     change_winner_limits(db_connection_pool, move |connection, _| {
-        if winners_on_day(connection, advent_day)? > i64::from(limit) {
+        if !day_fits_limit(connection, advent_day, limit)? {
             return Err(LimitChangeError::Conflict);
         }
 
@@ -291,7 +299,7 @@ pub async fn set_winner_limit_of_day(
 }
 
 /// Removes the own number of winners of an advent day, so the default applies again. It is
-/// rejected with 409 if the day already has more winners than the default allows.
+/// rejected with 409 if the winners of the day or their packages do not fit into the default.
 #[delete("/winner-limits/days/<day_as_str>")]
 pub async fn reset_winner_limit_of_day(
     db_connection_pool: &State<AdventskalenderDatabaseConnection>,
@@ -304,7 +312,7 @@ pub async fn reset_winner_limit_of_day(
     let advent_day = parse_advent_day(day_as_str).ok_or(Status::BadRequest)?;
     let user_id = admin.user.user_id;
     change_winner_limits(db_connection_pool, move |connection, default_limit| {
-        if winners_on_day(connection, advent_day)? > i64::from(default_limit) {
+        if !day_fits_limit(connection, advent_day, default_limit)? {
             return Err(LimitChangeError::Conflict);
         }
 
