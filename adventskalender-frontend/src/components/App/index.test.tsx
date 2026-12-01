@@ -13,9 +13,8 @@ import { API_BACKEND_URL } from '../../api';
 
 const json = (body: unknown, status = 200) => ({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) }) as Response;
 
-const session = { username: 'test', role: 'drawer', expires_in: 60 * 60 };
-
-const mockBackend = ({ authenticated }: { authenticated: boolean }) => {
+const mockBackend = ({ authenticated, role = 'drawer' }: { authenticated: boolean; role?: 'admin' | 'drawer' }) => {
+    const session = { username: 'test', role, expires_in: 60 * 60 };
     global.fetch = vi.fn().mockImplementation((url: string) => {
         switch (url) {
             case `${API_BACKEND_URL}/auth/me`:
@@ -55,6 +54,22 @@ describe('App routing', () => {
         expect(await screen.findByRole('button', { name: English.login.form.sign_in_button })).toBeInTheDocument();
         expect(window.location.pathname).toBe('/login');
         expect(screen.queryByRole('heading', { name: English.calendar.heading.title })).not.toBeInTheDocument();
+    });
+
+    test('shows the winner limits to an admin at /admin/limits', async () => {
+        mockBackend({ authenticated: true, role: 'admin' });
+        openApp('/admin/limits');
+
+        expect(await screen.findByRole('heading', { level: 1, name: English.admin.limits.title })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: English.global.navigation.winner_limits })).toHaveAttribute('aria-current', 'page');
+    });
+
+    test('keeps the winner limits from a drawer', async () => {
+        mockBackend({ authenticated: true });
+        openApp('/admin/limits');
+
+        expect(await screen.findByText(English.global.not_allowed.message)).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { level: 1, name: English.admin.limits.title })).not.toBeInTheDocument();
     });
 
     test('shows the calendar to an authenticated user', async () => {

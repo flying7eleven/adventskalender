@@ -3,7 +3,8 @@
         "navigation": {
             "calendar": "Calendar",
             "winners": "Past winners",
-            "settings": "Settings"
+            "settings": "Settings",
+            "winner_limits": "Winners per day"
         },
         "header": {
             "app_title": "Adventskalender",
@@ -282,6 +283,25 @@
         },
         "limits": {
             "loading": "Loading the doors…",
+            "load_error": "The number of winners per day could not be loaded. Please try again later."
+        }
+    },
+    "admin": {
+        "limits": {
+            "title": "Winners per day",
+            "lead": "Set how many winners are drawn behind each door. Doors without an own number use the default.",
+            "default_label": "Default for all doors",
+            "day_label": "Door {0}",
+            "drawn": "{0} drawn",
+            "own_number": "Own number",
+            "uses_default": "Default",
+            "save": "Save",
+            "reset": "Use default",
+            "invalid": "Enter a whole number from 0 to 26.",
+            "saved": "The number of winners was saved.",
+            "conflict": "This is not possible, since more winners or packages are already assigned. Remove winners first.",
+            "failed": "The number of winners could not be saved. Please try again.",
+            "loading": "Loading the number of winners…",
             "load_error": "The number of winners per day could not be loaded. Please try again later."
         }
     }

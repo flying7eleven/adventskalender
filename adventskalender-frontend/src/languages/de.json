@@ -3,7 +3,8 @@
         "navigation": {
             "calendar": "Kalender",
             "winners": "Vergangene Gewinner:innen",
-            "settings": "Einstellungen"
+            "settings": "Einstellungen",
+            "winner_limits": "Gewinner:innen pro Tag"
         },
         "header": {
             "app_title": "Adventskalender",
@@ -282,6 +283,25 @@
         },
         "limits": {
             "loading": "Die Türchen werden geladen…",
+            "load_error": "Die Anzahl der Gewinner:innen pro Tag konnte nicht geladen werden. Bitte versuche es später erneut."
+        }
+    },
+    "admin": {
+        "limits": {
+            "title": "Gewinner:innen pro Tag",
+            "lead": "Lege fest, wie viele Gewinner:innen hinter jedem Türchen gezogen werden. Türchen ohne eigene Anzahl nutzen den Standard.",
+            "default_label": "Standard für alle Türchen",
+            "day_label": "Türchen {0}",
+            "drawn": "{0} gezogen",
+            "own_number": "Eigene Anzahl",
+            "uses_default": "Standard",
+            "save": "Speichern",
+            "reset": "Standard nutzen",
+            "invalid": "Gib eine ganze Zahl von 0 bis 26 ein.",
+            "saved": "Die Anzahl der Gewinner:innen wurde gespeichert.",
+            "conflict": "Das geht nicht, weil schon mehr Gewinner:innen oder Pakete vergeben sind. Entferne zuerst Gewinner:innen.",
+            "failed": "Die Anzahl der Gewinner:innen konnte nicht gespeichert werden. Bitte versuche es erneut.",
+            "loading": "Die Anzahl der Gewinner:innen wird geladen…",
             "load_error": "Die Anzahl der Gewinner:innen pro Tag konnte nicht geladen werden. Bitte versuche es später erneut."
         }
     }

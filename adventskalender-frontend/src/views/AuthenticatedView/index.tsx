@@ -75,7 +75,7 @@ export const AuthenticatedView = (props: Props) => {
     return (
         <>
             <SessionExpiryWarningDialog isOpen={showExpiryWarning} onExtendSession={handleExtendSession} onLogout={logoutUser} />
-            <AppHeader onLogout={logoutUser} />
+            <AppHeader onLogout={logoutUser} isAdmin={auth.isAdmin} />
             <main className="mx-auto max-w-[1200px] px-6 pt-9 pb-14">{props.content}</main>
         </>
     );

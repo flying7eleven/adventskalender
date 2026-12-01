@@ -8,6 +8,7 @@ import { BrandStar } from '../BrandStar';
 
 interface AppHeaderProps {
     onLogout: () => void;
+    isAdmin: boolean;
 }
 
 const navigationLinkClassName = ({ isActive }: { isActive: boolean }) =>
@@ -16,7 +17,7 @@ const navigationLinkClassName = ({ isActive }: { isActive: boolean }) =>
         isActive ? 'bg-raised font-semibold text-foreground' : 'font-medium text-muted-foreground hover:text-foreground'
     );
 
-export const AppHeader = ({ onLogout }: AppHeaderProps) => {
+export const AppHeader = ({ onLogout, isAdmin }: AppHeaderProps) => {
     const localizationContext = useContext(LocalizationContext);
 
     return (
@@ -36,6 +37,11 @@ export const AppHeader = ({ onLogout }: AppHeaderProps) => {
                     <NavLink to="/settings" className={navigationLinkClassName}>
                         {localizationContext.translate('global.navigation.settings')}
                     </NavLink>
+                    {isAdmin && (
+                        <NavLink to="/admin/limits" className={navigationLinkClassName}>
+                            {localizationContext.translate('global.navigation.winner_limits')}
+                        </NavLink>
+                    )}
                 </nav>
                 <div className="flex items-center gap-2">
                     <ThemeToggle />

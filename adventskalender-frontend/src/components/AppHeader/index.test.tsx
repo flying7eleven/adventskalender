@@ -7,12 +7,12 @@ import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import German from '../../languages/de.json';
 
-const renderHeader = (path = '/') => {
+const renderHeader = (path = '/', isAdmin = false) => {
     const onLogout = vi.fn();
     render(
         <MemoryRouter initialEntries={[path]}>
             <LocalizationProvider resources={{ english: English, german: German }}>
-                <AppHeader onLogout={onLogout} />
+                <AppHeader onLogout={onLogout} isAdmin={isAdmin} />
             </LocalizationProvider>
         </MemoryRouter>
     );
@@ -37,6 +37,18 @@ describe('AppHeader', () => {
         expect(within(navigation).getByRole('link', { name: English.global.navigation.calendar })).toHaveAttribute('href', '/');
         expect(within(navigation).getByRole('link', { name: English.global.navigation.winners })).toHaveAttribute('href', '/winners');
         expect(within(navigation).getByRole('link', { name: English.global.navigation.settings })).toHaveAttribute('href', '/settings');
+    });
+
+    test('links the winner limits only for admins', () => {
+        renderHeader('/', true);
+
+        expect(within(screen.getByRole('navigation')).getByRole('link', { name: English.global.navigation.winner_limits })).toHaveAttribute('href', '/admin/limits');
+    });
+
+    test('shows drawers no admin links', () => {
+        renderHeader();
+
+        expect(screen.queryByRole('link', { name: English.global.navigation.winner_limits })).not.toBeInTheDocument();
     });
 
     test('marks only the link of the current page as current', () => {
