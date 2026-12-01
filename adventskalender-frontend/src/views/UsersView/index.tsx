@@ -24,7 +24,7 @@ export const UsersView = () => {
     const localizationContext = useContext(LocalizationContext);
     const translate = localizationContext.translate;
     const auth = useAuthentication();
-    const { resource: users, hasLoadError, replace } = useAuthenticatedResource('/users', UserSummaryArraySchema);
+    const { resource: users, hasLoadError, replace } = useAuthenticatedResource('/users', UserSummaryArraySchema, { requiresAdmin: true });
     const [newUsername, setNewUsername] = useState<string>('');
     const [newPassword, setNewPassword] = useState<string>('');
     const [newRole, setNewRole] = useState<Role>('drawer');
@@ -45,15 +45,19 @@ export const UsersView = () => {
     };
 
     const showChangedUser = (changedUser: UserSummary, messageKey: string) => {
-        replace((users ?? []).map((user) => (user.id === changedUser.id ? changedUser : user)));
+        replace((current) => (current ?? []).map((user) => (user.id === changedUser.id ? changedUser : user)));
         toast.success(translate(messageKey));
+        // a demoted own account loses the admin pages right away instead of on its next rejected request
+        if (changedUser.username === auth.username && changedUser.role !== 'admin') {
+            auth.recheckRole();
+        }
     };
 
     const createUser = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         apiFetch('/users', UserSummarySchema, { method: 'POST', body: { username: newUsername, password: newPassword, role: newRole } })
             .then((createdUser) => {
-                replace([...(users ?? []), createdUser].sort(byUsername));
+                replace((current) => [...(current ?? []), createdUser].sort(byUsername));
                 setNewUsername('');
                 setNewPassword('');
                 setNewRole('drawer');
@@ -164,13 +168,16 @@ export const UsersView = () => {
                                         <Button variant="outline" onClick={() => setPendingChange({ kind: 'role', user })}>
                                             {translate(user.role === 'admin' ? 'admin.users.actions.make_drawer' : 'admin.users.actions.make_admin')}
                                         </Button>
-                                        <Button variant="outline" onClick={() => setPendingChange({ kind: 'password', user })}>
-                                            {translate('admin.users.actions.reset_password')}
-                                        </Button>
+                                        {/* the own password changes in the settings, which keeps the current session */}
                                         {!isOwnAccount && (
-                                            <Button variant={user.active ? 'destructive' : 'outline'} onClick={() => setPendingChange({ kind: 'active', user })}>
-                                                {translate(user.active ? 'admin.users.actions.deactivate' : 'admin.users.actions.activate')}
-                                            </Button>
+                                            <>
+                                                <Button variant="outline" onClick={() => setPendingChange({ kind: 'password', user })}>
+                                                    {translate('admin.users.actions.reset_password')}
+                                                </Button>
+                                                <Button variant={user.active ? 'destructive' : 'outline'} onClick={() => setPendingChange({ kind: 'active', user })}>
+                                                    {translate(user.active ? 'admin.users.actions.deactivate' : 'admin.users.actions.activate')}
+                                                </Button>
+                                            </>
                                         )}
                                     </td>
                                 </tr>

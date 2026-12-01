@@ -22,7 +22,7 @@ export const CalendarView = () => {
     const [isLastWinnerDialogOpen, setIsLastWinnerDialogOpen] = useState<boolean>(false);
     const localizationContext = useContext(LocalizationContext);
     const { winners: winnersByDate, hasLoadError: hasWinnersLoadError, reload: reloadWinners } = useWinnersByDate();
-    const { limits, hasLoadError: hasLimitsLoadError } = useWinnerLimits();
+    const { limits, hasLoadError: hasLimitsLoadError, reload: reloadLimits } = useWinnerLimits();
     const auth = useAuthentication();
     const navigate = useNavigate();
     const [selectedDay, setSelectedDay] = useState<number>(getDefaultRaffleDay);
@@ -122,13 +122,14 @@ export const CalendarView = () => {
                     return;
                 }
 
-                // if there are already the maximum number of winners on the day, the backend refuses to pick more
-                // winners. Show a message to the user and update the winner counter to reflect the actual value
+                // the day is full or an admin lowered its number of winners meanwhile, so the backend refuses to pick
+                // more winners. Show a message to the user and update the winners and limits to the actual values
                 if (error instanceof ApiResponseError && error.status === 409) {
                     toast.error(localizationContext.translate('calendar.dialogs.max_winners_per_day'), {
                         duration: 6000,
                     });
                     reloadWinners();
+                    reloadLimits();
                     return;
                 }
 

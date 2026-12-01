@@ -173,7 +173,7 @@ describe('PastWinnersView', () => {
         expect(screen.getByText('3 people have already won')).toBeInTheDocument();
     });
 
-    test('offers each card the packages of its day', async () => {
+    test('offers each card the packages of its day and all letters to winners of earlier years', async () => {
         mockResponses(
             () => winnerLimits({ 2: 3 }),
             () =>
@@ -187,7 +187,7 @@ describe('PastWinnersView', () => {
 
         expect(await screen.findByRole('region', { name: formatRaffleDay(2) })).toHaveTextContent('3 packages');
         expect(screen.getByRole('region', { name: formatRaffleDay(3) })).toHaveTextContent('8 packages');
-        expect(screen.getByRole('region', { name: '2020-12-02' })).toHaveTextContent('8 packages');
+        expect(screen.getByRole('region', { name: '2020-12-02' })).toHaveTextContent('26 packages');
     });
 
     test('shows an error message when the winner limits cannot be loaded', async () => {

@@ -247,4 +247,42 @@ describe('UsersView', () => {
 
         expect(await screen.findByRole('alert')).toHaveTextContent(English.admin.users.load_error);
     });
+
+    test('drops the admin page without signing out when the users are refused on load', async () => {
+        mockBackend({ roles: ['admin', 'drawer'] });
+        const backend = global.fetch as Mock;
+        global.fetch = vi.fn().mockImplementation((url: string, init: RequestInit) => (url === `${API_BACKEND_URL}/users` ? Promise.resolve(json(403, {})) : backend(url, init)));
+        render(
+            <MemoryRouter>
+                <AuthenticationProvider>
+                    <LocalizationProvider resources={{ english: English, german: English }}>
+                        <RequireAdmin>
+                            <UsersView />
+                        </RequireAdmin>
+                    </LocalizationProvider>
+                </AuthenticationProvider>
+            </MemoryRouter>
+        );
+
+        expect(await screen.findByText(English.global.not_allowed.message)).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/logout`, expect.anything());
+    });
+
+    test('offers no password reset for the own account', async () => {
+        mockBackend();
+        await renderView();
+
+        expect(within(rowOf('anna')).queryByRole('button', { name: English.admin.users.actions.reset_password })).not.toBeInTheDocument();
+        expect(within(rowOf('bernd')).getByRole('button', { name: English.admin.users.actions.reset_password })).toBeInTheDocument();
+    });
+
+    test('drops the admin pages after demoting the own account', async () => {
+        mockBackend({ roles: ['admin', 'drawer'], write: () => json(200, { ...users[0], role: 'drawer' }) });
+        await renderView();
+
+        await userEvent.setup().click(within(rowOf('anna')).getByRole('button', { name: English.admin.users.actions.make_drawer }));
+        await confirm();
+
+        expect(await screen.findByText(English.global.not_allowed.message)).toBeInTheDocument();
+    });
 });

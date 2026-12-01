@@ -96,11 +96,16 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
     }, []);
 
     // the backend answers both an ended session and a missing admin role with 403, so a rejected admin request asks for
-    // the current session: a demoted admin keeps the session without the admin pages, an ended session expires
+    // the current session: a demoted admin keeps the session without the admin pages, an ended session expires, and
+    // any other failure keeps the current state
     const recheckRole = useCallback(() => {
         apiFetch('/auth/me', SessionInformationSchema)
             .then((sessionInformation) => setUser({ username: sessionInformation.username, role: sessionInformation.role }))
-            .catch(() => expireSession());
+            .catch((error: unknown) => {
+                if (error instanceof ApiAuthExpiredError) {
+                    expireSession();
+                }
+            });
     }, [expireSession]);
 
     const value = {

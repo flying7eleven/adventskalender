@@ -279,6 +279,22 @@ describe('CalendarView', () => {
         expect(screen.queryByRole('button', { name: /Pick new winners/ })).not.toBeInTheDocument();
     });
 
+    test('loads the winner limits again when the backend refuses a pick', async () => {
+        let limitRequests = 0;
+        mockFetchWith({
+            ...pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })),
+            [`${API_BACKEND_URL}/winner-limits`]: () => winnerLimits(++limitRequests === 1 ? {} : { 2: 4 }),
+        });
+        renderView();
+        await waitForAuth();
+        await selectDay(2);
+
+        fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
+
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Door 2, 0 of 4 winners' })).toBeInTheDocument());
+        expect(screen.getAllByText(English.calendar.selected_door.open_slot)).toHaveLength(4);
+    });
+
     test('tells that the winners could not be loaded and offers no picking', async () => {
         mockFetchWith({
             ...pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })),

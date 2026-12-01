@@ -389,4 +389,19 @@ describe('AuthenticationProvider role', () => {
         expect(probe.isAuthenticated).toBe(false);
         expect(probe.isAdmin).toBe(false);
     });
+
+    test('keeps the session and the role when a recheck fails for another reason', async () => {
+        mockRoutes({
+            '/auth/me': [() => Promise.resolve(jsonResponse({ username: 'test', role: 'admin', expires_in: 3600 })), () => Promise.resolve(jsonResponse({}, 500))],
+        });
+        const probe = await renderRoleProbe();
+
+        act(() => probe.recheckRole!());
+
+        await waitFor(() => expect((global.fetch as Mock).mock.calls).toHaveLength(2));
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(probe.isAuthenticated).toBe(true);
+        expect(probe.isAdmin).toBe(true);
+        expect(probe.hasSessionExpired).toBe(false);
+    });
 });

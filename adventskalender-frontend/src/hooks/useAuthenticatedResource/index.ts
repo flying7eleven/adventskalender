@@ -4,9 +4,14 @@ import type { ZodType } from 'zod';
 import { ApiAuthExpiredError, apiFetch } from '../../api';
 import { useAuthentication } from '../useAuthentication';
 
+interface Options {
+    // the backend also answers 403 to a user who lost the admin role, which must keep the session
+    requiresAdmin?: boolean;
+}
+
 // loads a resource once on mount; callers reload it explicitly after they changed it, or replace it with the state a
 // write request answered with
-export const useAuthenticatedResource = <T>(path: string, schema: ZodType<T>) => {
+export const useAuthenticatedResource = <T>(path: string, schema: ZodType<T>, { requiresAdmin = false }: Options = {}) => {
     const [resource, setResource] = useState<T | null>(null);
     const [hasLoadError, setHasLoadError] = useState<boolean>(false);
     const auth = useAuthentication();
@@ -30,7 +35,11 @@ export const useAuthenticatedResource = <T>(path: string, schema: ZodType<T>) =>
             })
             .catch((error: unknown) => {
                 if (error instanceof ApiAuthExpiredError) {
-                    auth.signout(() => navigate('/'));
+                    if (requiresAdmin) {
+                        auth.recheckRole();
+                    } else {
+                        auth.signout(() => navigate('/'));
+                    }
                     return;
                 }
                 if (requestId !== requestIdRef.current) {
@@ -40,9 +49,10 @@ export const useAuthenticatedResource = <T>(path: string, schema: ZodType<T>) =>
             });
     };
 
-    const replace = (newResource: T) => {
+    // an updater derives the new state from the latest one, so that overlapping write responses do not undo each other
+    const replace = (update: T | ((current: T | null) => T)) => {
         ++requestIdRef.current;
-        setResource(newResource);
+        setResource((current) => (typeof update === 'function' ? (update as (current: T | null) => T)(current) : update));
         setHasLoadError(false);
     };
 
