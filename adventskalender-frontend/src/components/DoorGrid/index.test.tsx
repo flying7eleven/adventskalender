@@ -5,12 +5,14 @@ import { DoorGrid } from './index';
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import German from '../../languages/de.json';
+import { RAFFLE_DAYS } from '../../utils/raffleDate';
 
-const renderGrid = ({ selectedDay = 3, winnerCounts = {} as Partial<Record<number, number>> } = {}) => {
+const renderGrid = ({ selectedDay = 3, winnerCounts = {} as Partial<Record<number, number>>, limitOverrides = {} as Record<number, number> } = {}) => {
     const onSelectDay = vi.fn();
+    const winnerLimits = Object.fromEntries(RAFFLE_DAYS.map((day) => [day, limitOverrides[day] ?? 5]));
     render(
         <LocalizationProvider resources={{ english: English, german: German }}>
-            <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} maxWinners={5} onSelectDay={onSelectDay} />
+            <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} winnerLimits={winnerLimits} onSelectDay={onSelectDay} />
         </LocalizationProvider>
     );
     return { onSelectDay };
@@ -34,6 +36,20 @@ describe('DoorGrid', () => {
         expect(screen.getByRole('button', { name: 'Door 1, 5 of 5 winners' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Door 2, 2 of 5 winners' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Door 24, 0 of 5 winners' })).toBeInTheDocument();
+    });
+
+    test('counts the winners of each door against the limit of its day', () => {
+        renderGrid({ winnerCounts: { 2: 2, 3: 12 }, limitOverrides: { 2: 3, 3: 26 } });
+
+        expect(screen.getByRole('button', { name: 'Door 2, 2 of 3 winners' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Door 3, 12 of 26 winners' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Door 4, 0 of 5 winners' })).toBeInTheDocument();
+    });
+
+    test('names a door without a draw', () => {
+        renderGrid({ limitOverrides: { 5: 0 } });
+
+        expect(screen.getByRole('button', { name: 'Door 5, no draw' })).toBeInTheDocument();
     });
 
     test('marks only the selected door as pressed', () => {

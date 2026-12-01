@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HIGHEST_WINNER_LIMIT } from './api';
 
 // Schema for participant count response
 export const ParticipantCountSchema = z.object({
@@ -52,3 +53,19 @@ export const SessionInformationSchema = z.object({
     role: RoleSchema,
     expires_in: z.number().int().nonnegative(),
 });
+
+const WinnerLimitSchema = z.number().int().min(0).max(HIGHEST_WINNER_LIMIT);
+
+// Schema for the number of winners per day returned by /winner-limits and its write requests
+export const WinnerLimitsSchema = z.object({
+    default_max_winners: WinnerLimitSchema,
+    days: z.array(
+        z.object({
+            day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+            max_winners: WinnerLimitSchema,
+            is_override: z.boolean(),
+        })
+    ),
+});
+
+export type WinnerLimits = z.infer<typeof WinnerLimitsSchema>;

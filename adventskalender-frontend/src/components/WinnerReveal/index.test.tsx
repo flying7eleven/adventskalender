@@ -60,11 +60,18 @@ describe('WinnerReveal', () => {
         expect(screen.getByText('St. Nicholas was here. One boot was filled overnight:')).toBeInTheDocument();
     });
 
-    test('counts more boots than there are number words in digits', () => {
-        const manyWinners = Array.from({ length: 9 }, (_, index) => ({ id: index, firstName: 'First', lastName: `Last${index}`, presentIdentifier: null }));
+    test('counts up to twenty-six boots in words', () => {
+        const manyWinners = Array.from({ length: 26 }, (_, index) => ({ id: index, firstName: 'First', lastName: `Last${index}`, presentIdentifier: null }));
         renderReveal('2026-12-06', manyWinners);
 
-        expect(screen.getByText('St. Nicholas was here. 9 boots were filled overnight:')).toBeInTheDocument();
+        expect(screen.getByText('St. Nicholas was here. Twenty-six boots were filled overnight:')).toBeInTheDocument();
+    });
+
+    test('counts more boots than there are number words in digits', () => {
+        const manyWinners = Array.from({ length: 27 }, (_, index) => ({ id: index, firstName: 'First', lastName: `Last${index}`, presentIdentifier: null }));
+        renderReveal('2026-12-06', manyWinners);
+
+        expect(screen.getByText('St. Nicholas was here. 27 boots were filled overnight:')).toBeInTheDocument();
     });
 
     test('leaves the boot count out on St. Nicholas Day without winners', () => {

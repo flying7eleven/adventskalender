@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { API_BACKEND_URL, ApiAuthExpiredError, apiFetch, VersionInformation, MAX_WINNERS_PER_DAY } from '../../api';
+import { API_BACKEND_URL, ApiAuthExpiredError, apiFetch, VersionInformation } from '../../api';
 import packageJson from '../../../package.json';
 import { LocalizedText } from '../LocalizedText';
-import { VersionInformationSchema, AuditEventCountSchema } from '../../schemas';
+import { VersionInformationSchema, AuditEventCountSchema, WinnerLimitsSchema } from '../../schemas';
 import { useAuthentication } from '../../hooks/useAuthentication';
 
 export const VersionDetails = () => {
@@ -15,6 +15,7 @@ export const VersionDetails = () => {
         build_time: 'unknown',
     });
     const [auditEventCount, setAuditEventCount] = useState<number>(0);
+    const [defaultWinnerLimit, setDefaultWinnerLimit] = useState<number | null>(null);
     const auth = useAuthentication();
     const navigate = useNavigate();
 
@@ -41,6 +42,13 @@ export const VersionDetails = () => {
             });
     }, []);
 
+    useEffect(() => {
+        // the audit count request already handles an ended session
+        apiFetch('/winner-limits', WinnerLimitsSchema)
+            .then((limits) => setDefaultWinnerLimit(limits.default_max_winners))
+            .catch(() => undefined);
+    }, []);
+
     const sections: { headlineKey: string; rows: [string, string | number][] }[] = [
         {
             headlineKey: 'version.card.headline',
@@ -58,7 +66,7 @@ export const VersionDetails = () => {
             rows: [
                 ['configuration.card.categories.used_backend_base_url', API_BACKEND_URL],
                 ['configuration.card.categories.number_of_audit_events', auditEventCount],
-                ['configuration.card.categories.max_winners_per_day', MAX_WINNERS_PER_DAY],
+                ['configuration.card.categories.default_winners_per_day', defaultWinnerLimit ?? '–'],
             ],
         },
     ];

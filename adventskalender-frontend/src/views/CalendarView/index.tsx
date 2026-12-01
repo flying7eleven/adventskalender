@@ -1,10 +1,11 @@
 import { ParticipantsCard } from '../../components/ParticipantsCard';
 import { DoorGrid } from '../../components/DoorGrid';
 import { SelectedDoorCard } from '../../components/SelectedDoorCard';
-import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, ParticipantCount, WinnerInformation } from '../../api';
+import { ApiAuthExpiredError, ApiResponseError, apiFetch, ParticipantCount, WinnerInformation } from '../../api';
 import { useContext, useEffect, useState } from 'react';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { useWinnersByDate } from '../../hooks/useWinnersByDate';
+import { useWinnerLimits, winnerLimitOf } from '../../hooks/useWinnerLimits';
 import { useNavigate } from 'react-router';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { WinnerDialog } from '../../dialogs/WinnerDialog';
@@ -21,6 +22,7 @@ export const CalendarView = () => {
     const [isLastWinnerDialogOpen, setIsLastWinnerDialogOpen] = useState<boolean>(false);
     const localizationContext = useContext(LocalizationContext);
     const { winners: winnersByDate, hasLoadError: hasWinnersLoadError, reload: reloadWinners } = useWinnersByDate();
+    const { limits, hasLoadError: hasLimitsLoadError } = useWinnerLimits();
     const auth = useAuthentication();
     const navigate = useNavigate();
     const [selectedDay, setSelectedDay] = useState<number>(getDefaultRaffleDay);
@@ -72,9 +74,11 @@ export const CalendarView = () => {
 
     const selectedDayWinners = winnersByDate?.[getSelectedDateAsString()] ?? [];
     const winnersOnSelectedDay = selectedDayWinners.length;
+    // the door card and the picking only show once the limits arrived, so the fallback is never offered
+    const selectedDayLimit = limits ? winnerLimitOf(limits, getSelectedDateAsString()) : 0;
 
     const getNumberOfWinnersToPick = (winnersOnThisDay: number) => {
-        return MAX_WINNERS_PER_DAY - winnersOnThisDay;
+        return selectedDayLimit - winnersOnThisDay;
     };
 
     const pickMultipleNewWinner = (winnersOnThisDay: number) => {
@@ -150,12 +154,13 @@ export const CalendarView = () => {
     };
 
     const winnerCounts = Object.fromEntries(RAFFLE_DAYS.map((day) => [day, winnersByDate?.[formatRaffleDay(day)]?.length ?? 0]));
+    const winnerLimits = limits && Object.fromEntries(RAFFLE_DAYS.map((day) => [day, winnerLimitOf(limits, formatRaffleDay(day))]));
 
     return (
         <>
             <WinnerDialog
                 date={getSelectedDateAsString()}
-                numberOfMaxSubPackages={MAX_WINNERS_PER_DAY}
+                numberOfMaxSubPackages={selectedDayLimit}
                 winner={lastWinners}
                 existingPackages={selectedDayWinners
                     .filter((winner) => !lastWinners.some((newWinner) => newWinner.id === winner.id))
@@ -179,17 +184,29 @@ export const CalendarView = () => {
                             {localizationContext.translate('winners.load_error')}
                         </p>
                     )}
-                    <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} maxWinners={MAX_WINNERS_PER_DAY} onSelectDay={handleDateSelectionChange} />
+                    {winnerLimits ? (
+                        <DoorGrid selectedDay={selectedDay} winnerCounts={winnerCounts} winnerLimits={winnerLimits} onSelectDay={handleDateSelectionChange} />
+                    ) : hasLimitsLoadError ? (
+                        <p role="alert" className="text-destructive">
+                            {localizationContext.translate('calendar.limits.load_error')}
+                        </p>
+                    ) : (
+                        <p role="status" className="text-muted-foreground">
+                            {localizationContext.translate('calendar.limits.loading')}
+                        </p>
+                    )}
                 </section>
                 <aside className="flex min-w-0 grow basis-[420px] flex-col gap-5">
-                    <SelectedDoorCard
-                        day={selectedDay}
-                        winners={selectedDayWinners}
-                        maxWinners={MAX_WINNERS_PER_DAY}
-                        canPick={winnersByDate !== null && participantCount !== null}
-                        isPicking={loadingNewWinner}
-                        onPick={checkPicking}
-                    />
+                    {winnerLimits && (
+                        <SelectedDoorCard
+                            day={selectedDay}
+                            winners={selectedDayWinners}
+                            maxWinners={selectedDayLimit}
+                            canPick={winnersByDate !== null && participantCount !== null}
+                            isPicking={loadingNewWinner}
+                            onPick={checkPicking}
+                        />
+                    )}
                     {hasCountLoadError && (
                         <p role="alert" className="text-destructive">
                             {localizationContext.translate('calendar.participants.load_error')}

@@ -54,7 +54,9 @@ export const SelectedDoorCard = ({ day, winners, maxWinners, canPick, isPicking,
                     </li>
                 ))}
             </ul>
-            {openSlots > 0 ? (
+            {maxWinners === 0 ? (
+                <p className="rounded-lg bg-background px-3.5 py-3 text-muted-foreground">{localizationContext.translate('calendar.selected_door.no_draw')}</p>
+            ) : openSlots > 0 ? (
                 <Button size="lg" className="gap-2.5" disabled={!canPick || isPicking} onClick={onPick}>
                     {isPicking ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Gift aria-hidden="true" />}
                     {localizationContext.translate('calendar.pick_winner_button')}

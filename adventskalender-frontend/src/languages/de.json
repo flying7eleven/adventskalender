@@ -23,7 +23,7 @@
         }
     },
     "login": {
-        "tagline": "24 Türchen, hinter jedem acht Gewinner:innen.",
+        "tagline": "24 Türchen, hinter jedem warten Gewinner:innen.",
         "headlines": {
             "signin": "Anmelden"
         },
@@ -75,7 +75,7 @@
             "categories": {
                 "used_backend_base_url": "API Backend URL",
                 "number_of_audit_events": "Anzahl von Audit-Ereignissen",
-                "max_winners_per_day": "Max. Anzahl der Gewinner:innen pro Tag"
+                "default_winners_per_day": "Standardanzahl der Gewinner:innen pro Tag"
             }
         }
     },
@@ -223,7 +223,8 @@
             "title": "Türchen Nr. {0}",
             "package": "Paket {0}",
             "no_package": "Kein Paket",
-            "open_slot": "Noch offen"
+            "open_slot": "Noch offen",
+            "no_draw": "Hinter diesem Türchen werden keine Gewinner:innen gezogen."
         },
         "reveal": {
             "special_days": {
@@ -237,7 +238,25 @@
                 "5": "Fünf",
                 "6": "Sechs",
                 "7": "Sieben",
-                "8": "Acht"
+                "8": "Acht",
+                "9": "Neun",
+                "10": "Zehn",
+                "11": "Elf",
+                "12": "Zwölf",
+                "13": "Dreizehn",
+                "14": "Vierzehn",
+                "15": "Fünfzehn",
+                "16": "Sechzehn",
+                "17": "Siebzehn",
+                "18": "Achtzehn",
+                "19": "Neunzehn",
+                "20": "Zwanzig",
+                "21": "Einundzwanzig",
+                "22": "Zweiundzwanzig",
+                "23": "Dreiundzwanzig",
+                "24": "Vierundzwanzig",
+                "25": "Fünfundzwanzig",
+                "26": "Sechsundzwanzig"
             },
             "st_nicholas": {
                 "lead_one": "Der Nikolaus war da. Ein Stiefel wurde über Nacht gefüllt:",
@@ -252,6 +271,7 @@
         "doors": {
             "weekday_format": "EEEEEE",
             "door_label": "Türchen {0}, {1} von {2} Gewinner:innen",
+            "door_label_no_draw": "Türchen {0}, keine Ziehung",
             "today_suffix": ", heute",
             "legend": {
                 "full": "Alle Gewinner:innen gezogen",
@@ -259,6 +279,10 @@
                 "selected": "Ausgewählt",
                 "dot": "Ein Punkt pro Gewinner:in"
             }
+        },
+        "limits": {
+            "loading": "Die Türchen werden geladen…",
+            "load_error": "Die Anzahl der Gewinner:innen pro Tag konnte nicht geladen werden. Bitte versuche es später erneut."
         }
     }
 }

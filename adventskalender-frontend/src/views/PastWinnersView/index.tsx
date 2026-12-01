@@ -1,13 +1,14 @@
 import { useContext } from 'react';
-import { MAX_WINNERS_PER_DAY } from '../../api';
 import { WinnerCard } from '../../components/WinnerCard';
 import { LocalizedText } from '../../components/LocalizedText';
 import { useWinnersByDate } from '../../hooks/useWinnersByDate';
+import { useWinnerLimits, winnerLimitOf } from '../../hooks/useWinnerLimits';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { LAST_RAFFLE_DAY } from '../../utils/raffleDate';
 
 export const PastWinnersView = () => {
     const { winners: allWinners, hasLoadError, reload: getWinnersForAllDays } = useWinnersByDate();
+    const { limits, hasLoadError: hasLimitsLoadError } = useWinnerLimits();
     const localizationContext = useContext(LocalizationContext);
 
     const loadError = (
@@ -16,8 +17,8 @@ export const PastWinnersView = () => {
         </p>
     );
 
-    if (allWinners === null) {
-        if (hasLoadError) {
+    if (allWinners === null || limits === null) {
+        if ((allWinners === null && hasLoadError) || (limits === null && hasLimitsLoadError)) {
             return loadError;
         }
         return (
@@ -51,7 +52,7 @@ export const PastWinnersView = () => {
                     {sortedDates.map((winningDate) => (
                         <WinnerCard
                             key={`winner-card-${winningDate}`}
-                            numberOfMaxSubPackages={MAX_WINNERS_PER_DAY}
+                            numberOfMaxSubPackages={winnerLimitOf(limits, winningDate)}
                             winningDate={winningDate}
                             listOfWinner={allWinners[winningDate].map((winnerEntry) => ({
                                 id: winnerEntry.id,

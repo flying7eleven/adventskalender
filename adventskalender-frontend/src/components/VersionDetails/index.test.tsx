@@ -90,6 +90,9 @@ describe('VersionDetails', () => {
             if (String(url) === `${API_BACKEND_URL}/version`) {
                 return Promise.resolve({ status: 503, ok: false, json: () => Promise.reject(new Error('no body')) } as unknown as Response);
             }
+            if (String(url) === `${API_BACKEND_URL}/winner-limits`) {
+                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ default_max_winners: 8, days: [] }) } as unknown as Response);
+            }
             return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 3600 }) } as unknown as Response);
         });
 
@@ -113,5 +116,19 @@ describe('VersionDetails', () => {
             const [, init] = (global.fetch as Mock).mock.calls.find((call) => String(call[0]) === `${API_BACKEND_URL}${path}`)!;
             expect(init.headers).toBeUndefined();
         }
+    });
+
+    test('shows the default number of winners per day', async () => {
+        global.fetch = vi.fn().mockImplementation((url: RequestInfo | URL) => {
+            if (String(url) === `${API_BACKEND_URL}/winner-limits`) {
+                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ default_max_winners: 12, days: [] }) } as unknown as Response);
+            }
+            return Promise.resolve({ status: 404, ok: false } as unknown as Response);
+        });
+
+        renderView();
+
+        const label = await screen.findByText(English.configuration.card.categories.default_winners_per_day);
+        await waitFor(() => expect(label.closest('div')).toHaveTextContent('12'));
     });
 });

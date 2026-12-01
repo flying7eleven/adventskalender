@@ -9,7 +9,7 @@ import { useContext, useRef, useState } from 'react';
 import { format, parse } from 'date-fns';
 import { useAuthentication } from '../../hooks/useAuthentication';
 import { useNavigate } from 'react-router';
-import { ApiAuthExpiredError, ApiResponseError, apiFetch, MAX_WINNERS_PER_DAY, WinnerInformation } from '../../api.ts';
+import { ApiAuthExpiredError, ApiResponseError, apiFetch, WinnerInformation } from '../../api.ts';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { Participant, ParticipantSchema } from '../../schemas';
 import { getPackageLetters } from '../../utils/packages';
@@ -42,7 +42,7 @@ export const WinnerDialog = (props: Props) => {
     const [isRevealed, setIsRevealed] = useState<boolean>(false);
     const [savingWinnerIds, setSavingWinnerIds] = useState<number[]>([]);
     const remainingWinners = props.winner.filter((currentWinner) => !unpickedWinnerIds.includes(currentWinner.id));
-    const USABLE_PACKAGE_ALPHABET = getPackageLetters(MAX_WINNERS_PER_DAY);
+    const USABLE_PACKAGE_ALPHABET = getPackageLetters(props.numberOfMaxSubPackages);
     const winningDate = parse(props.date, 'yyyy-MM-dd', new Date());
     const formattedWinningDate = format(winningDate, localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale });
 
@@ -92,7 +92,7 @@ export const WinnerDialog = (props: Props) => {
             markPackagesNotSelectedAsError();
             return;
         }
-        prepareWinnerData(remainingWinners.length < MAX_WINNERS_PER_DAY);
+        prepareWinnerData(remainingWinners.length < props.numberOfMaxSubPackages);
         setActiveStep(activeStep + 1);
         setIsRevealed(true);
     };

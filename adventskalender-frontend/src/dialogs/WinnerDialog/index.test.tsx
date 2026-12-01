@@ -37,7 +37,7 @@ const renderDialog = (setDialogOpenStateFunction: (open: boolean) => void, { dia
                         isOpen={true}
                         winner={dialogWinners}
                         existingPackages={existingPackages}
-                        numberOfMaxSubPackages={5}
+                        numberOfMaxSubPackages={8}
                         date={'2026-12-06'}
                         setDialogOpenStateFunction={setDialogOpenStateFunction}
                     />

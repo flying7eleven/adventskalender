@@ -14,11 +14,11 @@ const winner = (id: number, firstName: string, lastName: string, presentIdentifi
     present_identifier: presentIdentifier,
 });
 
-const renderCard = ({ winners = [] as Participant[], canPick = true, isPicking = false } = {}) => {
+const renderCard = ({ winners = [] as Participant[], canPick = true, isPicking = false, maxWinners = 5 } = {}) => {
     const onPick = vi.fn();
     render(
         <LocalizationProvider resources={{ english: English, german: German }}>
-            <SelectedDoorCard day={5} winners={winners} maxWinners={5} canPick={canPick} isPicking={isPicking} onPick={onPick} />
+            <SelectedDoorCard day={5} winners={winners} maxWinners={maxWinners} canPick={canPick} isPicking={isPicking} onPick={onPick} />
         </LocalizationProvider>
     );
     return { onPick };
@@ -93,5 +93,21 @@ describe('SelectedDoorCard', () => {
         expect(screen.getByRole('heading', { name: 'Türchen Nr. 5' })).toBeInTheDocument();
         expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Paket A');
         expect(screen.getAllByRole('listitem')[1]).toHaveTextContent(German.calendar.selected_door.open_slot);
+    });
+
+    test('offers as many open slots as the day allows winners', () => {
+        renderCard({ winners: [winner(1, 'Lena', 'Roth', 'A')], maxWinners: 12 });
+
+        expect(screen.getAllByText(English.calendar.selected_door.open_slot)).toHaveLength(11);
+        expect(screen.getByRole('button', { name: /Pick new winners/ })).toBeEnabled();
+    });
+
+    test('offers no picking on a day without a draw', () => {
+        renderCard({ maxWinners: 0 });
+
+        expect(screen.getByText(English.calendar.selected_door.no_draw)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Pick new winners/ })).not.toBeInTheDocument();
+        expect(screen.queryByText(English.calendar.selected_door.open_slot)).not.toBeInTheDocument();
+        expect(screen.queryByText(English.calendar.dialogs.max_winners_per_day)).not.toBeInTheDocument();
     });
 });

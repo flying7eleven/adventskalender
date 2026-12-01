@@ -9,13 +9,25 @@ import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import German from '../../languages/de.json';
 import { API_BACKEND_URL, WinnerInformation } from '../../api';
+import { formatRaffleDay, RAFFLE_DAYS } from '../../utils/raffleDate';
 
 vi.mock('../../components/WinnerCard', () => ({
-    WinnerCard: ({ winningDate, listOfWinner, updateWinnerList }: { winningDate: string; listOfWinner: WinnerInformation[]; updateWinnerList?: () => void }) => (
+    WinnerCard: ({
+        winningDate,
+        listOfWinner,
+        numberOfMaxSubPackages,
+        updateWinnerList,
+    }: {
+        winningDate: string;
+        listOfWinner: WinnerInformation[];
+        numberOfMaxSubPackages: number;
+        updateWinnerList?: () => void;
+    }) => (
         <section aria-label={winningDate}>
             {listOfWinner.map((winner) => (
                 <p key={winner.id}>{`${winner.firstName} ${winner.lastName}`}</p>
             ))}
+            <p>{`${numberOfMaxSubPackages} packages`}</p>
             <button onClick={updateWinnerList}>{`refresh ${winningDate}`}</button>
         </section>
     ),
@@ -35,7 +47,15 @@ const deferred = () => {
 
 const winner = (id: number, firstName: string, lastName: string) => ({ id, first_name: firstName, last_name: lastName, present_identifier: null });
 
-const mockWinnerResponses = (...responses: (() => FakeResponse | Promise<FakeResponse>)[]) => {
+const winnerLimits = (overrides: Record<number, number> = {}) =>
+    json(200, {
+        default_max_winners: 8,
+        days: RAFFLE_DAYS.map((day) => ({ day: formatRaffleDay(day), max_winners: overrides[day] ?? 8, is_override: day in overrides })),
+    });
+
+const mockWinnerResponses = (...responses: (() => FakeResponse | Promise<FakeResponse>)[]) => mockResponses(() => winnerLimits(), ...responses);
+
+const mockResponses = (limits: () => FakeResponse, ...responses: (() => FakeResponse | Promise<FakeResponse>)[]) => {
     let call = 0;
     global.fetch = vi.fn().mockImplementation(async (url: string) => {
         if (url === `${API_BACKEND_URL}/auth/me`) {
@@ -43,6 +63,9 @@ const mockWinnerResponses = (...responses: (() => FakeResponse | Promise<FakeRes
         }
         if (url === `${API_BACKEND_URL}/auth/logout`) {
             return { status: 204, ok: true, json: () => Promise.reject(new Error('no body')) };
+        }
+        if (url === `${API_BACKEND_URL}/winner-limits`) {
+            return limits();
         }
         if (url === `${API_BACKEND_URL}/participants/won`) {
             const respond = responses[Math.min(call, responses.length - 1)];
@@ -148,6 +171,34 @@ describe('PastWinnersView', () => {
         expect(await screen.findByRole('heading', { level: 1, name: English.winners.heading.title })).toBeInTheDocument();
         expect(screen.getByText('2 of 24 doors opened')).toBeInTheDocument();
         expect(screen.getByText('3 people have already won')).toBeInTheDocument();
+    });
+
+    test('offers each card the packages of its day', async () => {
+        mockResponses(
+            () => winnerLimits({ 2: 3 }),
+            () =>
+                json(200, {
+                    [formatRaffleDay(2)]: [winner(2, 'Erika', 'Musterfrau')],
+                    [formatRaffleDay(3)]: [winner(3, 'John', 'Doe')],
+                    '2020-12-02': [winner(1, 'Max', 'Mustermann')],
+                })
+        );
+        renderView();
+
+        expect(await screen.findByRole('region', { name: formatRaffleDay(2) })).toHaveTextContent('3 packages');
+        expect(screen.getByRole('region', { name: formatRaffleDay(3) })).toHaveTextContent('8 packages');
+        expect(screen.getByRole('region', { name: '2020-12-02' })).toHaveTextContent('8 packages');
+    });
+
+    test('shows an error message when the winner limits cannot be loaded', async () => {
+        mockResponses(
+            () => json(500, {}),
+            () => json(200, { '2026-12-01': [winner(1, 'Max', 'Mustermann')] })
+        );
+        renderView();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.winners.load_error);
+        expect(screen.queryByRole('region')).not.toBeInTheDocument();
     });
 
     test('ignores stale responses and keeps the latest winners', async () => {

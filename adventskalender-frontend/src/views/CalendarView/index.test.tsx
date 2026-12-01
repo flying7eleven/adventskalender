@@ -8,6 +8,7 @@ import { AuthenticationProvider } from '../../provider/AuthenticationProvider';
 import { LocalizationProvider } from '../../provider/LocalizationProvider';
 import English from '../../languages/en.json';
 import { API_BACKEND_URL } from '../../api';
+import { formatRaffleDay, RAFFLE_DAYS } from '../../utils/raffleDate';
 
 vi.mock('sonner', () => ({
     toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() },
@@ -17,6 +18,16 @@ vi.mock('sonner', () => ({
 import { toast } from 'sonner';
 
 type MaybePromise<T> = T | Promise<T>;
+
+const winnerLimits = (overrides: Record<number, number> = {}, defaultLimit = 8) => ({
+    status: 200,
+    ok: true,
+    json: () =>
+        Promise.resolve({
+            default_max_winners: defaultLimit,
+            days: RAFFLE_DAYS.map((day) => ({ day: formatRaffleDay(day), max_winners: overrides[day] ?? defaultLimit, is_override: day in overrides })),
+        }),
+});
 
 const mockFetchWith = (handlers: Record<string, () => MaybePromise<{ status: number; ok: boolean; json: () => Promise<unknown> }>>) => {
     global.fetch = vi.fn().mockImplementation(async (url: string) => {
@@ -60,6 +71,7 @@ describe('CalendarView', () => {
     test('shows a message when the day already has the maximum number of winners', async () => {
         mockFetchWith({
             [`${API_BACKEND_URL}/auth/me`]: () => ({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 3600 }) }),
+            [`${API_BACKEND_URL}/winner-limits`]: () => winnerLimits(),
             [`${API_BACKEND_URL}/participants/count`]: () => ({
                 status: 200,
                 ok: true,
@@ -80,6 +92,7 @@ describe('CalendarView', () => {
 
     const pickHandlers = (pick: () => MaybePromise<{ status: number; ok: boolean; json: () => Promise<unknown> }>, winners: Record<string, unknown[]> = {}) => ({
         [`${API_BACKEND_URL}/auth/me`]: () => ({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 3600 }) }),
+        [`${API_BACKEND_URL}/winner-limits`]: () => winnerLimits(),
         [`${API_BACKEND_URL}/participants/count`]: () => ({
             status: 200,
             ok: true,
@@ -217,25 +230,53 @@ describe('CalendarView', () => {
         expect(within(packages).getByRole('button', { name: 'Package B' })).not.toBeDisabled();
     });
 
-    test('offers eight winners per day with the packages A to H', async () => {
+    test('offers as many winners as the selected day allows with the matching packages', async () => {
         const year = new Date().getFullYear();
-        mockFetchWith(pickHandlers(() => ({ status: 200, ok: true, json: () => Promise.resolve([participant(7)]) }), { [`${year}-12-02`]: [participant(1, 'A')] }));
+        mockFetchWith({
+            ...pickHandlers(() => ({ status: 200, ok: true, json: () => Promise.resolve([participant(7)]) }), { [`${year}-12-02`]: [participant(1, 'A')] }),
+            [`${API_BACKEND_URL}/winner-limits`]: () => winnerLimits({ 2: 3 }),
+        });
         renderView();
         await waitForAuth();
         await selectDay(2);
 
-        expect(screen.getByRole('button', { name: 'Door 2, 1 of 8 winners' })).toBeInTheDocument();
-        expect(screen.getAllByText(English.calendar.selected_door.open_slot)).toHaveLength(7);
+        expect(screen.getByRole('button', { name: 'Door 2, 1 of 3 winners' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Door 3, 0 of 8 winners' })).toBeInTheDocument();
+        expect(screen.getAllByText(English.calendar.selected_door.open_slot)).toHaveLength(2);
 
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
 
-        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(expect.stringMatching(/\/participants\/pick\/7\/for\//), expect.anything()));
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(expect.stringMatching(/\/participants\/pick\/2\/for\//), expect.anything()));
         const packages = await screen.findByRole('group', { name: 'Package for First7 Last7' });
         expect(
             within(packages)
                 .getAllByRole('button')
                 .map((button) => button.textContent)
-        ).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+        ).toEqual(['A', 'B', 'C']);
+    });
+
+    test('offers no picking on a day without a draw', async () => {
+        mockFetchWith({
+            ...pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })),
+            [`${API_BACKEND_URL}/winner-limits`]: () => winnerLimits({ 2: 0 }),
+        });
+        renderView();
+        await waitForAuth();
+        await selectDay(2);
+
+        expect(screen.getByText(English.calendar.selected_door.no_draw)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Pick new winners/ })).not.toBeInTheDocument();
+    });
+
+    test('tells that the winner limits could not be loaded and offers no picking', async () => {
+        mockFetchWith({
+            ...pickHandlers(() => ({ status: 409, ok: false, json: () => Promise.resolve({}) })),
+            [`${API_BACKEND_URL}/winner-limits`]: () => ({ status: 500, ok: false, json: () => Promise.resolve({}) }),
+        });
+        renderView();
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.calendar.limits.load_error);
+        expect(screen.queryByRole('button', { name: /Pick new winners/ })).not.toBeInTheDocument();
     });
 
     test('tells that the winners could not be loaded and offers no picking', async () => {

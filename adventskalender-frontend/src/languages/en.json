@@ -23,7 +23,7 @@
         }
     },
     "login": {
-        "tagline": "24 doors, eight winners behind each one.",
+        "tagline": "24 doors, with winners behind each one.",
         "headlines": {
             "signin": "Sign in"
         },
@@ -75,7 +75,7 @@
             "categories": {
                 "used_backend_base_url": "API backend URL",
                 "number_of_audit_events": "Number of audit events",
-                "max_winners_per_day": "Max. number of winners per day"
+                "default_winners_per_day": "Default number of winners per day"
             }
         }
     },
@@ -223,7 +223,8 @@
             "title": "Door No. {0}",
             "package": "Package {0}",
             "no_package": "No package",
-            "open_slot": "Open slot"
+            "open_slot": "Open slot",
+            "no_draw": "No winners are drawn behind this door."
         },
         "reveal": {
             "special_days": {
@@ -237,7 +238,25 @@
                 "5": "Five",
                 "6": "Six",
                 "7": "Seven",
-                "8": "Eight"
+                "8": "Eight",
+                "9": "Nine",
+                "10": "Ten",
+                "11": "Eleven",
+                "12": "Twelve",
+                "13": "Thirteen",
+                "14": "Fourteen",
+                "15": "Fifteen",
+                "16": "Sixteen",
+                "17": "Seventeen",
+                "18": "Eighteen",
+                "19": "Nineteen",
+                "20": "Twenty",
+                "21": "Twenty-one",
+                "22": "Twenty-two",
+                "23": "Twenty-three",
+                "24": "Twenty-four",
+                "25": "Twenty-five",
+                "26": "Twenty-six"
             },
             "st_nicholas": {
                 "lead_one": "St. Nicholas was here. One boot was filled overnight:",
@@ -252,6 +271,7 @@
         "doors": {
             "weekday_format": "EEE",
             "door_label": "Door {0}, {1} of {2} winners",
+            "door_label_no_draw": "Door {0}, no draw",
             "today_suffix": ", today",
             "legend": {
                 "full": "All winners drawn",
@@ -259,6 +279,10 @@
                 "selected": "Selected",
                 "dot": "One dot per winner"
             }
+        },
+        "limits": {
+            "loading": "Loading the doors…",
+            "load_error": "The number of winners per day could not be loaded. Please try again later."
         }
     }
 }

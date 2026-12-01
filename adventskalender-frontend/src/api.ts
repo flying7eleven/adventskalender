@@ -80,7 +80,8 @@ export async function apiFetch<T>(path: string, schemaOrInit?: ZodType<T> | ApiR
     }
 }
 
-export const MAX_WINNERS_PER_DAY = 8;
+// a day allows at most 26 winners, since its packages are the letters A to Z
+export const HIGHEST_WINNER_LIMIT = 26;
 
 export interface ParticipantCount {
     number_of_participants: number;

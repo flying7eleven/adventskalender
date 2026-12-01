@@ -4,14 +4,17 @@ import { cn } from '@/lib/utils';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { getRaffleDate, isRaffleToday, RAFFLE_DAYS } from '../../utils/raffleDate';
 
+// more dots than this do not fit into a door, so larger days show their count as a fraction
+const MAX_DOTS = 8;
+
 interface Props {
     selectedDay: number;
     winnerCounts: Partial<Record<number, number>>;
-    maxWinners: number;
+    winnerLimits: Record<number, number>;
     onSelectDay: (day: number) => void;
 }
 
-export const DoorGrid = ({ selectedDay, winnerCounts, maxWinners, onSelectDay }: Props) => {
+export const DoorGrid = ({ selectedDay, winnerCounts, winnerLimits, onSelectDay }: Props) => {
     const localizationContext = useContext(LocalizationContext);
     const weekdayFormat = localizationContext.translate('calendar.doors.weekday_format');
 
@@ -20,10 +23,14 @@ export const DoorGrid = ({ selectedDay, winnerCounts, maxWinners, onSelectDay }:
             <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
                 {RAFFLE_DAYS.map((day) => {
                     const count = winnerCounts[day] ?? 0;
+                    const maxWinners = winnerLimits[day];
                     const isSelected = day === selectedDay;
                     const isToday = isRaffleToday(day);
                     const isFull = count >= maxWinners;
-                    const label = localizationContext.translate('calendar.doors.door_label', [day, count, maxWinners]) + (isToday ? localizationContext.translate('calendar.doors.today_suffix') : '');
+                    const label =
+                        (maxWinners === 0
+                            ? localizationContext.translate('calendar.doors.door_label_no_draw', [day])
+                            : localizationContext.translate('calendar.doors.door_label', [day, count, maxWinners])) + (isToday ? localizationContext.translate('calendar.doors.today_suffix') : '');
 
                     return (
                         <button
@@ -47,17 +54,23 @@ export const DoorGrid = ({ selectedDay, winnerCounts, maxWinners, onSelectDay }:
                                 {format(getRaffleDate(day), weekdayFormat, { locale: localizationContext.dateLocale })}
                             </span>
                             <span className="font-display text-[clamp(22px,4.2vw,46px)] font-bold leading-none">{day}</span>
-                            <span aria-hidden="true" className="flex gap-0.5">
-                                {Array.from({ length: maxWinners }, (_, index) => (
-                                    <span
-                                        key={index}
-                                        className={cn(
-                                            'size-1.5 rounded-full',
-                                            index < count ? (isSelected ? 'bg-primary-foreground' : 'bg-gold-ink') : isSelected ? 'bg-primary-foreground/30' : 'bg-border'
-                                        )}
-                                    />
-                                ))}
-                            </span>
+                            {maxWinners > MAX_DOTS ? (
+                                <span aria-hidden="true" className={cn('text-[11px] font-semibold leading-none', isSelected ? 'text-primary-foreground' : 'text-gold-ink')}>
+                                    {count}/{maxWinners}
+                                </span>
+                            ) : (
+                                <span aria-hidden="true" className="flex gap-0.5">
+                                    {Array.from({ length: maxWinners }, (_, index) => (
+                                        <span
+                                            key={index}
+                                            className={cn(
+                                                'size-1.5 rounded-full',
+                                                index < count ? (isSelected ? 'bg-primary-foreground' : 'bg-gold-ink') : isSelected ? 'bg-primary-foreground/30' : 'bg-border'
+                                            )}
+                                        />
+                                    ))}
+                                </span>
+                            )}
                         </button>
                     );
                 })}

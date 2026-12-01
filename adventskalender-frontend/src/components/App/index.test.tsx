@@ -24,6 +24,8 @@ const mockBackend = ({ authenticated }: { authenticated: boolean }) => {
                 return Promise.resolve(json(session));
             case `${API_BACKEND_URL}/participants/won`:
                 return Promise.resolve(json({}));
+            case `${API_BACKEND_URL}/winner-limits`:
+                return Promise.resolve(json({ default_max_winners: 8, days: [] }));
             case `${API_BACKEND_URL}/participants/count`:
                 return Promise.resolve(json({ number_of_participants: 10, number_of_participants_won: 3, number_of_participants_still_in_raffle: 7 }));
             default:

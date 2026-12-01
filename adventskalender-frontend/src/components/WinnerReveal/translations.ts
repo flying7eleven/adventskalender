@@ -1,4 +1,4 @@
-import { MAX_WINNERS_PER_DAY } from '../../api';
+import { HIGHEST_WINNER_LIMIT } from '../../api';
 import type { TranslationVariable } from '../../provider/LocalizationContext';
 
 type Translate = (key: string, variables?: TranslationVariable[]) => string;
@@ -8,7 +8,7 @@ export const translateCountedLead = (translate: Translate, keyPrefix: string, co
     if (count === 1) {
         return translate(`${keyPrefix}_one`);
     }
-    const countText = count <= MAX_WINNERS_PER_DAY ? translate(`calendar.reveal.number_words.${count}`) : count;
+    const countText = count <= HIGHEST_WINNER_LIMIT ? translate(`calendar.reveal.number_words.${count}`) : count;
     return translate(`${keyPrefix}_other`, [countText]);
 };
 

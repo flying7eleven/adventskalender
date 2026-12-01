@@ -17,7 +17,7 @@ export const PackagePicker = ({ winnerName, packageCount, selectedPackage, taken
     const packages = getPackageLetters(packageCount);
 
     return (
-        <div role="group" aria-label={localizationContext.translate('global.package_picker.group_label', [winnerName])} className="flex gap-1.5">
+        <div role="group" aria-label={localizationContext.translate('global.package_picker.group_label', [winnerName])} className="flex flex-wrap gap-1.5">
             {packages.map((letter) => {
                 const isSelected = letter === selectedPackage;
                 const isTaken = !isSelected && takenPackages.includes(letter);
