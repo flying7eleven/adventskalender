@@ -1,6 +1,8 @@
 // every integration test crate compiles this module, but not every crate uses all helpers
 #![allow(dead_code)]
 
+pub mod client;
+
 use adventskalender_backend::fairings::AdventskalenderDatabaseConnection;
 use diesel::r2d2::{ConnectionManager, CustomizeConnection, Pool};
 use diesel::sql_types::{BigInt, Integer, Text};

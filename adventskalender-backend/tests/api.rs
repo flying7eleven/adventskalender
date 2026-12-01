@@ -1,85 +1,16 @@
 mod common;
 
-use adventskalender_backend::build_rocket;
-use adventskalender_backend::fairings::BackendConfiguration;
+use common::client::{
+    client, client_with_configuration, client_with_key_bytes, configuration_with_key_bytes,
+    fresh_key_bytes, logged_in_client, logged_in_client_with_key_bytes, login,
+};
 use common::{PICKING_USER_PASSWORD, TestDatabase, date_this_year};
 use jsonwebtoken::{DecodingKey, EncodingKey};
-use ring::rand::SystemRandom;
 use ring::signature::{Ed25519KeyPair, KeyPair};
 use rocket::http::{ContentType, Header, Status};
 use rocket::local::blocking::Client;
 use rocket::serde::json::{Value, json};
 use std::collections::HashSet;
-
-fn fresh_key_bytes() -> Vec<u8> {
-    Ed25519KeyPair::generate_pkcs8(&SystemRandom::new())
-        .unwrap()
-        .as_ref()
-        .to_vec()
-}
-
-fn configuration_with_key_bytes(key_bytes: &[u8], cookie_secure: bool) -> BackendConfiguration {
-    BackendConfiguration::from_pkcs8(
-        key_bytes,
-        "http://localhost:5479".to_string(),
-        "http://localhost:5479/.well-known/jwks.json".to_string(),
-        None,
-        HashSet::from(["http://localhost:5173".to_string()]),
-        cookie_secure,
-    )
-    .unwrap()
-}
-
-fn client_with_configuration(
-    database: &TestDatabase,
-    configuration: BackendConfiguration,
-) -> Client {
-    let rocket = build_rocket(
-        rocket::Config::figment(),
-        configuration,
-        database.new_connection_pool(),
-        adventskalender_backend::cors::Cors::new(["http://localhost:5173"]).unwrap(),
-    );
-    Client::tracked(rocket).unwrap()
-}
-
-fn client_with_key_bytes(database: &TestDatabase, key_bytes: &[u8]) -> Client {
-    client_with_configuration(database, configuration_with_key_bytes(key_bytes, false))
-}
-
-fn client(database: &TestDatabase) -> Client {
-    client_with_key_bytes(database, &fresh_key_bytes())
-}
-
-fn login(client: &Client, username: &str, password: &str) -> (Status, Option<Value>) {
-    let response = client
-        .post("/v1/auth/token")
-        .header(ContentType::JSON)
-        .body(json!({ "username": username, "password": password }).to_string())
-        .dispatch();
-    let status = response.status();
-    let body = if status == Status::Ok {
-        Some(response.into_json().unwrap())
-    } else {
-        None
-    };
-    (status, body)
-}
-
-fn logged_in_client(database: &TestDatabase) -> Client {
-    logged_in_client_with_key_bytes(database, &fresh_key_bytes())
-}
-
-fn logged_in_client_with_key_bytes(database: &TestDatabase, key_bytes: &[u8]) -> Client {
-    let client = client_with_key_bytes(database, key_bytes);
-    let (status, body) = login(&client, &database.picking_user, PICKING_USER_PASSWORD);
-    assert_eq!(status, Status::Ok);
-    assert_eq!(
-        body.expect("a successful login must return a body")["username"],
-        json!(database.picking_user.clone())
-    );
-    client
-}
 
 #[test]
 fn a_healthy_backend_reports_its_status_as_ok() {
