@@ -38,7 +38,7 @@ describe('ViewWinnersDialog', () => {
         vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
         renderDialog({ listOfWinner: [{ id: 1, firstName: 'Max', lastName: 'Mustermann', presentIdentifier: 'A' }] });
 
-        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 5' })).toHaveTextContent(/Samstag den 05. Dezember 2026.*An diesem Tag gibt es bereits 1 Gewinner:innen/);
+        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 5' })).toHaveTextContent(/Samstag den 05. Dezember 2026.*Das sind die 1 Gewinner:innen an diesem Tag/);
     });
 
     test('closes with the finish button', async () => {

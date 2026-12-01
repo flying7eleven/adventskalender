@@ -151,7 +151,7 @@ describe('WinnerReveal', () => {
 
         expect(screen.getByRole('dialog', { name: 'Türchen Nr. 7' })).toBeInTheDocument();
         expect(screen.getByText('Montag den 07. Dezember 2026')).toBeInTheDocument();
-        expect(screen.getByText('An diesem Tag gibt es bereits 3 Gewinner:innen')).toBeInTheDocument();
+        expect(screen.getByText('Das sind die 3 Gewinner:innen an diesem Tag')).toBeInTheDocument();
         expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Paket A');
     });
 });

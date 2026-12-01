@@ -228,7 +228,7 @@
             "no_draw": "Hinter diesem Türchen werden keine Gewinner:innen gezogen."
         },
         "reveal": {
-            "winner_count": "An diesem Tag gibt es bereits {0} Gewinner:innen",
+            "winner_count": "Das sind die {0} Gewinner:innen an diesem Tag",
             "special_days": {
                 "st_nicholas": "Nikolaustag",
                 "christmas_eve": "Heiligabend"
