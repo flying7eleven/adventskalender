@@ -1,7 +1,7 @@
 services:
   adventskalender_database:
     container_name: adventskalender_database
-    image: postgres:18
+    image: postgres:19
     volumes:
       - ./.volumes/postgres_data:/var/lib/postgresql:rw
     environment:

@@ -1,5 +1,5 @@
 # Build stage using Debian with Rust (for compatibility)
-FROM rust:1.99.1-trixie AS build
+FROM rust:1.100.1-trixie AS build
 
 # Install only essential build dependencies
 RUN apt-get update && \
