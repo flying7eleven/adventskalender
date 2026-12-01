@@ -44,8 +44,8 @@ describe('WinnerReveal', () => {
     });
 
     test.each([
-        ['2026-12-06', English.calendar.reveal.special_days['6']],
-        ['2026-12-24', English.calendar.reveal.special_days['24']],
+        ['2026-12-06', English.calendar.reveal.special_days.st_nicholas],
+        ['2026-12-24', English.calendar.reveal.special_days.christmas_eve],
     ])('names the special day of %s', (date, specialDay) => {
         renderReveal(date);
 

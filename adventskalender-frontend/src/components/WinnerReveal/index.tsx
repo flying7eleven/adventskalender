@@ -4,6 +4,7 @@ import { DialogTitle } from '@/components/ui/dialog';
 import { BrandStar } from '../BrandStar';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { sortByPackage } from '../../utils/sortByPackage';
+import { getSpecialDay } from '../../utils/specialDays';
 import type { WinnerInformation } from '../../api';
 
 interface Props {
@@ -11,21 +12,18 @@ interface Props {
     winners: WinnerInformation[];
 }
 
-const SPECIAL_DAYS = [6, 24];
-
 export const WinnerReveal = ({ date, winners }: Props) => {
     const localizationContext = useContext(LocalizationContext);
     const winningDate = parse(date, 'yyyy-MM-dd', new Date());
     const day = winningDate.getDate();
+    const specialDay = getSpecialDay(winningDate);
     const formattedDate = format(winningDate, localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale });
 
     return (
         <div className="flex flex-col items-center gap-7 pt-4 text-center">
             <div className="flex flex-col items-center gap-2">
                 <BrandStar filled className="size-9" />
-                {SPECIAL_DAYS.includes(day) && (
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{localizationContext.translate(`calendar.reveal.special_days.${day}`)}</p>
-                )}
+                {specialDay && <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{localizationContext.translate(`calendar.reveal.special_days.${specialDay}`)}</p>}
                 <DialogTitle className="text-[clamp(44px,9vw,84px)] leading-none text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
                 <p className="text-[17px] text-muted-foreground">{`${localizationContext.translate('calendar.dialogs.new_winners.winner_paragraph_prefix')} ${formattedDate}`}</p>
             </div>

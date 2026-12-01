@@ -224,8 +224,8 @@
         },
         "reveal": {
             "special_days": {
-                "6": "St. Nicholas",
-                "24": "Christmas Eve"
+                "st_nicholas": "St. Nicholas",
+                "christmas_eve": "Christmas Eve"
             }
         },
         "doors": {

@@ -241,7 +241,7 @@ describe('WinnerDialog', () => {
         await goToSecondStep();
 
         expect(screen.getByRole('dialog', { name: 'Door No. 6' })).toBeInTheDocument();
-        expect(screen.getByText(English.calendar.reveal.special_days['6'])).toBeInTheDocument();
+        expect(screen.getByText(English.calendar.reveal.special_days.st_nicholas)).toBeInTheDocument();
     });
 
     test('goes back to the packages with the selections kept', async () => {
