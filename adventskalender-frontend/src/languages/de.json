@@ -175,7 +175,7 @@
                 "description": "Personen können noch gewinnen"
             },
             "pick_new_winner": {
-                "description": "An diesem Tag gibt es bereits {0} Gewinner:innen"
+                "description": "Das sind die {0} Gewinner:innen an diesem Tag"
             }
         },
         "participants": {

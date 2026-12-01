@@ -91,7 +91,7 @@ describe('SelectedDoorCard', () => {
         renderCard({ winners: [winner(1, 'Lena', 'Roth', 'A')] });
 
         expect(screen.getByRole('heading', { name: 'Türchen Nr. 5' })).toBeInTheDocument();
-        expect(screen.getByText('An diesem Tag gibt es bereits 1 Gewinner:innen')).toBeInTheDocument();
+        expect(screen.getByText('Das sind die 1 Gewinner:innen an diesem Tag')).toBeInTheDocument();
         expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Paket A');
         expect(screen.getAllByRole('listitem')[1]).toHaveTextContent(German.calendar.selected_door.open_slot);
     });
