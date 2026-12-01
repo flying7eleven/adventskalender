@@ -17,11 +17,14 @@ number of people are randomly selected for a day as winners.
 The backend tests start their own PostgreSQL container, so Docker must be running before calling `cargo test` in `adventskalender-backend`.
 
 ## Authenticate against the backend
-The backend answers a successful login with the username and the remaining token lifetime in seconds, and returns the token as the HTTP-only cookie `auth_token`; only this cookie is accepted, an `Authorization` header is ignored. The token is valid for one hour and can be refreshed until the session reaches its absolute lifetime of 12 hours after the original login, which also bounds a single token.
+The backend answers a successful login, a refresh and `GET /v1/auth/me` with the username, the role and the remaining token lifetime in seconds, and returns the token as the HTTP-only cookie `auth_token`; only this cookie is accepted, an `Authorization` header is ignored. The token is valid for one hour and can be refreshed until the session reaches its absolute lifetime of 12 hours after the original login, which also bounds a single token.
 
 A logout and a password change end all sessions of the user: every token carries the id and the session epoch of its user, and both bump the epoch, so all previously issued tokens are rejected, also on refresh. A logout with a token which is already past its expiry, but still within the 5 second validation leeway, only removes the cookie and keeps the other sessions. A token is also rejected once its user was deleted, even if a new user with the same name was created. The session which changed the password receives a new cookie and stays logged in.
 
 Usernames longer than 64 characters are rejected with `400 Bad Request`, and new passwords longer than 72 bytes (the bcrypt limit) are refused. A login accepts longer existing passwords, of which bcrypt only checks the first 72 bytes. JSON request bodies are limited to 16 KiB. Logins are rate limited to 5 attempts per client IP and 20 attempts per username within 15 minutes; IPv6 clients are grouped by their /64 prefix. The limiter tracks at most 100,000 keys; when it is full and no entry has expired, logins with untracked keys are rate limited until entries expire.
+
+## Roles
+Every user is either a `drawer` or an `admin`. Drawers pick, edit and remove winners and change their own password. Admins can do the same and additionally configure the raffle and manage users; admin routes answer `403 Forbidden` for drawers. The role is not part of the token but read on every request, so a role change applies to existing sessions immediately. Users created without a role are drawers.
 
 Store the cookie in a cookie jar and pass that jar to all following requests:
 ```shell
@@ -48,14 +51,14 @@ htpasswd -nbB -C 10 username your_password_here | cut -d: -f2
 ```
 
 ### Example
-To create a user with username `admin` and password `SecurePassword123`:
+To create an admin with username `admin` and password `SecurePassword123` (leave out the role for a drawer):
 ```shell
 # Generate the hash
 python3 -c "import bcrypt; print(bcrypt.hashpw(b'SecurePassword123', bcrypt.gensalt(rounds=10)).decode())"
 
 # Insert into database (example output: $2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy)
 psql -h localhost -U adventskalender -d adventskalender -c \
-  "INSERT INTO users (username, password_hash) VALUES ('admin', '\$2b\$10\$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy');"
+  "INSERT INTO users (username, password_hash, role) VALUES ('admin', '\$2b\$10\$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin');"
 ```
 
 To set a new password for an existing user, also bump the session epoch, so that all sessions of the user end like after a password change in the application:

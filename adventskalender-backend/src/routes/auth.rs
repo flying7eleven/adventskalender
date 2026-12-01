@@ -1,6 +1,7 @@
 use crate::Action;
 use crate::fairings::{AdventskalenderDatabaseConnection, BackendConfiguration};
 use crate::guards::{AuthenticatedUser, AuthorizationError, ClientIp};
+use crate::models::Role;
 use rocket::http::{ContentType, Cookie, CookieJar, SameSite, Status};
 use rocket::response::Responder;
 use rocket::response::status::{Custom, NoContent};
@@ -340,7 +341,11 @@ pub async fn get_login_token(
 
     /// The outcome of checking the supplied credentials against the database.
     enum LoginCheckOutcome {
-        Authenticated { user_id: i32, session_epoch: i32 },
+        Authenticated {
+            user_id: i32,
+            session_epoch: i32,
+            role: Role,
+        },
         Unauthorized,
         InternalServerError,
     }
@@ -425,6 +430,7 @@ pub async fn get_login_token(
                 Ok(true) => LoginCheckOutcome::Authenticated {
                     user_id: user.id,
                     session_epoch: user.session_epoch,
+                    role: user.role,
                 },
                 Ok(false) => {
                     debug!("Login failed for the user '{}' with a wrong password", user.username);
@@ -453,11 +459,12 @@ pub async fn get_login_token(
         }
     };
 
-    let (user_id, session_epoch) = match outcome {
+    let (user_id, session_epoch, role) = match outcome {
         LoginCheckOutcome::Authenticated {
             user_id,
             session_epoch,
-        } => (user_id, session_epoch),
+            role,
+        } => (user_id, session_epoch, role),
         LoginCheckOutcome::Unauthorized => return Err(LoginError::Unauthorized),
         LoginCheckOutcome::InternalServerError => {
             return Err(LoginError::InternalServerError);
@@ -507,6 +514,7 @@ pub async fn get_login_token(
     let now = crate::unix_time_now() as u64;
     Ok(Json(UserInfo {
         username: login_information.username.clone(),
+        role,
         expires_in: expires_at.saturating_sub(now),
     }))
 }
@@ -560,6 +568,7 @@ pub async fn refresh_session(
             let expires_in = expires_at.saturating_sub(now);
             Ok(Json(UserInfo {
                 username: authenticated_user.username,
+                role: authenticated_user.role,
                 expires_in,
             }))
         }
@@ -615,6 +624,7 @@ pub async fn logout(
 #[derive(Serialize)]
 pub struct UserInfo {
     pub username: String,
+    pub role: Role,
     /// The number of whole seconds until the current token expires, as computed by the server.
     pub expires_in: u64,
 }
@@ -626,6 +636,7 @@ pub fn get_current_user(user: AuthenticatedUser) -> Json<UserInfo> {
         .saturating_sub(crate::unix_time_now() as u64);
     Json(UserInfo {
         username: user.username,
+        role: user.role,
         expires_in,
     })
 }

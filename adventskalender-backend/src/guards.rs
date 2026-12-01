@@ -1,3 +1,4 @@
+use crate::models::Role;
 use rocket::Request;
 use rocket::request::{FromRequest, Outcome};
 
@@ -20,6 +21,9 @@ impl<'r> FromRequest<'r> for ClientIp {
 pub struct AuthenticatedUser {
     pub user_id: i32,
     pub username: String,
+    /// The role of the user, read from the database on every request, so that a role change
+    /// applies to existing sessions immediately.
+    pub role: Role,
     /// The session epoch the token was issued for, which equals the user's current epoch.
     pub session_epoch: i32,
     /// The UNIX timestamp (in seconds) at which the validated token expires.
@@ -40,6 +44,8 @@ pub enum AuthorizationError {
     RevokedToken,
     /// We failed to validate the token (e.g. we do not know if the token is valid or not).
     CannotValidateToken,
+    /// The user is authenticated but lacks the admin role the route requires.
+    NotAnAdmin,
 }
 
 #[rocket::async_trait]
@@ -51,7 +57,7 @@ impl<'r> FromRequest<'r> for AuthenticatedUser {
     ) -> Outcome<AuthenticatedUser, AuthorizationError> {
         use crate::Claims;
         use crate::fairings::{AdventskalenderDatabaseConnection, BackendConfiguration};
-        use crate::schema::users::dsl::{id, session_epoch, username, users};
+        use crate::schema::users::dsl::{id, role, session_epoch, username, users};
         use diesel::{ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl};
         use jsonwebtoken::decode;
         use jsonwebtoken::errors::ErrorKind;
@@ -93,18 +99,22 @@ impl<'r> FromRequest<'r> for AuthenticatedUser {
 
         let token_user_id = claims.uid;
         let token_username = claims.sub.clone();
-        let current_epoch = database
+        let current_user_state = database
             .run_blocking(move |db_connection| {
                 users
                     .filter(id.eq(token_user_id))
                     .filter(username.eq(&token_username))
-                    .select(session_epoch)
-                    .first::<i32>(db_connection)
+                    .select((session_epoch, role))
+                    .first::<(i32, Role)>(db_connection)
                     .optional()
             })
             .await;
-        match current_epoch {
-            Ok(Ok(Some(current_epoch))) if current_epoch == claims.session_epoch => {}
+        let current_role = match current_user_state {
+            Ok(Ok(Some((current_epoch, current_role))))
+                if current_epoch == claims.session_epoch =>
+            {
+                current_role
+            }
             Ok(Ok(Some(_))) => {
                 debug!("The supplied token was revoked by a logout or a password change");
                 return Outcome::Error((Status::Forbidden, AuthorizationError::RevokedToken));
@@ -135,9 +145,32 @@ impl<'r> FromRequest<'r> for AuthenticatedUser {
         Outcome::Success(AuthenticatedUser {
             user_id: claims.uid,
             username: claims.sub,
+            role: current_role,
             session_epoch: claims.session_epoch,
             expires_at: claims.exp as u64,
             auth_time: claims.auth_time as u64,
         })
+    }
+}
+
+/// An authenticated user with the admin role. Routes which take this guard answer 403 for
+/// drawers and unauthenticated requests.
+pub struct AdminUser {
+    pub user: AuthenticatedUser,
+}
+
+#[rocket::async_trait]
+impl<'r> FromRequest<'r> for AdminUser {
+    type Error = AuthorizationError;
+
+    async fn from_request(request: &'r Request<'_>) -> Outcome<AdminUser, AuthorizationError> {
+        use rocket::http::Status;
+
+        let user = rocket::outcome::try_outcome!(request.guard::<AuthenticatedUser>().await);
+        if user.role == Role::Admin {
+            Outcome::Success(AdminUser { user })
+        } else {
+            Outcome::Error((Status::Forbidden, AuthorizationError::NotAnAdmin))
+        }
     }
 }

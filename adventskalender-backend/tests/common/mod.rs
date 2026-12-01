@@ -16,7 +16,7 @@ use time::{Date, Month, OffsetDateTime};
 
 const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations/");
 pub const PICKING_USER_PASSWORD: &str = "picker-password";
-static CREATED_DATABASES: AtomicUsize = AtomicUsize::new(0);
+static CREATED_USERS: AtomicUsize = AtomicUsize::new(0);
 
 pub struct TestDatabase {
     pub pool: AdventskalenderDatabaseConnection,
@@ -39,6 +39,74 @@ struct UserId {
     id: i32,
 }
 
+#[derive(QueryableByName)]
+struct TextValue {
+    #[diesel(sql_type = Text)]
+    value: String,
+}
+
+fn insert_user(connection: &mut PgConnection, username: &str, role: &str) -> i32 {
+    sql_query("INSERT INTO users (username, password_hash, role) VALUES ($1, $2, $3) RETURNING id")
+        .bind::<Text, _>(username)
+        .bind::<Text, _>(bcrypt::hash(PICKING_USER_PASSWORD, 4).unwrap())
+        .bind::<Text, _>(role)
+        .get_result::<UserId>(connection)
+        .unwrap()
+        .id
+}
+
+/// A database on which only the migrations before a given one ran, to test how a migration
+/// treats existing data.
+pub struct PartiallyMigratedDatabase {
+    raw_pool: Pool<ConnectionManager<PgConnection>>,
+    _container: Container<Postgres>,
+}
+
+impl PartiallyMigratedDatabase {
+    /// Runs all migrations whose name sorts before `first_pending_migration`.
+    pub fn start_before(first_pending_migration: &str) -> PartiallyMigratedDatabase {
+        use diesel::migration::{MigrationConnection, MigrationSource};
+        use diesel::pg::Pg;
+
+        let (container, raw_pool) = start_postgres();
+        let connection = &mut raw_pool.get().unwrap();
+        MigrationConnection::setup(&mut **connection).unwrap();
+        let mut migrations = MigrationSource::<Pg>::migrations(&MIGRATIONS).unwrap();
+        migrations.sort_by_key(|migration| migration.name().to_string());
+        for migration in migrations
+            .iter()
+            .filter(|migration| migration.name().to_string().as_str() < first_pending_migration)
+        {
+            connection.run_migration(migration).unwrap();
+        }
+        PartiallyMigratedDatabase {
+            raw_pool,
+            _container: container,
+        }
+    }
+
+    pub fn run_pending_migrations(&self) {
+        self.raw_pool
+            .get()
+            .unwrap()
+            .run_pending_migrations(MIGRATIONS)
+            .unwrap();
+    }
+
+    pub fn execute(&self, statement: &str) {
+        sql_query(statement)
+            .execute(&mut self.raw_pool.get().unwrap())
+            .unwrap();
+    }
+
+    pub fn text(&self, query: &str) -> String {
+        sql_query(query)
+            .get_result::<TextValue>(&mut self.raw_pool.get().unwrap())
+            .unwrap()
+            .value
+    }
+}
+
 /// Code that depends on an isolation level has to request it explicitly, so the tests run with a
 /// stricter session default than the PostgreSQL default of READ COMMITTED.
 #[derive(Debug)]
@@ -53,35 +121,36 @@ impl CustomizeConnection<PgConnection, diesel::r2d2::Error> for RepeatableReadBy
     }
 }
 
+fn start_postgres() -> (Container<Postgres>, Pool<ConnectionManager<PgConnection>>) {
+    let container = Postgres::default()
+        .start()
+        .expect("Docker is required to run the database tests");
+    let url = format!(
+        "postgres://postgres:postgres@{}:{}/postgres",
+        container.get_host().unwrap(),
+        container.get_host_port_ipv4(5432).unwrap()
+    );
+    let raw_pool = Pool::builder()
+        .max_size(16)
+        .connection_customizer(Box::new(RepeatableReadByDefault))
+        .build(ConnectionManager::<PgConnection>::new(url))
+        .unwrap();
+    (container, raw_pool)
+}
+
+/// A username which is unique within the test process, since the login rate limiter is
+/// process-wide and keyed by username.
+pub fn unique_username(prefix: &str) -> String {
+    format!("{prefix}-{}", CREATED_USERS.fetch_add(1, Ordering::Relaxed))
+}
+
 impl TestDatabase {
     pub fn start(number_of_participants: i32) -> TestDatabase {
-        let container = Postgres::default()
-            .start()
-            .expect("Docker is required to run the database tests");
-        let url = format!(
-            "postgres://postgres:postgres@{}:{}/postgres",
-            container.get_host().unwrap(),
-            container.get_host_port_ipv4(5432).unwrap()
-        );
-        let raw_pool = Pool::builder()
-            .max_size(16)
-            .connection_customizer(Box::new(RepeatableReadByDefault))
-            .build(ConnectionManager::<PgConnection>::new(url))
-            .unwrap();
-
-        let picking_user = format!(
-            "picker-{}",
-            CREATED_DATABASES.fetch_add(1, Ordering::Relaxed)
-        );
+        let (container, raw_pool) = start_postgres();
         let connection = &mut raw_pool.get().unwrap();
         connection.run_pending_migrations(MIGRATIONS).unwrap();
-        let picking_user_id =
-            sql_query("INSERT INTO users (username, password_hash) VALUES ($1, $2) RETURNING id")
-                .bind::<Text, _>(&picking_user)
-                .bind::<Text, _>(bcrypt::hash(PICKING_USER_PASSWORD, 4).unwrap())
-                .get_result::<UserId>(connection)
-                .unwrap()
-                .id;
+        let picking_user = unique_username("picker");
+        let picking_user_id = insert_user(connection, &picking_user, "drawer");
         sql_query(
             "INSERT INTO participants (first_name, last_name) \
              SELECT 'First' || n, 'Last' || n FROM generate_series(1, $1) AS n",
@@ -99,6 +168,21 @@ impl TestDatabase {
         }
     }
 
+    /// Creates a user with the given role and the password [`PICKING_USER_PASSWORD`] and returns
+    /// its username and id.
+    pub fn create_user(&self, role: &str) -> (String, i32) {
+        let username = unique_username(role);
+        let user_id = insert_user(&mut self.raw_pool.get().unwrap(), &username, role);
+        (username, user_id)
+    }
+
+    pub fn text(&self, query: &str) -> String {
+        sql_query(query)
+            .get_result::<TextValue>(&mut self.raw_pool.get().unwrap())
+            .unwrap()
+            .value
+    }
+
     pub fn new_connection_pool(&self) -> AdventskalenderDatabaseConnection {
         AdventskalenderDatabaseConnection::from(self.raw_pool.clone())
     }
@@ -114,6 +198,10 @@ impl TestDatabase {
         sql_query(statement)
             .execute(&mut self.raw_pool.get().unwrap())
             .unwrap();
+    }
+
+    pub fn try_execute(&self, statement: &str) -> Result<usize, diesel::result::Error> {
+        sql_query(statement).execute(&mut self.raw_pool.get().unwrap())
     }
 
     pub fn stop(&self) {

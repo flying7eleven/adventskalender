@@ -34,6 +34,8 @@ diesel::table! {
         #[max_length = 255]
         password_hash -> Varchar,
         session_epoch -> Int4,
+        #[max_length = 16]
+        role -> Varchar,
     }
 }
 

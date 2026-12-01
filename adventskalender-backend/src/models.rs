@@ -1,6 +1,47 @@
 use crate::schema::{participants, performed_actions};
+use diesel::deserialize::{FromSql, FromSqlRow};
+use diesel::expression::AsExpression;
+use diesel::pg::{Pg, PgValue};
+use diesel::serialize::{Output, ToSql};
+use diesel::sql_types::Text;
 use diesel::{AsChangeset, Insertable, Queryable};
+use serde::{Deserialize, Serialize};
 use time::{Date, PrimitiveDateTime};
+
+/// The role of a user. Admins have all rights of drawers and additionally configure the raffle
+/// and manage users.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, AsExpression, FromSqlRow, Serialize, Deserialize)]
+#[diesel(sql_type = Text)]
+#[serde(rename_all = "lowercase")]
+pub enum Role {
+    Admin,
+    Drawer,
+}
+
+impl Role {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Role::Admin => "admin",
+            Role::Drawer => "drawer",
+        }
+    }
+}
+
+impl FromSql<Text, Pg> for Role {
+    fn from_sql(bytes: PgValue<'_>) -> diesel::deserialize::Result<Self> {
+        match <String as FromSql<Text, Pg>>::from_sql(bytes)?.as_str() {
+            "admin" => Ok(Role::Admin),
+            "drawer" => Ok(Role::Drawer),
+            unknown => Err(format!("Unknown role '{unknown}'").into()),
+        }
+    }
+}
+
+impl ToSql<Text, Pg> for Role {
+    fn to_sql<'b>(&'b self, out: &mut Output<'b, '_, Pg>) -> diesel::serialize::Result {
+        <str as ToSql<Text, Pg>>::to_sql(self.as_str(), &mut out.reborrow())
+    }
+}
 
 #[derive(Queryable, Clone)]
 pub struct Participant {
@@ -28,6 +69,7 @@ pub struct User {
     pub username: String,
     pub password_hash: String,
     pub session_epoch: i32,
+    pub role: Role,
 }
 
 #[derive(Insertable)]
