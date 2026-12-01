@@ -31,24 +31,24 @@ export const WinnerReveal = ({ date, winners }: Props) => {
     }
 
     return (
-        <div className="flex flex-col items-center gap-7 pt-4 text-center">
-            <div className="flex flex-col items-center gap-2">
-                <BrandStar filled className="size-9" />
+        <div className="flex flex-col items-center gap-5 pt-2 text-center sm:flex-row sm:items-center sm:gap-8 sm:pt-0">
+            <div className="flex shrink-0 flex-col items-center gap-1.5 sm:w-56">
+                <BrandStar filled className="size-7" />
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{formattedDate}</p>
-                <DialogTitle className="text-[clamp(44px,9vw,84px)] leading-none text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
-                <p className="text-[17px] text-muted-foreground">{localizationContext.translate('calendar.reveal.winner_count', [winners.length])}</p>
+                <DialogTitle className="text-[40px] leading-none whitespace-nowrap text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
+                <p className="text-[15px] text-muted-foreground">{localizationContext.translate('calendar.reveal.winner_count', [winners.length])}</p>
             </div>
             {winners.length > 0 && (
-                <ul className="flex w-full flex-col gap-2">
+                <ul className="grid w-full grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {sortedWinners.map((winner) => (
-                        <li key={winner.id} className="flex items-center gap-4 rounded-xl bg-raised py-2.5 pr-4 pl-2.5 text-left">
-                            <span className="flex size-12 shrink-0 items-center justify-center rounded-[10px] bg-primary font-display text-2xl font-bold text-primary-foreground">
+                        <li key={winner.id} className="flex items-center gap-3 rounded-lg bg-raised py-1 pr-3 pl-1 text-left">
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary font-display text-base font-bold text-primary-foreground">
                                 {winner.presentIdentifier || '–'}
                             </span>
-                            <span className="font-display text-[clamp(20px,3.4vw,28px)] font-medium">
+                            <span className="min-w-0 font-display text-[15px] leading-tight font-medium">
                                 {winner.firstName} {winner.lastName}
                             </span>
-                            <span className="ml-auto text-[13px] text-muted-foreground">{translatePackageLabel(localizationContext.translate, winner.presentIdentifier)}</span>
+                            <span className="ml-auto shrink-0 text-xs text-muted-foreground">{translatePackageLabel(localizationContext.translate, winner.presentIdentifier)}</span>
                         </li>
                     ))}
                 </ul>

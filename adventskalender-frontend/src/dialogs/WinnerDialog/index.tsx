@@ -225,7 +225,7 @@ export const WinnerDialog = (props: Props) => {
     return (
         <Dialog open={props.isOpen} onOpenChange={(open) => !open && (activeStep === 0 ? handleDialogCancelClick() : handleDialogClose())}>
             <DialogContent
-                className={cn('max-h-[90vh] max-w-[720px] overflow-y-auto', activeStep === 1 && ['border-[1.5px] border-primary', getRevealDialogClassName(props.date)])}
+                className={cn('max-h-[90vh] max-w-[720px] overflow-y-auto', activeStep === 1 && getRevealDialogClassName(props.date))}
                 onEscapeKeyDown={(event) => event.preventDefault()}
                 onPointerDownOutside={(event) => event.preventDefault()}
                 onInteractOutside={(event) => event.preventDefault()}

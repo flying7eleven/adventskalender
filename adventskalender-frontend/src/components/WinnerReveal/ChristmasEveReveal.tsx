@@ -16,40 +16,38 @@ export const ChristmasEveReveal = ({ day, formattedDate, winners }: Props) => {
     const localizationContext = useContext(LocalizationContext);
 
     return (
-        <div className="flex flex-col items-center gap-6 text-center">
-            <div className="relative flex w-full flex-col items-center gap-2">
-                <Sparkle size={16} className="text-primary" style={{ left: '7%', top: '4%' }} />
-                <Sparkle size={8} shape="dot" className="text-festive-sparkle [animation-delay:1.1s]" style={{ left: '15%', top: '29%' }} />
-                <Sparkle size={6} shape="dot" className="text-festive-sparkle [animation-delay:2.1s]" style={{ left: '24%', top: '6%' }} />
-                <Sparkle size={12} className="text-primary [animation-delay:1.1s]" style={{ left: '31%', top: '39%' }} />
-                <Sparkle size={6} shape="dot" className="text-festive-sparkle" style={{ left: '9%', top: '63%' }} />
-                <Sparkle size={16} className="text-primary [animation-delay:2.1s]" style={{ right: '7%', top: '11%' }} />
-                <Sparkle size={8} shape="dot" className="text-festive-sparkle" style={{ right: '16%', top: '36%' }} />
-                <Sparkle size={6} shape="dot" className="text-festive-sparkle [animation-delay:1.1s]" style={{ right: '25%', top: '4%' }} />
-                <Sparkle size={12} className="text-primary [animation-delay:2.1s]" style={{ right: '30%', top: '43%' }} />
-                <Sparkle size={6} shape="dot" className="text-festive-sparkle [animation-delay:1.1s]" style={{ right: '10%', top: '66%' }} />
-                <ChristmasTree />
+        <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:gap-8">
+            <div className="relative flex w-full flex-col items-center gap-1.5 sm:w-60 sm:shrink-0">
+                <Sparkle size={14} className="text-primary" style={{ left: '8%', top: '6%' }} />
+                <Sparkle size={6} shape="dot" className="text-festive-sparkle [animation-delay:1.1s]" style={{ left: '18%', top: '30%' }} />
+                <Sparkle size={10} className="text-primary [animation-delay:2.1s]" style={{ left: '12%', top: '52%' }} />
+                <Sparkle size={14} className="text-primary [animation-delay:2.1s]" style={{ right: '8%', top: '10%' }} />
+                <Sparkle size={6} shape="dot" className="text-festive-sparkle" style={{ right: '18%', top: '34%' }} />
+                <Sparkle size={10} className="text-primary [animation-delay:1.1s]" style={{ right: '12%', top: '56%' }} />
+                <div className="h-[86px] w-20 [&>svg]:size-full">
+                    <ChristmasTree />
+                </div>
                 <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{`${localizationContext.translate('calendar.reveal.special_days.christmas_eve')} · ${formattedDate}`}</p>
-                <DialogTitle className="text-[clamp(44px,9vw,84px)] leading-none text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
+                <DialogTitle className="text-[40px] leading-none whitespace-nowrap text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
                 {winners.length > 0 && (
-                    <p className="mt-1 text-[17px] text-muted-foreground">{translateCountedLead(localizationContext.translate, 'calendar.reveal.christmas_eve.lead', winners.length)}</p>
+                    <>
+                        <p className="text-[15px] text-muted-foreground">{translateCountedLead(localizationContext.translate, 'calendar.reveal.christmas_eve.lead', winners.length)}</p>
+                        <p className="mt-1 font-display text-[22px] leading-[1.1] font-bold">{localizationContext.translate('calendar.reveal.christmas_eve.greeting')}</p>
+                    </>
                 )}
             </div>
             {winners.length > 0 && (
-                <>
-                    <ul className="grid w-full grid-cols-[repeat(auto-fit,minmax(136px,1fr))] gap-2.5">
-                        {winners.map((winner, index) => (
-                            <WinnerTile
-                                key={winner.id}
-                                winner={winner}
-                                illustration={<Present index={index} />}
-                                illustrationClassName="size-[88px]"
-                                badgeClassName="-right-2.5 -bottom-1.5 rounded-[10px] border-3 border-raised"
-                            />
-                        ))}
-                    </ul>
-                    <p className="font-display text-[28px] leading-[1.1] font-bold">{localizationContext.translate('calendar.reveal.christmas_eve.greeting')}</p>
-                </>
+                <ul className="grid w-full grid-cols-1 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(184px,1fr))]">
+                    {winners.map((winner, index) => (
+                        <WinnerTile
+                            key={winner.id}
+                            winner={winner}
+                            illustration={<Present index={index} />}
+                            illustrationClassName="size-10"
+                            badgeClassName="-right-1.5 -bottom-1 rounded border-2 border-raised"
+                        />
+                    ))}
+                </ul>
             )}
         </div>
     );

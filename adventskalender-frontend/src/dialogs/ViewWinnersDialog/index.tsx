@@ -16,7 +16,7 @@ interface Props {
 export const ViewWinnersDialog = (props: Props) => {
     return (
         <Dialog open={props.isOpen} onOpenChange={(open) => !open && props.onClose()}>
-            <DialogContent aria-describedby={undefined} className={cn('max-h-[90vh] max-w-[720px] overflow-y-auto border-[1.5px] border-primary', getRevealDialogClassName(props.winningDate))}>
+            <DialogContent aria-describedby={undefined} className={cn('max-h-[90vh] overflow-y-auto', getRevealDialogClassName(props.winningDate))}>
                 <WinnerReveal date={props.winningDate} winners={props.listOfWinner} />
                 <div className="flex justify-center">
                     <Button className="px-8 text-base" onClick={props.onClose}>
