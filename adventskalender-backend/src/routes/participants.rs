@@ -1,3 +1,4 @@
+use super::{parse_advent_day, parse_day};
 use crate::Action;
 use crate::fairings::AdventskalenderDatabaseConnection;
 use crate::guards::AuthenticatedUser;
@@ -7,17 +8,7 @@ use rocket::serde::json::Json;
 use rocket::{State, delete, get, post, put};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use time::macros::format_description;
-use time::{Date, Month, OffsetDateTime};
-
-/// Parses a day given as `YYYY-MM-DD`; month and day may omit their leading zero.
-fn parse_day(value: &str) -> Option<Date> {
-    Date::parse(
-        value,
-        format_description!("[year]-[month padding:none]-[day padding:none]"),
-    )
-    .ok()
-}
+use time::Date;
 
 #[derive(Serialize)]
 pub struct ParticipantCount {
@@ -571,15 +562,9 @@ pub async fn pick_multiple_random_participant_from_raffle_list(
         return Err(Status::BadRequest);
     }
 
-    let Some(picked_for_date) = parse_day(date) else {
+    let Some(picked_for_date) = parse_advent_day(date) else {
         return Err(Status::BadRequest);
     };
-    if picked_for_date.year() != OffsetDateTime::now_utc().year()
-        || picked_for_date.month() != Month::December
-        || picked_for_date.day() > 24
-    {
-        return Err(Status::BadRequest);
-    }
 
     let winners = match pick_winners(
         db_connection_pool,

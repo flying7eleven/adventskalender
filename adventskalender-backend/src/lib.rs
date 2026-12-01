@@ -146,6 +146,12 @@ pub enum Action {
     ServerStarted,
     /// The server indicated that it shuts down
     ServerTerminated,
+    /// An admin set the number of winners of a day
+    WinnerLimitChanged,
+    /// An admin removed the number of winners of a day, so the default applies again
+    WinnerLimitReset,
+    /// An admin changed the number of winners of the days without an own number
+    DefaultWinnerLimitChanged,
 }
 
 impl Display for Action {
@@ -160,6 +166,9 @@ impl Display for Action {
             Action::PasswordChanged => write!(f, "password_changed"),
             Action::ServerStarted => write!(f, "server_started"),
             Action::ServerTerminated => write!(f, "server_terminated"),
+            Action::WinnerLimitChanged => write!(f, "winner_limit_changed"),
+            Action::WinnerLimitReset => write!(f, "winner_limit_reset"),
+            Action::DefaultWinnerLimitChanged => write!(f, "default_winner_limit_changed"),
         }
     }
 }

@@ -1,6 +1,13 @@
 // @generated automatically by Diesel CLI.
 
 diesel::table! {
+    default_winner_limit (id) {
+        id -> Bool,
+        max_winners -> Int2,
+    }
+}
+
+diesel::table! {
     participants (id) {
         id -> Int4,
         #[max_length = 32]
@@ -39,7 +46,20 @@ diesel::table! {
     }
 }
 
+diesel::table! {
+    winner_limits (day) {
+        day -> Date,
+        max_winners -> Int2,
+    }
+}
+
 diesel::joinable!(participants -> users (picked_by));
 diesel::joinable!(performed_actions -> users (user_id));
 
-diesel::allow_tables_to_appear_in_same_query!(participants, performed_actions, users,);
+diesel::allow_tables_to_appear_in_same_query!(
+    default_winner_limit,
+    participants,
+    performed_actions,
+    users,
+    winner_limits,
+);
