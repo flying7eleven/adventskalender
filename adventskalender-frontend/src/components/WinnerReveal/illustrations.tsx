@@ -75,7 +75,7 @@ export const Present = ({ index }: { index: number }) => {
             <path d="M40 22C50 4 66 9 59 20c-3 5-12 3-19 2z" className={ribbon} />
             <rect x="10" y="34" width="60" height="40" rx="3" className={wrap} />
             <rect x="6" y="22" width="68" height="14" rx="3" className={wrap} />
-            <rect x="10" y="36" width="60" height="4" className="fill-black opacity-[0.18]" />
+            <rect x="10" y="36" width="60" height="4" className="fill-festive-shade" />
             <rect x="35" y="22" width="10" height="52" className={ribbon} />
         </svg>
     );

@@ -37,6 +37,7 @@
         --festive-teal: #4e9a84;
         --festive-brown: #6b4a2b;
         --festive-ornament: #d9584c;
+        --festive-shade: rgb(0 0 0 / 18%);
 
         --radius: 0.625rem;
     }
@@ -75,6 +76,7 @@
         --festive-teal: #4e9a84;
         --festive-brown: #6b4a2b;
         --festive-ornament: #d9584c;
+        --festive-shade: rgb(0 0 0 / 18%);
     }
 }
 
@@ -120,6 +122,7 @@
     --color-festive-teal: var(--festive-teal);
     --color-festive-brown: var(--festive-brown);
     --color-festive-ornament: var(--festive-ornament);
+    --color-festive-shade: var(--festive-shade);
     --color-ring: var(--foreground);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
