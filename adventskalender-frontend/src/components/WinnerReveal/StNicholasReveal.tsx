@@ -18,7 +18,7 @@ export const StNicholasReveal = ({ day, formattedDate, winners }: Props) => {
     return (
         <div className="flex flex-col gap-5 text-center sm:flex-row sm:items-center sm:gap-8">
             {/* the band cancels the dialog padding to run along the top edge on narrow screens, and is a panel beside the winners otherwise */}
-            <div className="relative -mx-8 -mt-8 flex flex-col items-center gap-1.5 self-stretch bg-festive-band px-8 pt-7 pb-6 text-festive-band-foreground sm:mx-0 sm:mt-0 sm:w-60 sm:shrink-0 sm:justify-center sm:rounded-2xl sm:px-5 sm:py-7">
+            <div className="relative -mx-8 -mt-8 flex flex-col items-center gap-1.5 self-stretch bg-festive-band px-8 pt-7 pb-6 text-festive-band-foreground sm:mx-0 sm:mt-0 sm:w-72 sm:shrink-0 sm:justify-center sm:rounded-2xl sm:px-5 sm:py-7">
                 <Sparkle size={14} className="text-primary" style={{ left: '10%', top: '18%' }} />
                 <Sparkle size={10} className="[animation-delay:1.1s]" style={{ left: '16%', top: '64%' }} />
                 <Sparkle size={12} className="text-primary [animation-delay:1.1s]" style={{ right: '10%', top: '58%' }} />
@@ -27,7 +27,7 @@ export const StNicholasReveal = ({ day, formattedDate, winners }: Props) => {
                     <Mitre />
                 </div>
                 <p className="mt-1 text-xs font-semibold uppercase tracking-[0.08em]">{`${localizationContext.translate('calendar.reveal.special_days.st_nicholas')} · ${formattedDate}`}</p>
-                <DialogTitle className="text-[40px] leading-none whitespace-nowrap text-primary">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
+                <DialogTitle className="text-[36px] leading-none whitespace-nowrap text-primary">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
                 {winners.length > 0 && <p className="text-[15px]">{translateCountedLead(localizationContext.translate, 'calendar.reveal.st_nicholas.lead', winners.length)}</p>}
             </div>
             {winners.length > 0 && (

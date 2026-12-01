@@ -363,6 +363,34 @@ describe('WinnerDialog', () => {
         expect(await screen.findByText(language.calendar.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
     });
 
+    test('does not count the winners of an ordinary door whose winners cannot be loaded', async () => {
+        global.fetch = vi.fn().mockImplementation((url: string) => {
+            if (url.endsWith('/auth/me')) {
+                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response);
+            }
+            if (url.endsWith('/participants/won/2026-12-07')) {
+                return Promise.resolve({ status: 500, ok: false } as Response);
+            }
+            return Promise.resolve({ status: 204, ok: true } as Response);
+        });
+        render(
+            <MemoryRouter>
+                <AuthenticationProvider>
+                    <LocalizationProvider resources={{ english: English, german: English }}>
+                        <WinnerDialog isOpen={true} winner={winners.slice(0, 4)} existingPackages={[]} numberOfMaxSubPackages={5} date={'2026-12-07'} setDialogOpenStateFunction={vi.fn()} />
+                    </LocalizationProvider>
+                </AuthenticationProvider>
+            </MemoryRouter>
+        );
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
+        fireEvent.click(screen.getByRole('button', { name: English.calendar.dialogs.new_winners.autofill_button }));
+        fireEvent.click(screen.getByRole('button', { name: English.calendar.dialogs.new_winners.accept_button }));
+
+        expect(await screen.findByText(English.calendar.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
+        expect(screen.queryByText(/already has/)).not.toBeInTheDocument();
+    });
+
     test('the cancel button un-picks all winners on the first step and closes the dialog', async () => {
         const setDialogOpenStateFunction = vi.fn();
         renderDialog(setDialogOpenStateFunction);
