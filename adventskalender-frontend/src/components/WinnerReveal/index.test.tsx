@@ -43,21 +43,58 @@ describe('WinnerReveal', () => {
         expect(rows.map((row) => row.textContent)).toEqual(['ABen HartmannPackage A', 'CLena RothPackage C', '–Milan Petrov' + English.calendar.selected_door.no_package]);
     });
 
-    test.each([
-        ['2026-12-06', English.calendar.reveal.special_days.st_nicholas],
-        ['2026-12-24', English.calendar.reveal.special_days.christmas_eve],
-    ])('names the special day of %s', (date, specialDay) => {
-        renderReveal(date);
+    test('dresses St. Nicholas Day up with a boot for every winner', () => {
+        renderReveal('2026-12-06');
 
-        expect(screen.getByText(specialDay)).toBeInTheDocument();
+        expect(screen.getByRole('dialog', { name: 'Door No. 6' })).toBeInTheDocument();
+        expect(screen.getByText('St. Nicholas Day · Sunday, December 6, 2026')).toBeInTheDocument();
+        expect(screen.getByText('St. Nicholas was here. Three boots were filled overnight:')).toBeInTheDocument();
+        expect(screen.queryByText(/The winners for/)).not.toBeInTheDocument();
+        const rows = within(screen.getByRole('list')).getAllByRole('listitem');
+        expect(rows.map((row) => row.textContent)).toEqual(['ABen HartmannPackage A', 'CLena RothPackage C', '–Milan Petrov' + English.calendar.selected_door.no_package]);
     });
 
-    test('names no special day on an ordinary door', () => {
+    test('fills a single boot on St. Nicholas Day', () => {
+        renderReveal('2026-12-06', winners.slice(0, 1));
+
+        expect(screen.getByText('St. Nicholas was here. One boot was filled overnight:')).toBeInTheDocument();
+    });
+
+    test('counts more boots than there are number words in digits', () => {
+        const manyWinners = Array.from({ length: 9 }, (_, index) => ({ id: index, firstName: 'First', lastName: `Last${index}`, presentIdentifier: null }));
+        renderReveal('2026-12-06', manyWinners);
+
+        expect(screen.getByText('St. Nicholas was here. 9 boots were filled overnight:')).toBeInTheDocument();
+    });
+
+    test('leaves the boot count out on St. Nicholas Day without winners', () => {
+        renderReveal('2026-12-06', []);
+
+        expect(screen.getByText('St. Nicholas Day · Sunday, December 6, 2026')).toBeInTheDocument();
+        expect(screen.queryByText(/St. Nicholas was here/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
+
+    test('dresses St. Nicholas Day up in German for German browsers', () => {
+        vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
+        renderReveal('2026-12-06');
+
+        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 6' })).toBeInTheDocument();
+        expect(screen.getByText('Nikolaustag · Sonntag den 06. Dezember 2026')).toBeInTheDocument();
+        expect(screen.getByText('Der Nikolaus war da. Drei Stiefel wurden über Nacht gefüllt:')).toBeInTheDocument();
+    });
+
+    test('names Christmas Eve', () => {
+        renderReveal('2026-12-24');
+
+        expect(screen.getByText(English.calendar.reveal.special_days.christmas_eve)).toBeInTheDocument();
+    });
+
+    test('dresses an ordinary door up for no special day', () => {
         renderReveal('2026-12-07');
 
-        for (const specialDay of Object.values(English.calendar.reveal.special_days)) {
-            expect(screen.queryByText(specialDay)).not.toBeInTheDocument();
-        }
+        expect(screen.queryByText(/St. Nicholas/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Christmas Eve/)).not.toBeInTheDocument();
     });
 
     test('presents the winners in German for German browsers', () => {

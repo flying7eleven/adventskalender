@@ -224,8 +224,21 @@
         },
         "reveal": {
             "special_days": {
-                "st_nicholas": "St. Nicholas",
+                "st_nicholas": "St. Nicholas Day",
                 "christmas_eve": "Christmas Eve"
+            },
+            "number_words": {
+                "2": "Two",
+                "3": "Three",
+                "4": "Four",
+                "5": "Five",
+                "6": "Six",
+                "7": "Seven",
+                "8": "Eight"
+            },
+            "st_nicholas": {
+                "lead_one": "St. Nicholas was here. One boot was filled overnight:",
+                "lead_other": "St. Nicholas was here. {0} boots were filled overnight:"
             }
         },
         "doors": {

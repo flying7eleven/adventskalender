@@ -224,8 +224,21 @@
         },
         "reveal": {
             "special_days": {
-                "st_nicholas": "Nikolaus",
+                "st_nicholas": "Nikolaustag",
                 "christmas_eve": "Heiligabend"
+            },
+            "number_words": {
+                "2": "Zwei",
+                "3": "Drei",
+                "4": "Vier",
+                "5": "Fünf",
+                "6": "Sechs",
+                "7": "Sieben",
+                "8": "Acht"
+            },
+            "st_nicholas": {
+                "lead_one": "Der Nikolaus war da. Ein Stiefel wurde über Nacht gefüllt:",
+                "lead_other": "Der Nikolaus war da. {0} Stiefel wurden über Nacht gefüllt:"
             }
         },
         "doors": {

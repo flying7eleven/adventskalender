@@ -24,6 +24,13 @@
         --alert-foreground: #8c1d18;
         --overlay: #dde5e0;
         --disabled: #8a9a93;
+        --festive-band: #8e2a22;
+        --festive-band-foreground: #f2efe6;
+        --festive-red: #b8382e;
+        --festive-red-dark: #5a1712;
+        --festive-orange: #e08a2e;
+        --festive-cream: #f2efe6;
+        --festive-cream-edge: #cbbfa9;
 
         --radius: 0.625rem;
     }
@@ -49,6 +56,13 @@
         --alert-foreground: #ffc2ba;
         --overlay: #081410;
         --disabled: #5f7e73;
+        --festive-band: #8e2a22;
+        --festive-band-foreground: #f2efe6;
+        --festive-red: #b8382e;
+        --festive-red-dark: #5a1712;
+        --festive-orange: #e08a2e;
+        --festive-cream: #f2efe6;
+        --festive-cream-edge: transparent;
     }
 }
 
@@ -81,11 +95,32 @@
     --color-border: var(--border);
     --color-border-subtle: var(--border-subtle);
     --color-input: var(--input);
+    --color-festive-band: var(--festive-band);
+    --color-festive-band-foreground: var(--festive-band-foreground);
+    --color-festive-red: var(--festive-red);
+    --color-festive-red-dark: var(--festive-red-dark);
+    --color-festive-orange: var(--festive-orange);
+    --color-festive-cream: var(--festive-cream);
+    --color-festive-cream-edge: var(--festive-cream-edge);
     --color-ring: var(--foreground);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
     --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+
+@theme {
+    --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+
+    @keyframes twinkle {
+        0%,
+        100% {
+            opacity: 0.35;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
 }
 
 @layer base {
