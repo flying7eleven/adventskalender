@@ -21,9 +21,9 @@ export const WinnerLimitsView = () => {
                 toast.success(localizationContext.translate('admin.limits.saved'));
             })
             .catch((error: unknown) => {
+                // a refused change drops the admin pages if the role is gone, and is reported as failed otherwise
                 if (error instanceof ApiAuthExpiredError) {
                     auth.recheckRole();
-                    return;
                 }
                 const messageKey = error instanceof ApiResponseError && error.status === 409 ? 'admin.limits.conflict' : 'admin.limits.failed';
                 toast.error(localizationContext.translate(messageKey), { duration: 6000 });

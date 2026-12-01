@@ -285,4 +285,45 @@ describe('UsersView', () => {
 
         expect(await screen.findByText(English.global.not_allowed.message)).toBeInTheDocument();
     });
+
+    test('keeps both changes when their responses arrive in reverse order', async () => {
+        const responses: Record<string, (response: FakeResponse) => void> = {};
+        mockBackend({ write: () => json(500, {}) });
+        const backend = global.fetch as Mock;
+        global.fetch = vi
+            .fn()
+            .mockImplementation((url: string, init: RequestInit) => (init.method === 'PUT' ? new Promise((resolve) => (responses[url.replace(API_BACKEND_URL, '')] = resolve)) : backend(url, init)));
+        await renderView();
+        const user = userEvent.setup();
+
+        await user.click(within(rowOf('bernd')).getByRole('button', { name: English.admin.users.actions.make_admin }));
+        await confirm();
+        await user.click(within(rowOf('clara')).getByRole('button', { name: English.admin.users.actions.activate }));
+        await confirm();
+        await waitFor(() => expect(Object.keys(responses)).toHaveLength(2));
+        responses['/users/3/active'](json(200, { ...users[2], active: true }));
+        responses['/users/2/role'](json(200, { ...users[1], role: 'admin' }));
+
+        await waitFor(() => expect(rowOf('bernd')).toHaveTextContent(English.admin.users.roles.admin));
+        expect(rowOf('clara')).toHaveTextContent(English.admin.users.states.active);
+    });
+
+    test('tells that the users could not be loaded when the backend refuses them but the role stays admin', async () => {
+        mockBackend();
+        const backend = global.fetch as Mock;
+        global.fetch = vi.fn().mockImplementation((url: string, init: RequestInit) => (url === `${API_BACKEND_URL}/users` ? Promise.resolve(json(403, {})) : backend(url, init)));
+        render(
+            <MemoryRouter>
+                <AuthenticationProvider>
+                    <LocalizationProvider resources={{ english: English, german: English }}>
+                        <RequireAdmin>
+                            <UsersView />
+                        </RequireAdmin>
+                    </LocalizationProvider>
+                </AuthenticationProvider>
+            </MemoryRouter>
+        );
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(English.admin.users.load_error);
+    });
 });

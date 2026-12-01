@@ -34,13 +34,14 @@ export const useAuthenticatedResource = <T>(path: string, schema: ZodType<T>, { 
                 setHasLoadError(false);
             })
             .catch((error: unknown) => {
-                if (error instanceof ApiAuthExpiredError) {
-                    if (requiresAdmin) {
-                        auth.recheckRole();
-                    } else {
-                        auth.signout(() => navigate('/'));
-                    }
+                if (error instanceof ApiAuthExpiredError && !requiresAdmin) {
+                    auth.signout(() => navigate('/'));
                     return;
+                }
+                // a refused admin resource ends in the admin pages being dropped, or, if the role is still admin, in the
+                // load error
+                if (error instanceof ApiAuthExpiredError) {
+                    auth.recheckRole();
                 }
                 if (requestId !== requestIdRef.current) {
                     return;

@@ -34,9 +34,9 @@ export const UsersView = () => {
     const resetPasswordStrength = usePasswordStrength(resetPassword);
 
     const showRejection = async (error: unknown) => {
+        // a refused change drops the admin pages if the role is gone, and is reported as failed otherwise
         if (error instanceof ApiAuthExpiredError) {
             auth.recheckRole();
-            return;
         }
         const body: unknown = error instanceof ApiResponseError ? await error.response.json().catch(() => undefined) : undefined;
         const reason = RejectionSchema.safeParse(body).data?.reason;
