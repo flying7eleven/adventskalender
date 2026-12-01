@@ -39,8 +39,8 @@ pub enum AuthorizationError {
     MissingToken,
     /// The supplied token is not valid (e.g. the signature validation failed or it expired).
     InvalidToken,
-    /// The token was revoked by a logout or a password change, or its user does not exist
-    /// anymore.
+    /// The token was revoked by a logout or a password change, or its user was deactivated or
+    /// does not exist anymore.
     RevokedToken,
     /// We failed to validate the token (e.g. we do not know if the token is valid or not).
     CannotValidateToken,
@@ -57,7 +57,7 @@ impl<'r> FromRequest<'r> for AuthenticatedUser {
     ) -> Outcome<AuthenticatedUser, AuthorizationError> {
         use crate::Claims;
         use crate::fairings::{AdventskalenderDatabaseConnection, BackendConfiguration};
-        use crate::schema::users::dsl::{id, role, session_epoch, username, users};
+        use crate::schema::users::dsl::{active, id, role, session_epoch, username, users};
         use diesel::{ExpressionMethods, OptionalExtension, QueryDsl, RunQueryDsl};
         use jsonwebtoken::decode;
         use jsonwebtoken::errors::ErrorKind;
@@ -104,16 +104,20 @@ impl<'r> FromRequest<'r> for AuthenticatedUser {
                 users
                     .filter(id.eq(token_user_id))
                     .filter(username.eq(&token_username))
-                    .select((session_epoch, role))
-                    .first::<(i32, Role)>(db_connection)
+                    .select((session_epoch, role, active))
+                    .first::<(i32, Role, bool)>(db_connection)
                     .optional()
             })
             .await;
         let current_role = match current_user_state {
-            Ok(Ok(Some((current_epoch, current_role))))
+            Ok(Ok(Some((current_epoch, current_role, true))))
                 if current_epoch == claims.session_epoch =>
             {
                 current_role
+            }
+            Ok(Ok(Some((_, _, false)))) => {
+                debug!("The supplied token belongs to a deactivated user");
+                return Outcome::Error((Status::Forbidden, AuthorizationError::RevokedToken));
             }
             Ok(Ok(Some(_))) => {
                 debug!("The supplied token was revoked by a logout or a password change");

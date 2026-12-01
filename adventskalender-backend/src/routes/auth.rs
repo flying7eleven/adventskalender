@@ -80,6 +80,65 @@ impl<'r> Responder<'r, 'static> for PasswordChangeError {
     }
 }
 
+/// The reasons why a new password violates the password rules.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum PasswordRuleViolation {
+    Short,
+    Long,
+    Weak,
+}
+
+impl PasswordRuleViolation {
+    pub(crate) fn reason(&self) -> &'static str {
+        match self {
+            PasswordRuleViolation::Short => "password_too_short",
+            PasswordRuleViolation::Long => "password_too_long",
+            PasswordRuleViolation::Weak => "password_too_weak",
+        }
+    }
+}
+
+impl From<PasswordRuleViolation> for PasswordChangeError {
+    fn from(violation: PasswordRuleViolation) -> Self {
+        match violation {
+            PasswordRuleViolation::Short => PasswordChangeError::PasswordTooShort,
+            PasswordRuleViolation::Long => PasswordChangeError::PasswordTooLong,
+            PasswordRuleViolation::Weak => PasswordChangeError::PasswordTooWeak,
+        }
+    }
+}
+
+/// Checks a new password against the password rules: at least 8 characters, at most 72 bytes
+/// (bcrypt ignores everything after them) and a strength score of at least 40 out of 100, which
+/// roughly matches a zxcvbn score of 2 ("fair").
+pub(crate) fn check_password_rules(password: &str) -> Result<(), PasswordRuleViolation> {
+    use log::debug;
+    use passwords::{analyzer, scorer};
+
+    if password.chars().count() < 8 {
+        debug!("Password rejected: too short (minimum 8 characters)");
+        return Err(PasswordRuleViolation::Short);
+    }
+    if password.len() > MAX_PASSWORD_BYTES {
+        debug!("Password rejected: too long (maximum {MAX_PASSWORD_BYTES} bytes)");
+        return Err(PasswordRuleViolation::Long);
+    }
+    let score = scorer::score(&analyzer::analyze(password));
+    if score < 40.0 {
+        debug!("Password rejected: too weak (score: {score}, minimum required: 40)");
+        return Err(PasswordRuleViolation::Weak);
+    }
+    Ok(())
+}
+
+/// Whether a username can be given to a new user: 1 to 64 characters, matching the
+/// `users.username` column, without leading or trailing whitespace.
+pub(crate) fn is_valid_new_username(username: &str) -> bool {
+    !username.is_empty()
+        && username.chars().count() <= MAX_USERNAME_CHARACTERS
+        && username.trim() == username
+}
+
 #[put("/auth/password", data = "<new_password>")]
 pub async fn update_user_password(
     db_connection_pool: &State<AdventskalenderDatabaseConnection>,
@@ -152,33 +211,7 @@ pub async fn update_user_password(
                 return Err(PasswordChangeError::PasswordsDoNotMatch);
             }
 
-            // validate password strength using the passwords crate
-            use passwords::analyzer;
-            use passwords::scorer;
-
-            // enforce minimum length of 8 characters
-            if first_time.chars().count() < 8 {
-                debug!("Password rejected: too short (minimum 8 characters)");
-                return Err(PasswordChangeError::PasswordTooShort);
-            }
-
-            // bcrypt would silently ignore everything after the first 72 bytes
-            if first_time.len() > MAX_PASSWORD_BYTES {
-                debug!("Password rejected: too long (maximum {MAX_PASSWORD_BYTES} bytes)");
-                return Err(PasswordChangeError::PasswordTooLong);
-            }
-
-            // analyze password strength
-            let analyzed = analyzer::analyze(&first_time);
-            let score = scorer::score(&analyzed);
-
-            // require a minimum score of ~40 (roughly equivalent to zxcvbn score of 2)
-            // the passwords crate scores 0-100, zxcvbn scores 0-4
-            // score ~40 represents "Fair" strength
-            if score < 40.0 {
-                debug!("Password rejected: too weak (score: {score}, minimum required: 40)");
-                return Err(PasswordChangeError::PasswordTooWeak);
-            }
+            check_password_rules(&first_time)?;
 
             // create a hashed version of the password which we then can store in the database.
             // if we fail, we return an error
@@ -425,15 +458,19 @@ pub async fn get_login_token(
             };
 
             // check if the supplied password matches the one we stored in the database using the
-            // same bcrypt parameters
+            // same bcrypt parameters; a deactivated user fails like a wrong password, so that a
+            // login does not reveal the state of an account
             match verify(&password, user.password_hash.as_str()) {
-                Ok(true) => LoginCheckOutcome::Authenticated {
+                Ok(true) if user.active => LoginCheckOutcome::Authenticated {
                     user_id: user.id,
                     session_epoch: user.session_epoch,
                     role: user.role,
                 },
-                Ok(false) => {
-                    debug!("Login failed for the user '{}' with a wrong password", user.username);
+                Ok(_) => {
+                    debug!(
+                        "Login failed for the user '{}' with a wrong password or a deactivated account",
+                        user.username
+                    );
                     if let Err(error) = record_action(
                         db_connection,
                         Some(user.id),

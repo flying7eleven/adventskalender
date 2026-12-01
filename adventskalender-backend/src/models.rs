@@ -70,6 +70,7 @@ pub struct User {
     pub password_hash: String,
     pub session_epoch: i32,
     pub role: Role,
+    pub active: bool,
 }
 
 #[derive(Insertable)]

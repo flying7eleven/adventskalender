@@ -23,20 +23,23 @@ A logout and a password change end all sessions of the user: every token carries
 
 Usernames longer than 64 characters are rejected with `400 Bad Request`, and new passwords longer than 72 bytes (the bcrypt limit) are refused. A login accepts longer existing passwords, of which bcrypt only checks the first 72 bytes. JSON request bodies are limited to 16 KiB. Logins are rate limited to 5 attempts per client IP and 20 attempts per username within 15 minutes; IPv6 clients are grouped by their /64 prefix. The limiter tracks at most 100,000 keys; when it is full and no entry has expired, logins with untracked keys are rate limited until entries expire.
 
-## Roles
-Every user is either a `drawer` or an `admin`. Drawers pick, edit and remove winners and change their own password. Admins can do the same and additionally configure the raffle and manage users; admin routes answer `403 Forbidden` for drawers. The role is not part of the token but read on every request, so a role change applies to existing sessions immediately. Users created without a role are drawers.
-
-## Winner limits
-Each advent day allows 0 to 26 winners; 0 means that no winners are drawn on that day, and the packages of a day are the letters A up to its number of winners. Picks and package selections beyond that are rejected. Days without an own number use the default, which starts at 8. `GET /v1/winner-limits` lists the default and the effective number of every advent day of the current year for every user. Admins change them with `PUT /v1/winner-limits/default`, `PUT /v1/winner-limits/days/<YYYY-MM-DD>` (both with the body `{"max_winners": <n>}`) and `DELETE /v1/winner-limits/days/<YYYY-MM-DD>`, which returns a day to the default. A change which would leave a day with more winners than it allows, or with a package beyond its letters, is rejected with `409 Conflict`.
-
 Store the cookie in a cookie jar and pass that jar to all following requests:
 ```shell
 curl --cookie-jar cookies.txt --header "Content-Type: application/json" --request POST --data '{"username":"demouser","password":"demopassword"}' http://localhost:5479/v1/auth/token
 curl --cookie cookies.txt http://localhost:5479/v1/participants/count
 ```
 
+## Roles
+Every user is either a `drawer` or an `admin`. Drawers pick, edit and remove winners and change their own password. Admins can do the same and additionally configure the raffle and manage users; admin routes answer `403 Forbidden` for drawers. The role is not part of the token but read on every request, so a role change applies to existing sessions immediately. Users created without a role are drawers.
+
+## User management
+Admins manage users with `GET /v1/users`, `POST /v1/users` (body `{"username", "password", "role"}`), `PUT /v1/users/<id>/role` (`{"role"}`), `PUT /v1/users/<id>/password` (`{"password"}`) and `PUT /v1/users/<id>/active` (`{"active"}`). New passwords follow the rules of a password change. Users are never deleted, since winners and audit entries reference them: a deactivated user cannot log in, and deactivating or resetting the password ends all sessions of the user. The last active admin cannot be demoted or deactivated, and admins cannot deactivate themselves; rejected requests answer with a JSON body `{"reason": "..."}`.
+
+## Winner limits
+Each advent day allows 0 to 26 winners; 0 means that no winners are drawn on that day, and the packages of a day are the letters A up to its number of winners. Picks and package selections beyond that are rejected. Days without an own number use the default, which starts at 8. `GET /v1/winner-limits` lists the default and the effective number of every advent day of the current year for every user. Admins change them with `PUT /v1/winner-limits/default`, `PUT /v1/winner-limits/days/<YYYY-MM-DD>` (both with the body `{"max_winners": <n>}`) and `DELETE /v1/winner-limits/days/<YYYY-MM-DD>`, which returns a day to the default. A change which would leave a day with more winners than it allows, or with a package beyond its letters, is rejected with `409 Conflict`.
+
 ## Create a password hash for database users
-The application uses bcrypt with a cost factor of 10 to hash passwords. To create a new user or update an existing user's password in the database, you need to generate a bcrypt hash.
+The application uses bcrypt with a cost factor of 10 to hash passwords. Admins create users and reset passwords in the application; the database is only needed to create the first admin or to regain access without one. Both need a bcrypt hash.
 
 ### Using Python
 ```shell

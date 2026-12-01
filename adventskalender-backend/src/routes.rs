@@ -2,12 +2,14 @@ mod audit;
 mod auth;
 mod meta;
 mod participants;
+mod users;
 mod winner_limits;
 
 pub use audit::*;
 pub use auth::*;
 pub use meta::*;
 pub use participants::*;
+pub use users::*;
 pub use winner_limits::*;
 
 use rocket::{Build, Rocket, routes};
@@ -61,6 +63,11 @@ pub fn mount_routes(rocket: Rocket<Build>) -> Rocket<Build> {
                 set_default_winner_limit,
                 set_winner_limit_of_day,
                 reset_winner_limit_of_day,
+                get_users,
+                create_user,
+                set_user_role,
+                set_user_active,
+                reset_user_password,
             ],
         )
 }

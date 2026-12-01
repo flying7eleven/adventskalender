@@ -43,6 +43,7 @@ diesel::table! {
         session_epoch -> Int4,
         #[max_length = 16]
         role -> Varchar,
+        active -> Bool,
     }
 }
 

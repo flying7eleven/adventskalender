@@ -152,6 +152,16 @@ pub enum Action {
     WinnerLimitReset,
     /// An admin changed the number of winners of the days without an own number
     DefaultWinnerLimitChanged,
+    /// An admin created a user
+    UserCreated,
+    /// An admin changed the role of a user
+    UserRoleChanged,
+    /// An admin set a new password for a user
+    UserPasswordReset,
+    /// An admin deactivated a user
+    UserDeactivated,
+    /// An admin reactivated a user
+    UserActivated,
 }
 
 impl Display for Action {
@@ -169,6 +179,11 @@ impl Display for Action {
             Action::WinnerLimitChanged => write!(f, "winner_limit_changed"),
             Action::WinnerLimitReset => write!(f, "winner_limit_reset"),
             Action::DefaultWinnerLimitChanged => write!(f, "default_winner_limit_changed"),
+            Action::UserCreated => write!(f, "user_created"),
+            Action::UserRoleChanged => write!(f, "user_role_changed"),
+            Action::UserPasswordReset => write!(f, "user_password_reset"),
+            Action::UserDeactivated => write!(f, "user_deactivated"),
+            Action::UserActivated => write!(f, "user_activated"),
         }
     }
 }
