@@ -31,26 +31,26 @@
         },
         "alerts": {
             "failed_login": {
-                "message": "Fehler bei der Authentifizierung mit den eingegebenen Informationen. Sind Sie sicher, dass diese korrekt sind?"
+                "message": "Fehler bei der Authentifizierung mit den eingegebenen Informationen. Bist du sicher, dass diese korrekt sind?"
             },
             "rate_limited": {
-                "message": "Zu viele Anmeldeversuche. Bitte warten Sie {0} Sekunde(n), bevor Sie es erneut versuchen.",
-                "message_without_time": "Zu viele Anmeldeversuche. Bitte warten Sie einen Moment, bevor Sie es erneut versuchen."
+                "message": "Zu viele Anmeldeversuche. Bitte warte {0} Sekunde(n), bevor du es erneut versuchst.",
+                "message_without_time": "Zu viele Anmeldeversuche. Bitte warte einen Moment, bevor du es erneut versuchst."
             },
             "unexpected_error": {
-                "message": "Die Anmeldung ist aufgrund eines unerwarteten Fehlers fehlgeschlagen. Bitte versuchen Sie es erneut."
+                "message": "Die Anmeldung ist aufgrund eines unerwarteten Fehlers fehlgeschlagen. Bitte versuche es erneut."
             }
         }
     },
     "session": {
         "expiry_warning": {
             "title": "Sitzung läuft bald ab",
-            "message": "Ihre Sitzung endet in 5 Minuten. Möchten Sie angemeldet bleiben?",
+            "message": "Deine Sitzung endet in 5 Minuten. Möchtest du angemeldet bleiben?",
             "stay_logged_in_button": "Angemeldet bleiben",
             "logout_button": "Abmelden"
         },
         "expired": {
-            "message": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an."
+            "message": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
         }
     },
     "version": {
@@ -81,7 +81,7 @@
         "cards": {
             "password": {
                 "headline": "Passwort ändern",
-                "hint": "Das Ändern des Passworts meldet Sie auf allen anderen Geräten ab.",
+                "hint": "Das Ändern des Passworts meldet dich auf allen anderen Geräten ab.",
                 "labels": {
                     "password_first": "Neues Passwort",
                     "password_repeated": "Passwort wiederholen",
@@ -125,7 +125,7 @@
     },
     "winners": {
         "loading": "Gewinner:innen werden geladen…",
-        "load_error": "Die Gewinner:innen konnten nicht geladen werden. Bitte versuchen Sie es später erneut.",
+        "load_error": "Die Gewinner:innen konnten nicht geladen werden. Bitte versuche es später erneut.",
         "empty": "Bisher hat noch niemand gewonnen.",
         "heading": {
             "eyebrow": "{0} von {1} Türchen geöffnet",
@@ -147,7 +147,7 @@
                 "text": "Soll {0} als Gewinner:in entfernt werden? Die Person wird dann neu in den Lostopf geworfen und kann wieder gezogen werden.",
                 "accept_button": "Ja, Gewinner:in entfernen",
                 "cancel_button": "Nein, abbrechen",
-                "error": "Der Gewinner konnte nicht entfernt werden. Bitte versuchen Sie es erneut."
+                "error": "Die Person konnte nicht als Gewinner:in entfernt werden. Bitte versuche es erneut."
             },
             "edit_participant": {
                 "title": "Gewinner:in bearbeiten",
@@ -176,7 +176,7 @@
         "participants": {
             "title": "Teilnehmer:innen",
             "progress_label": "{0} von {1} Teilnehmer:innen haben gewonnen",
-            "load_error": "Die Zahlen der Teilnehmer:innen konnten nicht geladen werden. Bitte versuchen Sie es später erneut."
+            "load_error": "Die Zahlen der Teilnehmer:innen konnten nicht geladen werden. Bitte versuche es später erneut."
         },
         "dialogs": {
             "new_winners": {
@@ -199,18 +199,18 @@
                 "error_loading_winners": "Die Gewinner:innen dieses Tages konnten nicht geladen werden."
             },
             "no_participants_left": {
-                "title": "Fehler beim ziehen einer neuen Person",
-                "text": "Es scheint das es keine Teilnehmer:innen mehr gibt, welche noch nicht gewonnen haben. Scheinbar sind wir durch :)",
+                "title": "Fehler beim Ziehen einer neuen Person",
+                "text": "Es scheint, dass es keine Teilnehmer:innen mehr gibt, die noch nicht gewonnen haben. Anscheinend sind wir durch :)",
                 "accept_button": "Okay"
             },
             "unknown_error": {
-                "title": "Fehler beim ziehen einer neuen Person",
-                "text": "Es konnte keine neue Person gezogen werden. Bitte die Webseite einfach noch einmal neu laden und es erneut ausprobieren",
+                "title": "Fehler beim Ziehen einer neuen Person",
+                "text": "Es konnte keine neue Person gezogen werden. Bitte die Webseite einfach noch einmal neu laden und es erneut ausprobieren.",
                 "accept_button": "Okay"
             },
-            "max_winners_per_day": "Die maximale Anzahl an Gewinnern für diesen Tag ist bereits erreicht."
+            "max_winners_per_day": "Die maximale Anzahl an Gewinner:innen für diesen Tag ist bereits erreicht."
         },
-        "pick_winner_button": "Neue:n Gewinner:innen ziehen",
+        "pick_winner_button": "Neue Gewinner:innen ziehen",
         "heading": {
             "eyebrow": "Verlosung {0}",
             "title": "24 Türchen im Dezember",
