@@ -1,7 +1,5 @@
 import { HIGHEST_WINNER_LIMIT } from '../../api';
-import type { TranslationVariable } from '../../provider/LocalizationContext';
-
-type Translate = (key: string, variables?: TranslationVariable[]) => string;
+import type { Translate } from '../../utils/translateCount';
 
 // the number words are capitalized, so every counted lead has to start a sentence with the count
 export const translateCountedLead = (translate: Translate, keyPrefix: string, count: number) => {

@@ -52,13 +52,19 @@ describe('SelectedDoorCard', () => {
         expect(slots[1]).toHaveTextContent('Lena Roth');
         expect(slots[1]).toHaveTextContent('Package B');
         expect(slots.slice(2).every((slot) => slot.textContent?.includes(English.calendar.selected_door.open_slot))).toBe(true);
-        expect(screen.getByText('The selected day has 2 winner(s) so far')).toBeInTheDocument();
+        expect(screen.getByText('The selected day has 2 winners so far')).toBeInTheDocument();
     });
 
     test('marks a winner who has no package yet', () => {
         renderCard({ winners: [winner(1, 'Lena', 'Roth', null)] });
 
         expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(English.calendar.selected_door.no_package);
+    });
+
+    test('counts a single winner in the singular', () => {
+        renderCard({ winners: [winner(1, 'Lena', 'Roth', 'A')] });
+
+        expect(screen.getByText('The selected day has 1 winner so far')).toBeInTheDocument();
     });
 
     test('picks new winners with the pick button', async () => {
@@ -91,9 +97,16 @@ describe('SelectedDoorCard', () => {
         renderCard({ winners: [winner(1, 'Lena', 'Roth', 'A')] });
 
         expect(screen.getByRole('heading', { name: 'Türchen Nr. 5' })).toBeInTheDocument();
-        expect(screen.getByText('Das sind die 1 Gewinner:innen an diesem Tag')).toBeInTheDocument();
+        expect(screen.getByText('Das ist die 1 Gewinner:in an diesem Tag')).toBeInTheDocument();
         expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Paket A');
         expect(screen.getAllByRole('listitem')[1]).toHaveTextContent(German.calendar.selected_door.open_slot);
+    });
+
+    test('counts several winners in the plural in German', () => {
+        vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
+        renderCard({ winners: [winner(1, 'Lena', 'Roth', 'A'), winner(2, 'Ben', 'Hartmann', 'B')] });
+
+        expect(screen.getByText('Das sind die 2 Gewinner:innen an diesem Tag')).toBeInTheDocument();
     });
 
     test('offers as many open slots as the day allows winners', () => {

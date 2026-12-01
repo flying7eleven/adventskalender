@@ -175,7 +175,8 @@
                 "description": "Personen können noch gewinnen"
             },
             "pick_new_winner": {
-                "description": "Das sind die {0} Gewinner:innen an diesem Tag"
+                "description_one": "Das ist die 1 Gewinner:in an diesem Tag",
+                "description_other": "Das sind die {0} Gewinner:innen an diesem Tag"
             }
         },
         "participants": {
@@ -228,7 +229,8 @@
             "no_draw": "Hinter diesem Türchen werden keine Gewinner:innen gezogen."
         },
         "reveal": {
-            "winner_count": "Das sind die {0} Gewinner:innen an diesem Tag",
+            "winner_count_one": "Das ist die 1 Gewinner:in an diesem Tag",
+            "winner_count_other": "Das sind die {0} Gewinner:innen an diesem Tag",
             "special_days": {
                 "st_nicholas": "Nikolaustag",
                 "christmas_eve": "Heiligabend"

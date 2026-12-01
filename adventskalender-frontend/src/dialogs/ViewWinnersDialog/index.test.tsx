@@ -29,7 +29,7 @@ describe('ViewWinnersDialog', () => {
             ],
         });
 
-        expect(screen.getByRole('dialog', { name: 'Door No. 5' })).toHaveTextContent(/Saturday, December 5, 2026.*This day already has 3 winner\(s\)/);
+        expect(screen.getByRole('dialog', { name: 'Door No. 5' })).toHaveTextContent(/Saturday, December 5, 2026.*This day already has 3 winners/);
         const rows = within(screen.getByRole('list')).getAllByRole('listitem');
         expect(rows.map((row) => row.textContent)).toEqual(['AErika MusterfrauPackage A', 'BMax MustermannPackage B', 'CJohn DoePackage C']);
     });
@@ -38,7 +38,7 @@ describe('ViewWinnersDialog', () => {
         vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
         renderDialog({ listOfWinner: [{ id: 1, firstName: 'Max', lastName: 'Mustermann', presentIdentifier: 'A' }] });
 
-        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 5' })).toHaveTextContent(/Samstag den 05. Dezember 2026.*Das sind die 1 Gewinner:innen an diesem Tag/);
+        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 5' })).toHaveTextContent(/Samstag den 05. Dezember 2026.*Das ist die 1 Gewinner:in an diesem Tag/);
     });
 
     test('closes with the finish button', async () => {

@@ -8,6 +8,7 @@ import { translatePackageLabel } from './translations';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { sortByPackage } from '../../utils/sortByPackage';
 import { getSpecialDay } from '../../utils/specialDays';
+import { translateCount } from '../../utils/translateCount';
 import type { WinnerInformation } from '../../api';
 
 interface Props {
@@ -36,7 +37,7 @@ export const WinnerReveal = ({ date, winners }: Props) => {
                 <BrandStar filled className="size-7" />
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{formattedDate}</p>
                 <DialogTitle className="text-[36px] leading-none whitespace-nowrap text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
-                {winners.length > 0 && <p className="text-[15px] text-muted-foreground">{localizationContext.translate('calendar.reveal.winner_count', [winners.length])}</p>}
+                {winners.length > 0 && <p className="text-[15px] text-muted-foreground">{translateCount(localizationContext.translate, 'calendar.reveal.winner_count', winners.length)}</p>}
             </div>
             {winners.length > 0 && (
                 <ul className="grid w-full grid-cols-1 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">

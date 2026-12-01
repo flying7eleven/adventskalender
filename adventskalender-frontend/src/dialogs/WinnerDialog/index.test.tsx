@@ -361,7 +361,7 @@ describe('WinnerDialog', () => {
         fireEvent.click(screen.getByRole('button', { name: language.calendar.dialogs.new_winners.accept_button }));
 
         expect(await screen.findByText(language.calendar.dialogs.new_winners.error_loading_winners)).toBeInTheDocument();
-        expect(screen.queryByText(language.calendar.reveal.winner_count.replace('{0}', '4'))).not.toBeInTheDocument();
+        expect(screen.queryByText(language.calendar.reveal.winner_count_other.replace('{0}', '4'))).not.toBeInTheDocument();
     });
 
     test('counts the winners of the door only once all of them have loaded', async () => {
@@ -395,7 +395,7 @@ describe('WinnerDialog', () => {
         const earlierWinners = [3, 4, 5].map((id) => ({ id, first_name: 'Earlier', last_name: `Winner${id}`, present_identifier: String.fromCharCode(64 + id) }));
         answerWinners({ status: 200, ok: true, json: () => Promise.resolve([...earlierWinners, { id: 1, first_name: 'First1', last_name: 'Last1', present_identifier: 'A' }]) } as Response);
 
-        expect(await screen.findByText('This day already has 4 winner(s)')).toBeInTheDocument();
+        expect(await screen.findByText('This day already has 4 winners')).toBeInTheDocument();
     });
 
     test('the cancel button un-picks all winners on the first step and closes the dialog', async () => {

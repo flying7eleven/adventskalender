@@ -175,7 +175,8 @@
                 "description": "people can still win"
             },
             "pick_new_winner": {
-                "description": "The selected day has {0} winner(s) so far"
+                "description_one": "The selected day has 1 winner so far",
+                "description_other": "The selected day has {0} winners so far"
             }
         },
         "participants": {
@@ -228,7 +229,8 @@
             "no_draw": "No winners are drawn behind this door."
         },
         "reveal": {
-            "winner_count": "This day already has {0} winner(s)",
+            "winner_count_one": "This day already has 1 winner",
+            "winner_count_other": "This day already has {0} winners",
             "special_days": {
                 "st_nicholas": "St. Nicholas Day",
                 "christmas_eve": "Christmas Eve"

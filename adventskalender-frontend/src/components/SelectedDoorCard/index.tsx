@@ -7,6 +7,7 @@ import { DoorBadge } from '../DoorBadge';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { getRaffleDate } from '../../utils/raffleDate';
 import { sortByPackage } from '../../utils/sortByPackage';
+import { translateCount } from '../../utils/translateCount';
 import type { Participant } from '../../schemas';
 
 interface Props {
@@ -33,7 +34,7 @@ export const SelectedDoorCard = ({ day, winners, maxWinners, canPick, isPicking,
                     {format(getRaffleDate(day), localizationContext.translate('calendar.dialogs.new_winners.date_format'), { locale: localizationContext.dateLocale })}
                 </p>
             </div>
-            <p className="text-muted-foreground">{localizationContext.translate('calendar.cards.pick_new_winner.description', [winners.length])}</p>
+            <p className="text-muted-foreground">{translateCount(localizationContext.translate, 'calendar.cards.pick_new_winner.description', winners.length)}</p>
             <ul className="flex flex-col gap-1.5">
                 {sortedWinners.map((winner) => (
                     <li key={winner.id} className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-solid bg-raised px-3.5">

@@ -34,7 +34,13 @@ describe('WinnerReveal', () => {
 
         expect(screen.getByRole('dialog', { name: 'Door No. 7' })).toBeInTheDocument();
         expect(screen.getByText('Monday, December 7, 2026')).toBeInTheDocument();
-        expect(screen.getByText('This day already has 3 winner(s)')).toBeInTheDocument();
+        expect(screen.getByText('This day already has 3 winners')).toBeInTheDocument();
+    });
+
+    test('counts a single winner in the singular', () => {
+        renderReveal('2026-12-07', winners.slice(0, 1));
+
+        expect(screen.getByText('This day already has 1 winner')).toBeInTheDocument();
     });
 
     test('lists the winners by package', () => {
@@ -153,5 +159,12 @@ describe('WinnerReveal', () => {
         expect(screen.getByText('Montag den 07. Dezember 2026')).toBeInTheDocument();
         expect(screen.getByText('Das sind die 3 Gewinner:innen an diesem Tag')).toBeInTheDocument();
         expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Paket A');
+    });
+
+    test('counts a single winner in the singular in German', () => {
+        vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
+        renderReveal('2026-12-07', winners.slice(0, 1));
+
+        expect(screen.getByText('Das ist die 1 Gewinner:in an diesem Tag')).toBeInTheDocument();
     });
 });
