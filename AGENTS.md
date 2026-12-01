@@ -20,6 +20,7 @@
 
 - Colors come from the tokens in `adventskalender-frontend/src/index.css`: `:root` holds the light theme, `.dark` the dark theme, and `@theme inline` exposes them as Tailwind classes (`bg-card`, `text-gold-ink`, `border-border-subtle`, …). Components use these classes, never hex values or Tailwind palette colors, so both themes stay in sync.
 - Fonts are bundled through the `@fontsource-variable` packages, since the CSP allows only `font-src 'self'`. `font-display` (Bricolage Grotesque) is for headings and numbers, `font-sans` (Instrument Sans) for everything else.
+- The winner reveal (`components/WinnerReveal`) gets posted to Slack as a screenshot: it stays wider than high in its 960px dialog, with the door header beside the winners, and fits 26 winners without scrolling on every day type. The German door title ("Türchen Nr. 24") is the widest header text; check it after resizing the header column.
 
 ## Loomwork
 
