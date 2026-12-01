@@ -175,7 +175,7 @@
                 "description": "Personen können noch gewinnen"
             },
             "pick_new_winner": {
-                "description": "An diesem Tag gibt es bereits {0} Gewinner:innen."
+                "description": "An diesem Tag gibt es bereits {0} Gewinner:innen"
             }
         },
         "participants": {
@@ -188,7 +188,6 @@
                 "title": "Neue Gewinner:innen",
                 "step": "Schritt {0} von 2 · {1}",
                 "text": "Die folgenden Personen haben an dem ausgewählten Datum gewonnen. Bitte wähle die entsprechenden Pakete für die Personen aus und klicke auf 'Weiter':",
-                "winner_paragraph_prefix": "Die Gewinner:innen für",
                 "date_format": "EEEE 'den' dd. MMMM yyyy",
                 "missing_package": "Bitte ein Paket auswählen.",
                 "table": {
@@ -229,6 +228,7 @@
             "no_draw": "Hinter diesem Türchen werden keine Gewinner:innen gezogen."
         },
         "reveal": {
+            "winner_count": "An diesem Tag gibt es bereits {0} Gewinner:innen",
             "special_days": {
                 "st_nicholas": "Nikolaustag",
                 "christmas_eve": "Heiligabend"

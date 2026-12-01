@@ -188,7 +188,6 @@
                 "title": "New winners",
                 "step": "Step {0} of 2 · {1}",
                 "text": "The following participants won on the selected day. Please select the corresponding packages for the winners and click 'Continue':",
-                "winner_paragraph_prefix": "The winners for",
                 "date_format": "EEEE, MMMM d, yyyy",
                 "missing_package": "Please select a package.",
                 "table": {
@@ -229,6 +228,7 @@
             "no_draw": "No winners are drawn behind this door."
         },
         "reveal": {
+            "winner_count": "This day already has {0} winner(s)",
             "special_days": {
                 "st_nicholas": "St. Nicholas Day",
                 "christmas_eve": "Christmas Eve"

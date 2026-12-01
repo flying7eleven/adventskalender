@@ -34,8 +34,9 @@ export const WinnerReveal = ({ date, winners }: Props) => {
         <div className="flex flex-col items-center gap-7 pt-4 text-center">
             <div className="flex flex-col items-center gap-2">
                 <BrandStar filled className="size-9" />
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{formattedDate}</p>
                 <DialogTitle className="text-[clamp(44px,9vw,84px)] leading-none text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
-                <p className="text-[17px] text-muted-foreground">{`${localizationContext.translate('calendar.dialogs.new_winners.winner_paragraph_prefix')} ${formattedDate}`}</p>
+                <p className="text-[17px] text-muted-foreground">{localizationContext.translate('calendar.reveal.winner_count', [winners.length])}</p>
             </div>
             {winners.length > 0 && (
                 <ul className="flex w-full flex-col gap-2">
