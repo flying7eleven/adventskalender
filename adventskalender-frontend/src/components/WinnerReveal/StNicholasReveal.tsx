@@ -1,7 +1,8 @@
 import { useContext } from 'react';
 import { DialogTitle } from '@/components/ui/dialog';
 import { Boot, Mitre, Sparkle } from './illustrations';
-import { translateCountedLead, translatePackageLabel } from './translations';
+import { translateCountedLead } from './translations';
+import { WinnerTile } from './WinnerTile';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import type { WinnerInformation } from '../../api';
 
@@ -32,18 +33,7 @@ export const StNicholasReveal = ({ day, formattedDate, winners }: Props) => {
             {winners.length > 0 && (
                 <ul className="grid w-full grid-cols-[repeat(auto-fit,minmax(128px,1fr))] gap-2.5">
                     {winners.map((winner) => (
-                        <li key={winner.id} className="flex flex-col items-center gap-2.5 rounded-[14px] bg-raised px-2.5 pt-[18px] pb-4">
-                            <div className="relative h-[114px] w-[84px]">
-                                <Boot />
-                                <span className="absolute top-10 left-5 flex size-[34px] items-center justify-center rounded-lg bg-primary font-display text-xl font-bold text-primary-foreground">
-                                    {winner.presentIdentifier || '–'}
-                                </span>
-                            </div>
-                            <span className="font-display text-[19px] leading-tight font-medium">
-                                {winner.firstName} {winner.lastName}
-                            </span>
-                            <span className="text-[13px] text-muted-foreground">{translatePackageLabel(localizationContext.translate, winner.presentIdentifier)}</span>
-                        </li>
+                        <WinnerTile key={winner.id} winner={winner} illustration={<Boot />} illustrationClassName="h-[114px] w-[84px]" badgeClassName="top-10 left-5 rounded-lg" />
                     ))}
                 </ul>
             )}
