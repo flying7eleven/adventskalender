@@ -1,6 +1,6 @@
 {
     "name": "adventskalender-frontend",
-    "version": "2026.12.2-rc1",
+    "version": "2026.12.2-rc2",
     "private": true,
     "dependencies": {
         "@fontsource-variable/bricolage-grotesque": "^5.3.0",
