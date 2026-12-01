@@ -33,7 +33,7 @@ describe('WinnerReveal', () => {
         renderReveal('2026-12-07');
 
         expect(screen.getByRole('dialog', { name: 'Door No. 7' })).toBeInTheDocument();
-        expect(screen.getByText('The winners for Monday, December 07, 2026')).toBeInTheDocument();
+        expect(screen.getByText('The winners for Monday, December 7, 2026')).toBeInTheDocument();
     });
 
     test('lists the winners by package', () => {

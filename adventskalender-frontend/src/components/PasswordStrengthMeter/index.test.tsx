@@ -18,7 +18,7 @@ describe('PasswordStrengthMeter', () => {
     });
 
     test.each([
-        { score: 0, label: 'Very Weak' },
+        { score: 0, label: 'Very weak' },
         { score: 1, label: 'Weak' },
         { score: 2, label: 'Fair' },
         { score: 3, label: 'Good' },

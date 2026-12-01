@@ -88,7 +88,7 @@ describe('AuthenticatedView session handling', () => {
         await settleAuthentication();
 
         await vi.advanceTimersByTimeAsync((60 - 5) * 60 * 1000);
-        await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Session expiring soon')).toBeInTheDocument());
 
         await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
         expect(alertMock).not.toHaveBeenCalled();
@@ -110,17 +110,17 @@ describe('AuthenticatedView session handling', () => {
         await settleAuthentication();
 
         await vi.advanceTimersByTimeAsync((60 - 5) * 60 * 1000);
-        await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Session expiring soon')).toBeInTheDocument());
 
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTimeAsync });
-        await user.click(screen.getByRole('button', { name: 'Stay Logged In' }));
+        await user.click(screen.getByRole('button', { name: 'Stay signed in' }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/refresh`, expect.objectContaining({ method: 'POST', credentials: 'include' })));
-        await waitFor(() => expect(screen.queryByText('Session Expiring Soon')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByText('Session expiring soon')).not.toBeInTheDocument());
 
         // the warning must reappear 5 minutes before the NEW expiry (2h after the refresh)
         await vi.advanceTimersByTimeAsync((2 * 60 - 5) * 60 * 1000);
-        await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Session expiring soon')).toBeInTheDocument());
     });
 
     test('stay logged in reschedules even when the refresh reports the same remaining lifetime', async () => {
@@ -143,13 +143,13 @@ describe('AuthenticatedView session handling', () => {
         await settleAuthentication();
 
         await vi.advanceTimersByTimeAsync((60 - 5) * 60 * 1000);
-        await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Session expiring soon')).toBeInTheDocument());
 
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTimeAsync });
-        await user.click(screen.getByRole('button', { name: 'Stay Logged In' }));
+        await user.click(screen.getByRole('button', { name: 'Stay signed in' }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/refresh`, expect.objectContaining({ method: 'POST', credentials: 'include' })));
-        await waitFor(() => expect(screen.queryByText('Session Expiring Soon')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByText('Session expiring soon')).not.toBeInTheDocument());
 
         // the deadline from before the refresh must no longer end the session
         await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
@@ -162,7 +162,7 @@ describe('AuthenticatedView session handling', () => {
 
         // the warning reappears 5 minutes before the expiry reported by the refresh
         await vi.advanceTimersByTimeAsync((60 - 5) * 60 * 1000 - 5 * 60 * 1000);
-        await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Session expiring soon')).toBeInTheDocument());
         alertMock.mockRestore();
     });
 
@@ -181,10 +181,10 @@ describe('AuthenticatedView session handling', () => {
         await settleAuthentication();
 
         await vi.advanceTimersByTimeAsync((60 - 5) * 60 * 1000);
-        await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Session expiring soon')).toBeInTheDocument());
 
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTimeAsync });
-        await user.click(screen.getByRole('button', { name: 'Stay Logged In' }));
+        await user.click(screen.getByRole('button', { name: 'Stay signed in' }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/refresh`, expect.anything()));
         expect(alertMock).not.toHaveBeenCalled();
@@ -217,7 +217,7 @@ describe('AuthenticatedView session handling', () => {
 
         // The rescheduled session expires 60 minutes after the re-check.
         await vi.advanceTimersByTimeAsync((60 - 5) * 60 * 1000);
-        await waitFor(() => expect(screen.getByText('Session Expiring Soon')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Session expiring soon')).toBeInTheDocument());
         alertMock.mockRestore();
     });
 
@@ -255,7 +255,7 @@ describe('AuthenticatedView session handling', () => {
         await settleAuthentication();
 
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTimeAsync });
-        await user.click(screen.getByRole('button', { name: 'Logout' }));
+        await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/logout`, expect.objectContaining({ method: 'POST' })));
         await waitFor(() => expect(screen.getByText(/^login page: no reason/)).toBeInTheDocument());

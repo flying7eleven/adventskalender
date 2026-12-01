@@ -29,7 +29,7 @@ describe('ViewWinnersDialog', () => {
             ],
         });
 
-        expect(screen.getByRole('dialog', { name: 'Door No. 5' })).toHaveTextContent('The winners for Saturday, December 05, 2026');
+        expect(screen.getByRole('dialog', { name: 'Door No. 5' })).toHaveTextContent('The winners for Saturday, December 5, 2026');
         const rows = within(screen.getByRole('list')).getAllByRole('listitem');
         expect(rows.map((row) => row.textContent)).toEqual(['AErika MusterfrauPackage A', 'BMax MustermannPackage B', 'CJohn DoePackage C']);
     });

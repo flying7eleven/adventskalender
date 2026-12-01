@@ -147,7 +147,7 @@ describe('PastWinnersView', () => {
 
         expect(await screen.findByRole('heading', { level: 1, name: English.winners.heading.title })).toBeInTheDocument();
         expect(screen.getByText('2 of 24 doors opened')).toBeInTheDocument();
-        expect(screen.getByText('3 people already won in the raffle')).toBeInTheDocument();
+        expect(screen.getByText('3 people have already won')).toBeInTheDocument();
     });
 
     test('ignores stale responses and keeps the latest winners', async () => {

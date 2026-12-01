@@ -54,7 +54,7 @@ describe('DeleteWinnerDialog', () => {
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
         await new Promise((resolve) => setTimeout(resolve, 50));
-        fireEvent.click(screen.getByRole('button', { name: 'Yes, remove the participant' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Yes, remove winner' }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/participants/won/1`, expect.anything()), { timeout: 3000 });
         await waitFor(() => expect(updateWinnerList).toHaveBeenCalledTimes(1));
@@ -69,11 +69,11 @@ describe('DeleteWinnerDialog', () => {
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/me`, expect.anything()));
         await new Promise((resolve) => setTimeout(resolve, 50));
-        fireEvent.click(screen.getByRole('button', { name: 'Yes, remove the participant' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Yes, remove winner' }));
 
         await waitFor(() => expect(toast.error).toHaveBeenCalledWith('The winner could not be removed. Please try again.', expect.anything()));
         expect(updateWinnerList).not.toHaveBeenCalled();
         expect(setDialogOpenStateFunction).not.toHaveBeenCalledWith(false);
-        expect(screen.getByRole('button', { name: 'Yes, remove the participant' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Yes, remove winner' })).toBeInTheDocument();
     });
 });

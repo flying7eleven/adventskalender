@@ -7,7 +7,7 @@
         },
         "header": {
             "app_title": "Adventskalender",
-            "logout_button": "Logout"
+            "logout_button": "Sign out"
         },
         "theme_toggle": {
             "switch_to_light": "Switch to light theme",
@@ -44,13 +44,13 @@
     },
     "session": {
         "expiry_warning": {
-            "title": "Session Expiring Soon",
-            "message": "Your session will end in 5 minutes. Would you like to stay logged in?",
-            "stay_logged_in_button": "Stay Logged In",
-            "logout_button": "Log Out"
+            "title": "Session expiring soon",
+            "message": "Your session will end in 5 minutes. Would you like to stay signed in?",
+            "stay_logged_in_button": "Stay signed in",
+            "logout_button": "Sign out"
         },
         "expired": {
-            "message": "Your session has expired. Please log in again."
+            "message": "Your session has expired. Please sign in again."
         }
     },
     "version": {
@@ -59,8 +59,8 @@
             "categories": {
                 "frontend_version": "Frontend",
                 "backend_version": "Backend (API)",
-                "backend_arch": "Used backend architecture",
-                "backend_rustc_version": "Backend (used rustc version)",
+                "backend_arch": "Backend architecture",
+                "backend_rustc_version": "Backend (rustc version)",
                 "frontend_build_date_time": "Build date & time (frontend)",
                 "backend_build_date_time": "Build date & time (backend)"
             }
@@ -68,11 +68,11 @@
     },
     "configuration": {
         "card": {
-            "headline": "Used configuration",
+            "headline": "Active configuration",
             "categories": {
-                "used_backend_base_url": "API Backend URL",
+                "used_backend_base_url": "API backend URL",
                 "number_of_audit_events": "Number of audit events",
-                "max_winners_per_day": "Number of max. winners per day"
+                "max_winners_per_day": "Max. number of winners per day"
             }
         }
     },
@@ -81,7 +81,7 @@
         "cards": {
             "password": {
                 "headline": "Change password",
-                "hint": "Changing the password signs you out on all your other devices.",
+                "hint": "Changing the password signs you out of all your other devices.",
                 "labels": {
                     "password_first": "New password",
                     "password_repeated": "Repeat password",
@@ -93,7 +93,7 @@
                 "strength": {
                     "label": "Strength:",
                     "meter_label": "Password strength: {0}, {1} of {2}",
-                    "very_weak": "Very Weak",
+                    "very_weak": "Very weak",
                     "weak": "Weak",
                     "fair": "Fair",
                     "good": "Good",
@@ -114,12 +114,12 @@
             "password_change_successful": {
                 "title": "Password changed",
                 "text": "Your password was successfully changed.",
-                "accept_button": "Ok"
+                "accept_button": "OK"
             },
             "password_change_failed": {
                 "title": "Password change failed",
-                "text": "Failed to change your password. Are you sure that your password was correct and typed in twice?",
-                "accept_button": "Ok"
+                "text": "Your password could not be changed. Are both passwords correct and identical?",
+                "accept_button": "OK"
             }
         }
     },
@@ -130,7 +130,7 @@
         "heading": {
             "eyebrow": "{0} of {1} doors opened",
             "title": "List of past winners",
-            "won": "{0} people already won in the raffle"
+            "won": "{0} people have already won"
         },
         "cards": {
             "winners": {
@@ -144,9 +144,9 @@
         "dialogs": {
             "remove_participant": {
                 "title": "Remove winner",
-                "text": "Are you sure that you want to remove {0} as a winner? The person will be added to the raffle and can be picked as a winner again.",
-                "accept_button": "Yes, remove the participant",
-                "cancel_button": "No, cancel removal",
+                "text": "Are you sure that you want to remove {0} as a winner? The person will be added back to the raffle and can be picked as a winner again.",
+                "accept_button": "Yes, remove winner",
+                "cancel_button": "No, cancel",
                 "error": "The winner could not be removed. Please try again."
             },
             "edit_participant": {
@@ -164,27 +164,27 @@
                 "description": "people are in the raffle"
             },
             "won": {
-                "description": "people already won in the raffle"
+                "description": "people have already won"
             },
             "eligible": {
-                "description": "people are still able to win"
+                "description": "people can still win"
             },
             "pick_new_winner": {
-                "description": "There are {0} winner(s) on the selected day already."
+                "description": "The selected day has {0} winner(s) so far."
             }
         },
         "participants": {
             "title": "Participants",
             "progress_label": "{0} of {1} participants have won",
-            "load_error": "The numbers of the participants could not be loaded. Please try again later."
+            "load_error": "The participant numbers could not be loaded. Please try again later."
         },
         "dialogs": {
             "new_winners": {
                 "title": "New winners",
                 "step": "Step {0} of 2 · {1}",
-                "text": "The following participants won on the selected day. Please select the corresponding packages for the winners and click on 'Continue':",
+                "text": "The following participants won on the selected day. Please select the corresponding packages for the winners and click 'Continue':",
                 "winner_paragraph_prefix": "The winners for",
-                "date_format": "EEEE, MMMM dd, yyyy",
+                "date_format": "EEEE, MMMM d, yyyy",
                 "missing_package": "Please select a package.",
                 "table": {
                     "error_package_selection": "Failed to select package"
@@ -199,16 +199,16 @@
                 "error_loading_winners": "The winners of this day could not be loaded."
             },
             "no_participants_left": {
-                "title": "Error on picking a new winner",
-                "text": "It seems that there are no participants left who did not win so far. I guess the raffle is over now :).",
+                "title": "Error picking a new winner",
+                "text": "It seems that there are no participants left who haven't won yet. Looks like the raffle is over :)",
                 "accept_button": "Okay"
             },
             "unknown_error": {
-                "title": "Error on picking a new winner",
-                "text": "We could not pick a new winner since an unknown error occurred. Please try reloading the page and try to pick a new winner.",
+                "title": "Error picking a new winner",
+                "text": "A new winner could not be picked because of an unknown error. Please reload the page and try again.",
                 "accept_button": "Okay"
             },
-            "max_winners_per_day": "The maximum number of winners for this day is already picked."
+            "max_winners_per_day": "The maximum number of winners for this day has already been reached."
         },
         "pick_winner_button": "Pick new winners",
         "heading": {

@@ -39,7 +39,7 @@ describe('SelectedDoorCard', () => {
         renderCard();
 
         expect(screen.getByRole('heading', { name: 'Door No. 5' })).toBeInTheDocument();
-        expect(screen.getByText('Saturday, December 05, 2026')).toBeInTheDocument();
+        expect(screen.getByText('Saturday, December 5, 2026')).toBeInTheDocument();
     });
 
     test('lists the winners by package and fills the rest with open slots', () => {
@@ -52,7 +52,7 @@ describe('SelectedDoorCard', () => {
         expect(slots[1]).toHaveTextContent('Lena Roth');
         expect(slots[1]).toHaveTextContent('Package B');
         expect(slots.slice(2).every((slot) => slot.textContent?.includes(English.calendar.selected_door.open_slot))).toBe(true);
-        expect(screen.getByText('There are 2 winner(s) on the selected day already.')).toBeInTheDocument();
+        expect(screen.getByText('The selected day has 2 winner(s) so far.')).toBeInTheDocument();
     });
 
     test('marks a winner who has no package yet', () => {

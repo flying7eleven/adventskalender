@@ -112,7 +112,7 @@ describe('CalendarView', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
 
-        await waitFor(() => expect(screen.getByText(/unknown error occurred/)).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/unknown error/)).toBeInTheDocument());
         expect(screen.getByRole('button', { name: /Pick new winners/, hidden: true })).not.toBeDisabled();
     });
 
@@ -124,7 +124,7 @@ describe('CalendarView', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
 
-        await waitFor(() => expect(screen.getByText(/unknown error occurred/)).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/unknown error/)).toBeInTheDocument());
         expect(screen.getByRole('button', { name: /Pick new winners/, hidden: true })).not.toBeDisabled();
         consoleError.mockRestore();
     });
@@ -136,7 +136,7 @@ describe('CalendarView', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
 
-        await waitFor(() => expect(screen.getByText(/unknown error occurred/)).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/unknown error/)).toBeInTheDocument());
         expect(screen.getByRole('button', { name: /Pick new winners/, hidden: true })).not.toBeDisabled();
     });
 
@@ -148,7 +148,7 @@ describe('CalendarView', () => {
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
 
         await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(`${API_BACKEND_URL}/auth/logout`, expect.anything()));
-        expect(screen.queryByText(/unknown error occurred/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/unknown error/)).not.toBeInTheDocument();
     });
 
     test('requests the counters without a Content-Type header', async () => {
@@ -168,10 +168,10 @@ describe('CalendarView', () => {
         await waitForAuth();
 
         await selectDay(2);
-        await waitFor(() => expect(screen.getByText(/There are 2 winner/)).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/day has 2 winner/)).toBeInTheDocument());
 
         await selectDay(3);
-        await waitFor(() => expect(screen.getByText(/There are 0 winner/)).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/day has 0 winner/)).toBeInTheDocument());
         expect((global.fetch as Mock).mock.calls.some(([url]) => String(url).endsWith('/count') && String(url).includes('/participants/won/'))).toBe(false);
     });
 
@@ -184,7 +184,7 @@ describe('CalendarView', () => {
             renderView();
             await waitForAuth();
 
-            await waitFor(() => expect(screen.getByText(/There are 8 winner/)).toBeInTheDocument());
+            await waitFor(() => expect(screen.getByText(/day has 8 winner/)).toBeInTheDocument());
             expect(screen.queryByRole('button', { name: /Pick new winners/ })).not.toBeInTheDocument();
             expect(screen.getByText(English.calendar.dialogs.max_winners_per_day)).toBeInTheDocument();
         } finally {
@@ -260,7 +260,7 @@ describe('CalendarView', () => {
         renderView();
         await waitFor(() => expect(resolveCount).toBeDefined());
         await selectDay(2);
-        await waitFor(() => expect(screen.getByText(/There are 1 winner/)).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText(/day has 1 winner/)).toBeInTheDocument());
 
         expect(screen.getByRole('button', { name: /Pick new winners/ })).toBeDisabled();
 
