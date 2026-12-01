@@ -1,7 +1,7 @@
 services:
   adventskalender_database:
     container_name: adventskalender_database
-    image: postgres:19
+    image: postgres:19 # the backend tests use the same image, see start_postgres in adventskalender-backend/tests/common/mod.rs
     volumes:
       - ./.volumes/postgres_data:/var/lib/postgresql:rw
     environment:
