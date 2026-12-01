@@ -16,3 +16,8 @@
 
 - Colors come from the tokens in `adventskalender-frontend/src/index.css`: `:root` holds the light theme, `.dark` the dark theme, and `@theme inline` exposes them as Tailwind classes (`bg-card`, `text-gold-ink`, `border-border-subtle`, …). Components use these classes, never hex values or Tailwind palette colors, so both themes stay in sync.
 - Fonts are bundled through the `@fontsource-variable` packages, since the CSP allows only `font-src 'self'`. `font-display` (Bricolage Grotesque) is for headings and numbers, `font-sans` (Instrument Sans) for everything else.
+
+## Loomwork
+
+- The board is project `XMAS`. Loomwork MCP tools take the project key as `project`, not `project_id`.
+- In omp Eval, `tool.mcp__loomwork_*` returns a dict whose `text` field holds the JSON response.
