@@ -19,7 +19,7 @@ const mockFetch = (putStatus: number) => {
         Promise.resolve({
             status: url.endsWith('/auth/me') ? 200 : putStatus,
             ok: url.endsWith('/auth/me') ? true : putStatus < 400,
-            json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
+            json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }),
         } as Response)
     );
 };
@@ -129,7 +129,7 @@ describe('EditWinnerDialog', () => {
     test('keeps both selections when two packages are selected before the first request finishes', async () => {
         const pendingPuts: (() => void)[] = [];
         global.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
-            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) } as Response;
+            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response;
             if (init?.method === 'PUT') {
                 return new Promise<Response>((resolve) => pendingPuts.push(() => resolve(response)));
             }
@@ -160,7 +160,7 @@ describe('EditWinnerDialog', () => {
     test('blocks the packages of a winner while the selection of that winner is saved', async () => {
         const pendingPuts: (() => void)[] = [];
         global.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
-            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) } as Response;
+            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response;
             if (init?.method === 'PUT') {
                 return new Promise<Response>((resolve) => pendingPuts.push(() => resolve(response)));
             }

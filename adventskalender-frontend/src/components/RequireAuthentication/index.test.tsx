@@ -36,7 +36,7 @@ const mockSessionCheck = (response: () => Promise<Response>) => {
 
 describe('RequireAuthentication', () => {
     test('shows the page to an authenticated user', async () => {
-        mockSessionCheck(() => Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 3600 }) } as Response));
+        mockSessionCheck(() => Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 3600 }) } as Response));
         renderProtectedPage();
 
         expect(await screen.findByText('protected content')).toBeInTheDocument();

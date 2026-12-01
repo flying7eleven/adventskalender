@@ -32,7 +32,7 @@ describe('WinnerCard', () => {
             Promise.resolve({
                 status: url.endsWith('/auth/me') ? 200 : 204,
                 ok: true,
-                json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
+                json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }),
             } as Response)
         );
         (globalThis as unknown as { __DEV__: boolean }).__DEV__ = true;

@@ -23,7 +23,7 @@ const mockFetch = (participantPutStatus?: number) => {
         Promise.resolve({
             status: url.endsWith('/auth/me') ? 200 : url.includes('/participants/') && participantPutStatus ? participantPutStatus : 204,
             ok: url.endsWith('/auth/me') ? true : !participantPutStatus || participantPutStatus < 400,
-            json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
+            json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }),
         } as Response)
     );
 };
@@ -173,7 +173,7 @@ describe('WinnerDialog', () => {
             Promise.resolve({
                 status: url.endsWith('/auth/me') ? 200 : url.includes('/participants/won/') ? 500 : 204,
                 ok: url.endsWith('/auth/me'),
-                json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
+                json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }),
             } as Response)
         );
         const setDialogOpenStateFunction = vi.fn();
@@ -279,7 +279,7 @@ describe('WinnerDialog', () => {
             if (url.endsWith('/participants/won/2026-12-06')) {
                 return winnersOfTheDay.shift()!();
             }
-            return Promise.resolve({ status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 3600 }) } as Response);
+            return Promise.resolve({ status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 3600 }) } as Response);
         });
         const tree = (dialogWinners: typeof winners) => (
             <MemoryRouter>
@@ -309,7 +309,7 @@ describe('WinnerDialog', () => {
             if (url.endsWith('/participants/won/2026-12-06')) {
                 return winnersOfTheDay.shift()!();
             }
-            return Promise.resolve({ status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 3600 }) } as Response);
+            return Promise.resolve({ status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 3600 }) } as Response);
         });
         const tree = (dialogWinners: typeof winners) => (
             <MemoryRouter>
@@ -339,7 +339,7 @@ describe('WinnerDialog', () => {
     ])('shows a translated error in %s when the winners of the day cannot be loaded', async (_, language) => {
         global.fetch = vi.fn().mockImplementation((url: string) => {
             if (url.endsWith('/auth/me')) {
-                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) } as Response);
+                return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response);
             }
             if (url.endsWith('/participants/won/2026-12-06')) {
                 return Promise.resolve({ status: 500, ok: false } as Response);
@@ -383,7 +383,7 @@ describe('WinnerDialog', () => {
             return Promise.resolve({
                 status: url.endsWith('/auth/me') ? 200 : fails ? 500 : 204,
                 ok: !fails,
-                json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
+                json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }),
             } as Response);
         });
         const setDialogOpenStateFunction = vi.fn();
@@ -418,7 +418,7 @@ describe('WinnerDialog', () => {
             return Promise.resolve({
                 status: url.endsWith('/auth/me') ? 200 : fails ? 500 : 204,
                 ok: !fails,
-                json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
+                json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }),
             } as Response);
         });
         const setDialogOpenStateFunction = vi.fn();
@@ -455,7 +455,7 @@ describe('WinnerDialog', () => {
             return Promise.resolve({
                 status: url.endsWith('/auth/me') ? 200 : isTaken ? 409 : 204,
                 ok: !isTaken,
-                json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }),
+                json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }),
             } as Response);
         });
         renderDialog(vi.fn(), { dialogWinners: winners.slice(0, 3) });
@@ -483,7 +483,7 @@ describe('WinnerDialog', () => {
     test('keeps both selections when two packages are selected before the first request finishes', async () => {
         const pendingPuts: (() => void)[] = [];
         (global.fetch as Mock).mockImplementation((url: string, init?: RequestInit) => {
-            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) } as Response;
+            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response;
             if (init?.method === 'PUT') {
                 return new Promise<Response>((resolve) => pendingPuts.push(() => resolve(response)));
             }
@@ -504,7 +504,7 @@ describe('WinnerDialog', () => {
     test('blocks the packages of a winner while the selection of that winner is saved', async () => {
         const pendingPuts: (() => void)[] = [];
         (global.fetch as Mock).mockImplementation((url: string, init?: RequestInit) => {
-            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) } as Response;
+            const response = { status: url.endsWith('/auth/me') ? 200 : 204, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) } as Response;
             if (init?.method === 'PUT') {
                 return new Promise<Response>((resolve) => pendingPuts.push(() => resolve(response)));
             }

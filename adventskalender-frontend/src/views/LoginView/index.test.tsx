@@ -82,12 +82,14 @@ describe('LoginView', () => {
                         value={{
                             isAuthenticated: false,
                             isLoading: false,
+                            isAdmin: false,
                             expiresIn: null,
                             hasSessionExpired,
                             signin: vi.fn(),
                             signout: vi.fn(),
                             expireSession: vi.fn(),
                             refresh: vi.fn(),
+                            recheckRole: vi.fn(),
                         }}
                     >
                         <LoginView />
@@ -118,7 +120,7 @@ describe('LoginView sign in', () => {
     test('redirects an already authenticated user to the page they came from', async () => {
         mockFetch(
             () => Promise.resolve(jsonResponse({}, 401)),
-            () => Promise.resolve(jsonResponse({ username: 'test', expires_in: 60 * 60 }))
+            () => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 60 * 60 }))
         );
         renderLoginView([fromState({ pathname: '/calendar', search: '?day=3', hash: '#winners' })]);
 
@@ -129,7 +131,7 @@ describe('LoginView sign in', () => {
     test('redirects an already authenticated user without a previous page to the dashboard', async () => {
         mockFetch(
             () => Promise.resolve(jsonResponse({}, 401)),
-            () => Promise.resolve(jsonResponse({ username: 'test', expires_in: 60 * 60 }))
+            () => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 60 * 60 }))
         );
         renderLoginView();
 
@@ -137,7 +139,7 @@ describe('LoginView sign in', () => {
     });
 
     test('keeps path, query and hash of the original page after signing in', async () => {
-        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', expires_in: 60 * 60 })));
+        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 60 * 60 })));
         renderLoginView([fromState({ pathname: '/calendar', search: '?day=3', hash: '#winners' })]);
 
         await submitCredentials(userEvent.setup());
@@ -146,7 +148,7 @@ describe('LoginView sign in', () => {
     });
 
     test('goes to the dashboard after signing in when the login page was opened directly', async () => {
-        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', expires_in: 60 * 60 })));
+        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 60 * 60 })));
         renderLoginView(['/login']);
 
         await submitCredentials(userEvent.setup());
@@ -233,7 +235,7 @@ describe('LoginView sign in', () => {
 
     test('replaces the alert of a failed attempt with the outcome of the next attempt', async () => {
         let tokenStatus = 401;
-        mockFetch(() => Promise.resolve(jsonResponse(tokenStatus === 200 ? { username: 'test', expires_in: 3600 } : {}, tokenStatus)));
+        mockFetch(() => Promise.resolve(jsonResponse(tokenStatus === 200 ? { username: 'test', role: 'drawer', expires_in: 3600 } : {}, tokenStatus)));
         renderLoginView();
         const user = userEvent.setup();
 

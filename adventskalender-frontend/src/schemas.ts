@@ -42,8 +42,13 @@ export const WinnersOnDateMapSchema = z.record(z.string(), z.array(ParticipantSc
 export type Participant = z.infer<typeof ParticipantSchema>;
 export type WinnersOnDateMap = z.infer<typeof WinnersOnDateMapSchema>;
 
+export const RoleSchema = z.enum(['admin', 'drawer']);
+
+export type Role = z.infer<typeof RoleSchema>;
+
 // Schema for session information returned by /auth/token, /auth/me and /auth/refresh
 export const SessionInformationSchema = z.object({
     username: z.string().min(1),
+    role: RoleSchema,
     expires_in: z.number().int().nonnegative(),
 });

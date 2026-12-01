@@ -39,7 +39,7 @@ const mockWinnerResponses = (...responses: (() => FakeResponse | Promise<FakeRes
     let call = 0;
     global.fetch = vi.fn().mockImplementation(async (url: string) => {
         if (url === `${API_BACKEND_URL}/auth/me`) {
-            return json(200, { username: 'test', expires_in: 3600 });
+            return json(200, { username: 'test', role: 'drawer', expires_in: 3600 });
         }
         if (url === `${API_BACKEND_URL}/auth/logout`) {
             return { status: 204, ok: true, json: () => Promise.reject(new Error('no body')) };

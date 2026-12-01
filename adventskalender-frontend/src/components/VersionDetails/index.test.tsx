@@ -90,7 +90,7 @@ describe('VersionDetails', () => {
             if (String(url) === `${API_BACKEND_URL}/version`) {
                 return Promise.resolve({ status: 503, ok: false, json: () => Promise.reject(new Error('no body')) } as unknown as Response);
             }
-            return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 3600 }) } as unknown as Response);
+            return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 3600 }) } as unknown as Response);
         });
 
         renderView();

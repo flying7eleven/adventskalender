@@ -17,6 +17,9 @@
             "group_label": "Paket für {0}",
             "package_label": "Paket {0}",
             "taken_suffix": ", bereits vergeben"
+        },
+        "not_allowed": {
+            "message": "Diese Seite ist nur für Admins verfügbar."
         }
     },
     "login": {

@@ -67,7 +67,7 @@ describe('AuthenticationProvider session check', () => {
     test('is authenticated with the reported expiry when /auth/me returns valid session information', async () => {
         mockFetch(
             () => Promise.resolve(jsonResponse({}, 401)),
-            () => Promise.resolve(jsonResponse({ username: 'test', expires_in: 120 }))
+            () => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 120 }))
         );
 
         const probe = await renderReadyProbe();
@@ -166,7 +166,7 @@ describe('AuthenticationProvider signin', () => {
     });
 
     test('starts the session from the token response and does not fetch the session information again', async () => {
-        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', expires_in: 60 * 60 })));
+        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 60 * 60 })));
         const probe = await renderReadyProbe();
 
         const callbacks = signinCallbacks();
@@ -198,7 +198,7 @@ describe('AuthenticationProvider signin', () => {
 
     test('reports an error instead of invalid credentials when the token response does not match the schema', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
-        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', expires_in: 'soon' })));
+        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 'soon' })));
         const probe = await renderReadyProbe();
 
         const callbacks = signinCallbacks();
@@ -234,7 +234,7 @@ describe('AuthenticationProvider signin', () => {
     });
 
     test('accepts a token response whose session is already in its last second', async () => {
-        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', expires_in: 0 })));
+        mockFetch(() => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 0 })));
         const probe = await renderReadyProbe();
 
         const callbacks = signinCallbacks();
@@ -253,8 +253,8 @@ describe('AuthenticationProvider session expiry', () => {
 
     test('signs out locally and remembers the expired session until the next sign in', async () => {
         mockFetch(
-            () => Promise.resolve(jsonResponse({ username: 'test', expires_in: 3600 })),
-            () => Promise.resolve(jsonResponse({ username: 'test', expires_in: 3600 }))
+            () => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 3600 })),
+            () => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 3600 }))
         );
         const probe = await renderReadyProbe();
         expect(probe.isAuthenticated).toBe(true);
@@ -270,5 +270,123 @@ describe('AuthenticationProvider session expiry', () => {
 
         await waitFor(() => expect(probe.isAuthenticated).toBe(true));
         expect(probe.hasSessionExpired).toBe(false);
+    });
+});
+
+interface RoleProbeState {
+    isAdmin: boolean;
+    isAuthenticated: boolean;
+    isLoading: boolean;
+    hasSessionExpired: boolean;
+    signin: SigninFn | null;
+    recheckRole: (() => void) | null;
+    refresh: ((onSuccess: (expiresIn: number) => void, onFailure: () => void) => void) | null;
+}
+
+const renderRoleProbe = async () => {
+    const state: RoleProbeState = { isAdmin: false, isAuthenticated: false, isLoading: true, hasSessionExpired: false, signin: null, recheckRole: null, refresh: null };
+    const ProbeComponent = () => {
+        const auth = useAuthentication();
+        state.isAdmin = auth.isAdmin;
+        state.isAuthenticated = auth.isAuthenticated;
+        state.isLoading = auth.isLoading;
+        state.hasSessionExpired = auth.hasSessionExpired;
+        state.signin = auth.signin;
+        state.recheckRole = auth.recheckRole;
+        state.refresh = auth.refresh;
+        return null;
+    };
+    render(
+        <AuthenticationProvider>
+            <ProbeComponent />
+        </AuthenticationProvider>
+    );
+    await waitFor(() => expect(state.isLoading).toBe(false));
+    return state;
+};
+
+const mockRoutes = (responses: Record<string, Array<() => Promise<Response>>>) => {
+    global.fetch = vi.fn().mockImplementation((url: RequestInfo | URL) => {
+        const path = String(url).replace(API_BACKEND_URL, '');
+        const queue = responses[path];
+        const respond = queue.length > 1 ? queue.shift()! : queue[0];
+        return respond();
+    });
+};
+
+describe('AuthenticationProvider role', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    test('knows an admin from the session check', async () => {
+        mockRoutes({ '/auth/me': [() => Promise.resolve(jsonResponse({ username: 'test', role: 'admin', expires_in: 3600 }))] });
+
+        const probe = await renderRoleProbe();
+
+        expect(probe.isAdmin).toBe(true);
+    });
+
+    test('knows a drawer from the session check', async () => {
+        mockRoutes({ '/auth/me': [() => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 3600 }))] });
+
+        const probe = await renderRoleProbe();
+
+        expect(probe.isAuthenticated).toBe(true);
+        expect(probe.isAdmin).toBe(false);
+    });
+
+    test('takes the role from the login response', async () => {
+        mockRoutes({
+            '/auth/me': [() => Promise.resolve(jsonResponse({}, 401))],
+            '/auth/token': [() => Promise.resolve(jsonResponse({ username: 'test', role: 'admin', expires_in: 3600 }))],
+        });
+        const probe = await renderRoleProbe();
+
+        act(() => probe.signin!('user', 'password', signinCallbacks()));
+
+        await waitFor(() => expect(probe.isAdmin).toBe(true));
+    });
+
+    test('takes the role from a refresh', async () => {
+        mockRoutes({
+            '/auth/me': [() => Promise.resolve(jsonResponse({ username: 'test', role: 'admin', expires_in: 3600 }))],
+            '/auth/refresh': [() => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 3600 }))],
+        });
+        const probe = await renderRoleProbe();
+
+        act(() => probe.refresh!(vi.fn(), vi.fn()));
+
+        await waitFor(() => expect(probe.isAdmin).toBe(false));
+    });
+
+    test('drops the admin rights but keeps the session when a recheck reports a demoted user', async () => {
+        mockRoutes({
+            '/auth/me': [
+                () => Promise.resolve(jsonResponse({ username: 'test', role: 'admin', expires_in: 3600 })),
+                () => Promise.resolve(jsonResponse({ username: 'test', role: 'drawer', expires_in: 3500 })),
+            ],
+        });
+        const probe = await renderRoleProbe();
+        expect(probe.isAdmin).toBe(true);
+
+        act(() => probe.recheckRole!());
+
+        await waitFor(() => expect(probe.isAdmin).toBe(false));
+        expect(probe.isAuthenticated).toBe(true);
+        expect(probe.hasSessionExpired).toBe(false);
+    });
+
+    test('expires the session when a recheck finds no valid session', async () => {
+        mockRoutes({
+            '/auth/me': [() => Promise.resolve(jsonResponse({ username: 'test', role: 'admin', expires_in: 3600 })), () => Promise.resolve(jsonResponse({}, 403))],
+        });
+        const probe = await renderRoleProbe();
+
+        act(() => probe.recheckRole!());
+
+        await waitFor(() => expect(probe.hasSessionExpired).toBe(true));
+        expect(probe.isAuthenticated).toBe(false);
+        expect(probe.isAdmin).toBe(false);
     });
 });

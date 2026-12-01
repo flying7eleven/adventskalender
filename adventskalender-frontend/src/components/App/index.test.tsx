@@ -13,7 +13,7 @@ import { API_BACKEND_URL } from '../../api';
 
 const json = (body: unknown, status = 200) => ({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) }) as Response;
 
-const session = { username: 'test', expires_in: 60 * 60 };
+const session = { username: 'test', role: 'drawer', expires_in: 60 * 60 };
 
 const mockBackend = ({ authenticated }: { authenticated: boolean }) => {
     global.fetch = vi.fn().mockImplementation((url: string) => {

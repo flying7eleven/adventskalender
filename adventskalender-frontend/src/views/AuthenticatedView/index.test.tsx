@@ -77,7 +77,7 @@ describe('AuthenticatedView session handling', () => {
             if (url === `${API_BACKEND_URL}/auth/me`) {
                 authMeCalls += 1;
                 if (authMeCalls === 1) {
-                    return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                    return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
                 }
                 return { status: 401, ok: false, json: () => Promise.reject(new Error('no body')) };
             }
@@ -99,10 +99,10 @@ describe('AuthenticatedView session handling', () => {
     test('stay logged in asks the backend to refresh the session and reschedules with the new expiry', async () => {
         mockFetchWith((url) => {
             if (url === `${API_BACKEND_URL}/auth/me`) {
-                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
             }
             if (url === `${API_BACKEND_URL}/auth/refresh`) {
-                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 2 * 60 * 60 }) };
+                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 2 * 60 * 60 }) };
             }
             return { status: 204, ok: true, json: () => Promise.reject(new Error('no body')) };
         });
@@ -129,12 +129,12 @@ describe('AuthenticatedView session handling', () => {
             if (url === `${API_BACKEND_URL}/auth/me`) {
                 authMeCalls += 1;
                 if (authMeCalls === 1) {
-                    return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                    return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
                 }
                 return { status: 401, ok: false, json: () => Promise.reject(new Error('no body')) };
             }
             if (url === `${API_BACKEND_URL}/auth/refresh`) {
-                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
             }
             return { status: 204, ok: true, json: () => Promise.reject(new Error('no body')) };
         });
@@ -169,7 +169,7 @@ describe('AuthenticatedView session handling', () => {
     test('stay logged in logs the user out when the refresh fails', async () => {
         mockFetchWith((url) => {
             if (url === `${API_BACKEND_URL}/auth/me`) {
-                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
             }
             if (url === `${API_BACKEND_URL}/auth/refresh`) {
                 return { status: 401, ok: false, json: () => Promise.reject(new Error('no body')) };
@@ -195,7 +195,7 @@ describe('AuthenticatedView session handling', () => {
     test('reschedules instead of logging out when another tab has refreshed the session', async () => {
         mockFetchWith((url) => {
             if (url === `${API_BACKEND_URL}/auth/me`) {
-                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
             }
             return { status: 204, ok: true, json: () => Promise.reject(new Error('no body')) };
         });
@@ -227,7 +227,7 @@ describe('AuthenticatedView session handling', () => {
             if (url === `${API_BACKEND_URL}/auth/me`) {
                 authMeCalls += 1;
                 if (authMeCalls === 1) {
-                    return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                    return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
                 }
                 return { status: 401, ok: false, json: () => Promise.reject(new Error('no body')) };
             }
@@ -247,7 +247,7 @@ describe('AuthenticatedView session handling', () => {
     test('explicit logout asks the backend to end the session and shows the login page', async () => {
         mockFetchWith((url) => {
             if (url === `${API_BACKEND_URL}/auth/me`) {
-                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', expires_in: 60 * 60 }) };
+                return { status: 200, ok: true, json: () => Promise.resolve({ username: 'test', role: 'drawer', expires_in: 60 * 60 }) };
             }
             return { status: 204, ok: true, json: () => Promise.reject(new Error('no body')) };
         });
