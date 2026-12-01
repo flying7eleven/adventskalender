@@ -69,3 +69,18 @@ export const WinnerLimitsSchema = z.object({
 });
 
 export type WinnerLimits = z.infer<typeof WinnerLimitsSchema>;
+
+// Schema for a user as the user management of /users returns it
+export const UserSummarySchema = z.object({
+    id: z.number().int().positive(),
+    username: z.string().min(1),
+    role: RoleSchema,
+    active: z.boolean(),
+});
+
+export const UserSummaryArraySchema = z.array(UserSummarySchema);
+
+export type UserSummary = z.infer<typeof UserSummarySchema>;
+
+// Schema for the body of a rejected request which names its reason
+export const RejectionSchema = z.object({ reason: z.string() });

@@ -25,6 +25,8 @@ const mockBackend = ({ authenticated, role = 'drawer' }: { authenticated: boolea
                 return Promise.resolve(json({}));
             case `${API_BACKEND_URL}/winner-limits`:
                 return Promise.resolve(json({ default_max_winners: 8, days: [] }));
+            case `${API_BACKEND_URL}/users`:
+                return Promise.resolve(json([{ id: 1, username: 'test', role, active: true }]));
             case `${API_BACKEND_URL}/participants/count`:
                 return Promise.resolve(json({ number_of_participants: 10, number_of_participants_won: 3, number_of_participants_still_in_raffle: 7 }));
             default:
@@ -70,6 +72,22 @@ describe('App routing', () => {
 
         expect(await screen.findByText(English.global.not_allowed.message)).toBeInTheDocument();
         expect(screen.queryByRole('heading', { level: 1, name: English.admin.limits.title })).not.toBeInTheDocument();
+    });
+
+    test('shows the users to an admin at /admin/users', async () => {
+        mockBackend({ authenticated: true, role: 'admin' });
+        openApp('/admin/users');
+
+        expect(await screen.findByRole('heading', { level: 1, name: English.admin.users.title })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: English.global.navigation.users })).toHaveAttribute('aria-current', 'page');
+    });
+
+    test('keeps the users from a drawer', async () => {
+        mockBackend({ authenticated: true });
+        openApp('/admin/users');
+
+        expect(await screen.findByText(English.global.not_allowed.message)).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { level: 1, name: English.admin.users.title })).not.toBeInTheDocument();
     });
 
     test('shows the calendar to an authenticated user', async () => {

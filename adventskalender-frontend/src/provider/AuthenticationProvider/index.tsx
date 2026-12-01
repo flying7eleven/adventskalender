@@ -8,7 +8,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
     const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [expiresIn, setExpiresIn] = useState<number | null>(null);
-    const [role, setRole] = useState<Role | null>(null);
+    const [user, setUser] = useState<{ username: string; role: Role } | null>(null);
     const [hasSessionExpired, setHasSessionExpired] = useState<boolean>(false);
 
     // Check authentication status on mount by calling /auth/me
@@ -17,12 +17,12 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
             .then((sessionInformation) => {
                 setIsAuthenticated(true);
                 setExpiresIn(sessionInformation.expires_in);
-                setRole(sessionInformation.role);
+                setUser({ username: sessionInformation.username, role: sessionInformation.role });
             })
             .catch(() => {
                 setIsAuthenticated(false);
                 setExpiresIn(null);
-                setRole(null);
+                setUser(null);
             })
             .finally(() => {
                 setIsLoading(false);
@@ -40,7 +40,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
         apiFetch('/auth/token', SessionInformationSchema, { method: 'POST', body: requestData }).then(
             (sessionInformation) => {
                 setExpiresIn(sessionInformation.expires_in);
-                setRole(sessionInformation.role);
+                setUser({ username: sessionInformation.username, role: sessionInformation.role });
                 setIsAuthenticated(true);
                 setHasSessionExpired(false);
                 callbacks.onSuccess();
@@ -48,7 +48,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
             (error: unknown) => {
                 setIsAuthenticated(false);
                 setExpiresIn(null);
-                setRole(null);
+                setUser(null);
                 if ((error instanceof ApiAuthExpiredError && error.status === 401) || (error instanceof ApiResponseError && error.status === 400)) {
                     callbacks.onInvalidCredentials();
                 } else if (error instanceof ApiResponseError && error.status === 429) {
@@ -64,7 +64,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
     const signoutLocally = () => {
         setIsAuthenticated(false);
         setExpiresIn(null);
-        setRole(null);
+        setUser(null);
     };
 
     // the backend already ended the session, so only the local state is cleared; the login page names the expiry
@@ -87,7 +87,7 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
         apiFetch('/auth/refresh', SessionInformationSchema, { method: 'POST' })
             .then((sessionInformation) => {
                 setExpiresIn(sessionInformation.expires_in);
-                setRole(sessionInformation.role);
+                setUser({ username: sessionInformation.username, role: sessionInformation.role });
                 successCallback(sessionInformation.expires_in);
             })
             .catch(() => {
@@ -99,11 +99,23 @@ export const AuthenticationProvider = ({ children }: { children: ReactNode }) =>
     // the current session: a demoted admin keeps the session without the admin pages, an ended session expires
     const recheckRole = useCallback(() => {
         apiFetch('/auth/me', SessionInformationSchema)
-            .then((sessionInformation) => setRole(sessionInformation.role))
+            .then((sessionInformation) => setUser({ username: sessionInformation.username, role: sessionInformation.role }))
             .catch(() => expireSession());
     }, [expireSession]);
 
-    const value = { isAuthenticated, isLoading, isAdmin: role === 'admin', expiresIn, hasSessionExpired, signin, signout, expireSession, refresh, recheckRole };
+    const value = {
+        isAuthenticated,
+        isLoading,
+        username: user?.username ?? null,
+        isAdmin: user?.role === 'admin',
+        expiresIn,
+        hasSessionExpired,
+        signin,
+        signout,
+        expireSession,
+        refresh,
+        recheckRole,
+    };
 
     return <AuthenticationContext.Provider value={value}>{children}</AuthenticationContext.Provider>;
 };

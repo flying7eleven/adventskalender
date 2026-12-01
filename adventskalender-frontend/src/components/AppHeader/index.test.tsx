@@ -39,16 +39,19 @@ describe('AppHeader', () => {
         expect(within(navigation).getByRole('link', { name: English.global.navigation.settings })).toHaveAttribute('href', '/settings');
     });
 
-    test('links the winner limits only for admins', () => {
+    test('links the admin pages only for admins', () => {
         renderHeader('/', true);
+        const navigation = screen.getByRole('navigation');
 
-        expect(within(screen.getByRole('navigation')).getByRole('link', { name: English.global.navigation.winner_limits })).toHaveAttribute('href', '/admin/limits');
+        expect(within(navigation).getByRole('link', { name: English.global.navigation.winner_limits })).toHaveAttribute('href', '/admin/limits');
+        expect(within(navigation).getByRole('link', { name: English.global.navigation.users })).toHaveAttribute('href', '/admin/users');
     });
 
     test('shows drawers no admin links', () => {
         renderHeader();
 
         expect(screen.queryByRole('link', { name: English.global.navigation.winner_limits })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: English.global.navigation.users })).not.toBeInTheDocument();
     });
 
     test('marks only the link of the current page as current', () => {

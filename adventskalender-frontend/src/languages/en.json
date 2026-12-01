@@ -4,7 +4,8 @@
             "calendar": "Calendar",
             "winners": "Past winners",
             "settings": "Settings",
-            "winner_limits": "Winners per day"
+            "winner_limits": "Winners per day",
+            "users": "Users"
         },
         "header": {
             "app_title": "Adventskalender",
@@ -304,6 +305,74 @@
             "failed": "The number of winners could not be saved. Please try again.",
             "loading": "Loading the number of winners…",
             "load_error": "The number of winners per day could not be loaded. Please try again later."
+        },
+        "users": {
+            "title": "Users",
+            "lead": "Create users, give them a role and deactivate those who no longer take part.",
+            "loading": "Loading the users…",
+            "load_error": "The users could not be loaded. Please try again later.",
+            "columns": {
+                "username": "Username",
+                "role": "Role",
+                "state": "State",
+                "actions": "Actions"
+            },
+            "roles": {
+                "admin": "Admin",
+                "drawer": "Drawer"
+            },
+            "states": {
+                "active": "Active",
+                "inactive": "Deactivated"
+            },
+            "own_account": "(you)",
+            "actions": {
+                "make_admin": "Make admin",
+                "make_drawer": "Make drawer",
+                "deactivate": "Deactivate",
+                "activate": "Reactivate",
+                "reset_password": "Reset password"
+            },
+            "create": {
+                "headline": "Create user",
+                "username": "Username",
+                "password": "Initial password",
+                "role": "Role",
+                "submit": "Create"
+            },
+            "dialogs": {
+                "confirm": "Confirm",
+                "cancel": "Cancel",
+                "new_password": "New password",
+                "make_admin_title": "Make {0} an admin?",
+                "make_admin_text": "{0} can then also set the number of winners and manage users.",
+                "make_drawer_title": "Make {0} a drawer?",
+                "make_drawer_text": "{0} can then only pick and edit winners.",
+                "deactivate_title": "Deactivate {0}?",
+                "deactivate_text": "{0} is signed out on all devices and can no longer sign in.",
+                "activate_title": "Reactivate {0}?",
+                "activate_text": "{0} can sign in again.",
+                "reset_password_title": "Reset the password of {0}",
+                "reset_password_text": "{0} is signed out on all devices and signs in with the new password."
+            },
+            "messages": {
+                "created": "The user was created.",
+                "role_changed": "The role was changed.",
+                "deactivated": "The user was deactivated.",
+                "activated": "The user was reactivated.",
+                "password_reset": "The password was reset."
+            },
+            "errors": {
+                "username_taken": "This username is already taken.",
+                "last_admin": "The last admin cannot give up the admin role.",
+                "own_account": "You cannot deactivate your own account.",
+                "invalid_username": "The username must have 1 to 64 characters without spaces at the start or end.",
+                "password_too_short": "The password must be at least 8 characters long.",
+                "password_too_long": "The password must not be longer than 72 bytes.",
+                "password_too_weak": "The password is too weak.",
+                "unknown_user": "This user no longer exists.",
+                "failed": "The change could not be saved. Please try again."
+            }
         }
     }
 }

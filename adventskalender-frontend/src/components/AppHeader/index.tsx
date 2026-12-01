@@ -38,9 +38,14 @@ export const AppHeader = ({ onLogout, isAdmin }: AppHeaderProps) => {
                         {localizationContext.translate('global.navigation.settings')}
                     </NavLink>
                     {isAdmin && (
-                        <NavLink to="/admin/limits" className={navigationLinkClassName}>
-                            {localizationContext.translate('global.navigation.winner_limits')}
-                        </NavLink>
+                        <>
+                            <NavLink to="/admin/limits" className={navigationLinkClassName}>
+                                {localizationContext.translate('global.navigation.winner_limits')}
+                            </NavLink>
+                            <NavLink to="/admin/users" className={navigationLinkClassName}>
+                                {localizationContext.translate('global.navigation.users')}
+                            </NavLink>
+                        </>
                     )}
                 </nav>
                 <div className="flex items-center gap-2">

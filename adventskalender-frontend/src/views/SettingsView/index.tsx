@@ -2,12 +2,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LocalizedText } from '../../components/LocalizedText';
-import { ChangeEvent, FormEvent, useContext, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useContext, useState } from 'react';
 import { LocalizationContext } from '../../provider/LocalizationContext';
 import { ApiResponseError, apiFetch } from '../../api';
 import { PasswordChangedDialog } from '../../dialogs/PasswordChangedDialog';
 import { PasswordNotChangedDialog } from '../../dialogs/PasswordNotChangedDialog';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
+import { usePasswordStrength } from '../../hooks/usePasswordStrength';
 import { VersionDetails } from '../../components/VersionDetails';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -32,10 +33,10 @@ export const SettingsView = () => {
     const [secondPassword, setSecondPassword] = useState<string>('');
     const [isPasswordChangedDialogOpen, setIsPasswordChangedDialogOpen] = useState<boolean>(false);
     const [isPasswordChangeFailedDialogOpen, setIsPasswordChangeFailedDialogOpen] = useState<boolean>(false);
-    const [isPasswordNotEqualFirst, setIsPasswordNotEqualFirst] = useState<boolean>(false);
     const [isPasswordNotEqualSecond, setIsPasswordNotEqualSecond] = useState<boolean>(false);
-    const [passwordStrength, setPasswordStrength] = useState<number | null>(null);
-    const latestFirstPassword = useRef<string>('');
+    const { score: passwordStrength, estimationFailed } = usePasswordStrength(firstPassword);
+    // without a strength estimation we cannot tell a weak password, the backend still validates it
+    const isPasswordNotEqualFirst = passwordStrength !== null && (isTooShort(firstPassword) || (!estimationFailed && passwordStrength < 2));
     const isFirstPasswordTooLong = utf8Encoder.encode(firstPassword).length > MAXIMUM_PASSWORD_BYTES;
     const hasFirstPasswordError = isPasswordNotEqualFirst || isFirstPasswordTooLong;
 
@@ -44,33 +45,7 @@ export const SettingsView = () => {
     };
 
     const handleChangeOfFirstPassword = (event: ChangeEvent<HTMLInputElement>) => {
-        const newPassword = event.target.value;
-        latestFirstPassword.current = newPassword;
-        setFirstPassword(newPassword);
-        if (!newPassword) {
-            setPasswordStrength(null);
-            setIsPasswordNotEqualFirst(false);
-            return;
-        }
-
-        // loaded on demand to keep the large zxcvbn dictionary out of the entry bundle
-        import('zxcvbn')
-            .then(({ default: zxcvbn }) => {
-                if (latestFirstPassword.current !== newPassword) {
-                    return;
-                }
-                const result = zxcvbn(newPassword);
-                setPasswordStrength(result.score);
-                setIsPasswordNotEqualFirst(isTooShort(newPassword) || result.score < 2);
-            })
-            .catch(() => {
-                if (latestFirstPassword.current !== newPassword) {
-                    return;
-                }
-                // without a strength estimation we cannot give the user feedback, the backend still validates it
-                setIsPasswordNotEqualFirst(isTooShort(newPassword));
-                setPasswordStrength(0);
-            });
+        setFirstPassword(event.target.value);
     };
 
     const handleChangeOfSecondPassword = (event: ChangeEvent<HTMLInputElement>) => {

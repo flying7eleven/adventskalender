@@ -10,6 +10,7 @@ export interface SigninCallbacks {
 interface AuthContextType {
     isAuthenticated: boolean;
     isLoading: boolean;
+    username: string | null;
     isAdmin: boolean;
     expiresIn: number | null;
     hasSessionExpired: boolean;

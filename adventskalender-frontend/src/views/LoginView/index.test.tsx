@@ -82,6 +82,7 @@ describe('LoginView', () => {
                         value={{
                             isAuthenticated: false,
                             isLoading: false,
+                            username: null,
                             isAdmin: false,
                             expiresIn: null,
                             hasSessionExpired,

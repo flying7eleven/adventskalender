@@ -11,6 +11,7 @@ import { PastWinnersView } from '../../views/PastWinnersView';
 import { SettingsView } from '../../views/SettingsView';
 import { LoginView } from '../../views/LoginView';
 import { WinnerLimitsView } from '../../views/WinnerLimitsView';
+import { UsersView } from '../../views/UsersView';
 import { RequireAdmin } from '../RequireAdmin';
 import { Toaster } from '@/components/ui/sonner';
 
@@ -57,6 +58,20 @@ export const App = () => {
                                                 content={
                                                     <RequireAdmin>
                                                         <WinnerLimitsView />
+                                                    </RequireAdmin>
+                                                }
+                                            />
+                                        </RequireAuthentication>
+                                    }
+                                />
+                                <Route
+                                    path="/admin/users"
+                                    element={
+                                        <RequireAuthentication>
+                                            <AuthenticatedView
+                                                content={
+                                                    <RequireAdmin>
+                                                        <UsersView />
                                                     </RequireAdmin>
                                                 }
                                             />

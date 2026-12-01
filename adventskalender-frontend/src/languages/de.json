@@ -4,7 +4,8 @@
             "calendar": "Kalender",
             "winners": "Vergangene Gewinner:innen",
             "settings": "Einstellungen",
-            "winner_limits": "Gewinner:innen pro Tag"
+            "winner_limits": "Gewinner:innen pro Tag",
+            "users": "Nutzer:innen"
         },
         "header": {
             "app_title": "Adventskalender",
@@ -304,6 +305,74 @@
             "failed": "Die Anzahl der Gewinner:innen konnte nicht gespeichert werden. Bitte versuche es erneut.",
             "loading": "Die Anzahl der Gewinner:innen wird geladen…",
             "load_error": "Die Anzahl der Gewinner:innen pro Tag konnte nicht geladen werden. Bitte versuche es später erneut."
+        },
+        "users": {
+            "title": "Nutzer:innen",
+            "lead": "Lege Nutzer:innen an, vergib ihre Rolle und deaktiviere, wer nicht mehr mitmacht.",
+            "loading": "Die Nutzer:innen werden geladen…",
+            "load_error": "Die Nutzer:innen konnten nicht geladen werden. Bitte versuche es später erneut.",
+            "columns": {
+                "username": "Benutzername",
+                "role": "Rolle",
+                "state": "Status",
+                "actions": "Aktionen"
+            },
+            "roles": {
+                "admin": "Admin",
+                "drawer": "Ziehende:r"
+            },
+            "states": {
+                "active": "Aktiv",
+                "inactive": "Deaktiviert"
+            },
+            "own_account": "(du)",
+            "actions": {
+                "make_admin": "Zum Admin machen",
+                "make_drawer": "Zur:zum Ziehenden machen",
+                "deactivate": "Deaktivieren",
+                "activate": "Reaktivieren",
+                "reset_password": "Passwort zurücksetzen"
+            },
+            "create": {
+                "headline": "Nutzer:in anlegen",
+                "username": "Benutzername",
+                "password": "Erstes Passwort",
+                "role": "Rolle",
+                "submit": "Anlegen"
+            },
+            "dialogs": {
+                "confirm": "Bestätigen",
+                "cancel": "Abbrechen",
+                "new_password": "Neues Passwort",
+                "make_admin_title": "{0} zum Admin machen?",
+                "make_admin_text": "{0} kann dann auch die Anzahl der Gewinner:innen festlegen und Nutzer:innen verwalten.",
+                "make_drawer_title": "{0} zur:zum Ziehenden machen?",
+                "make_drawer_text": "{0} kann dann nur noch Gewinner:innen ziehen und bearbeiten.",
+                "deactivate_title": "{0} deaktivieren?",
+                "deactivate_text": "{0} wird auf allen Geräten abgemeldet und kann sich nicht mehr anmelden.",
+                "activate_title": "{0} reaktivieren?",
+                "activate_text": "{0} kann sich wieder anmelden.",
+                "reset_password_title": "Passwort von {0} zurücksetzen",
+                "reset_password_text": "{0} wird auf allen Geräten abgemeldet und meldet sich mit dem neuen Passwort an."
+            },
+            "messages": {
+                "created": "Die Nutzer:in wurde angelegt.",
+                "role_changed": "Die Rolle wurde geändert.",
+                "deactivated": "Die Nutzer:in wurde deaktiviert.",
+                "activated": "Die Nutzer:in wurde reaktiviert.",
+                "password_reset": "Das Passwort wurde zurückgesetzt."
+            },
+            "errors": {
+                "username_taken": "Dieser Benutzername ist schon vergeben.",
+                "last_admin": "Der letzte Admin kann die Admin-Rolle nicht abgeben.",
+                "own_account": "Du kannst dein eigenes Konto nicht deaktivieren.",
+                "invalid_username": "Der Benutzername muss 1 bis 64 Zeichen ohne Leerzeichen am Anfang oder Ende haben.",
+                "password_too_short": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+                "password_too_long": "Das Passwort darf nicht länger als 72 Bytes sein.",
+                "password_too_weak": "Das Passwort ist zu schwach.",
+                "unknown_user": "Diese Nutzer:in gibt es nicht mehr.",
+                "failed": "Die Änderung konnte nicht gespeichert werden. Bitte versuche es erneut."
+            }
         }
     }
 }
