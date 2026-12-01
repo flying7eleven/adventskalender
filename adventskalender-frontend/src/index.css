@@ -31,6 +31,12 @@
         --festive-orange: #e08a2e;
         --festive-cream: #f2efe6;
         --festive-cream-edge: #cbbfa9;
+        --festive-contrast: #12463a;
+        --festive-sparkle: #b8860b;
+        --festive-green: #2f6b58;
+        --festive-teal: #4e9a84;
+        --festive-brown: #6b4a2b;
+        --festive-ornament: #d9584c;
 
         --radius: 0.625rem;
     }
@@ -63,6 +69,12 @@
         --festive-orange: #e08a2e;
         --festive-cream: #f2efe6;
         --festive-cream-edge: transparent;
+        --festive-contrast: #f2efe6;
+        --festive-sparkle: #f2efe6;
+        --festive-green: #2f6b58;
+        --festive-teal: #4e9a84;
+        --festive-brown: #6b4a2b;
+        --festive-ornament: #d9584c;
     }
 }
 
@@ -102,6 +114,12 @@
     --color-festive-orange: var(--festive-orange);
     --color-festive-cream: var(--festive-cream);
     --color-festive-cream-edge: var(--festive-cream-edge);
+    --color-festive-contrast: var(--festive-contrast);
+    --color-festive-sparkle: var(--festive-sparkle);
+    --color-festive-green: var(--festive-green);
+    --color-festive-teal: var(--festive-teal);
+    --color-festive-brown: var(--festive-brown);
+    --color-festive-ornament: var(--festive-ornament);
     --color-ring: var(--foreground);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);

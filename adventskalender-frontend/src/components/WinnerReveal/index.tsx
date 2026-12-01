@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { format, parse } from 'date-fns';
 import { DialogTitle } from '@/components/ui/dialog';
 import { BrandStar } from '../BrandStar';
+import { ChristmasEveReveal } from './ChristmasEveReveal';
 import { StNicholasReveal } from './StNicholasReveal';
 import { translatePackageLabel } from './translations';
 import { LocalizationContext } from '../../provider/LocalizationContext';
@@ -25,12 +26,14 @@ export const WinnerReveal = ({ date, winners }: Props) => {
     if (specialDay === 'st_nicholas') {
         return <StNicholasReveal day={day} formattedDate={formattedDate} winners={sortedWinners} />;
     }
+    if (specialDay === 'christmas_eve') {
+        return <ChristmasEveReveal day={day} formattedDate={formattedDate} winners={sortedWinners} />;
+    }
 
     return (
         <div className="flex flex-col items-center gap-7 pt-4 text-center">
             <div className="flex flex-col items-center gap-2">
                 <BrandStar filled className="size-9" />
-                {specialDay && <p className="text-xs font-semibold uppercase tracking-[0.08em] text-gold-ink">{localizationContext.translate(`calendar.reveal.special_days.${specialDay}`)}</p>}
                 <DialogTitle className="text-[clamp(44px,9vw,84px)] leading-none text-gold-ink">{localizationContext.translate('calendar.selected_door.title', [day])}</DialogTitle>
                 <p className="text-[17px] text-muted-foreground">{`${localizationContext.translate('calendar.dialogs.new_winners.winner_paragraph_prefix')} ${formattedDate}`}</p>
             </div>

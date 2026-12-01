@@ -84,10 +84,41 @@ describe('WinnerReveal', () => {
         expect(screen.getByText('Der Nikolaus war da. Drei Stiefel wurden über Nacht gefüllt:')).toBeInTheDocument();
     });
 
-    test('names Christmas Eve', () => {
+    test('dresses Christmas Eve up with a present for every winner', () => {
         renderReveal('2026-12-24');
 
-        expect(screen.getByText(English.calendar.reveal.special_days.christmas_eve)).toBeInTheDocument();
+        expect(screen.getByRole('dialog', { name: 'Door No. 24' })).toBeInTheDocument();
+        expect(screen.getByText('Christmas Eve · Thursday, December 24, 2026')).toBeInTheDocument();
+        expect(screen.getByText('The last door. Three presents are waiting under the tree:')).toBeInTheDocument();
+        expect(screen.getByText('Merry Christmas!')).toBeInTheDocument();
+        expect(screen.queryByText(/The winners for/)).not.toBeInTheDocument();
+        const rows = within(screen.getByRole('list')).getAllByRole('listitem');
+        expect(rows.map((row) => row.textContent)).toEqual(['ABen HartmannPackage A', 'CLena RothPackage C', '–Milan Petrov' + English.calendar.selected_door.no_package]);
+    });
+
+    test('puts a single present under the tree on Christmas Eve', () => {
+        renderReveal('2026-12-24', winners.slice(0, 1));
+
+        expect(screen.getByText('The last door. One present is waiting under the tree:')).toBeInTheDocument();
+    });
+
+    test('leaves the presents out on Christmas Eve without winners', () => {
+        renderReveal('2026-12-24', []);
+
+        expect(screen.getByText('Christmas Eve · Thursday, December 24, 2026')).toBeInTheDocument();
+        expect(screen.queryByText(/The last door/)).not.toBeInTheDocument();
+        expect(screen.queryByText('Merry Christmas!')).not.toBeInTheDocument();
+        expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
+
+    test('dresses Christmas Eve up in German for German browsers', () => {
+        vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
+        renderReveal('2026-12-24');
+
+        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 24' })).toBeInTheDocument();
+        expect(screen.getByText('Heiligabend · Donnerstag den 24. Dezember 2026')).toBeInTheDocument();
+        expect(screen.getByText('Das letzte Türchen. Drei Geschenke liegen unter dem Baum:')).toBeInTheDocument();
+        expect(screen.getByText('Frohe Weihnachten!')).toBeInTheDocument();
     });
 
     test('dresses an ordinary door up for no special day', () => {
@@ -95,15 +126,15 @@ describe('WinnerReveal', () => {
 
         expect(screen.queryByText(/St. Nicholas/)).not.toBeInTheDocument();
         expect(screen.queryByText(/Christmas Eve/)).not.toBeInTheDocument();
+        expect(screen.queryByText('Merry Christmas!')).not.toBeInTheDocument();
     });
 
     test('presents the winners in German for German browsers', () => {
         vi.spyOn(window.navigator, 'language', 'get').mockReturnValue('de-DE');
-        renderReveal('2026-12-24');
+        renderReveal('2026-12-07');
 
-        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 24' })).toBeInTheDocument();
-        expect(screen.getByText('Heiligabend')).toBeInTheDocument();
-        expect(screen.getByText('Die Gewinner:innen für Donnerstag den 24. Dezember 2026')).toBeInTheDocument();
+        expect(screen.getByRole('dialog', { name: 'Türchen Nr. 7' })).toBeInTheDocument();
+        expect(screen.getByText('Die Gewinner:innen für Montag den 07. Dezember 2026')).toBeInTheDocument();
         expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Paket A');
     });
 });

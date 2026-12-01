@@ -239,6 +239,11 @@
             "st_nicholas": {
                 "lead_one": "Der Nikolaus war da. Ein Stiefel wurde über Nacht gefüllt:",
                 "lead_other": "Der Nikolaus war da. {0} Stiefel wurden über Nacht gefüllt:"
+            },
+            "christmas_eve": {
+                "lead_one": "Das letzte Türchen. Ein Geschenk liegt unter dem Baum:",
+                "lead_other": "Das letzte Türchen. {0} Geschenke liegen unter dem Baum:",
+                "greeting": "Frohe Weihnachten!"
             }
         },
         "doors": {

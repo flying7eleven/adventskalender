@@ -239,6 +239,11 @@
             "st_nicholas": {
                 "lead_one": "St. Nicholas was here. One boot was filled overnight:",
                 "lead_other": "St. Nicholas was here. {0} boots were filled overnight:"
+            },
+            "christmas_eve": {
+                "lead_one": "The last door. One present is waiting under the tree:",
+                "lead_other": "The last door. {0} presents are waiting under the tree:",
+                "greeting": "Merry Christmas!"
             }
         },
         "doors": {
