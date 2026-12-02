@@ -240,8 +240,8 @@ describe('CalendarView', () => {
         await waitForAuth();
         await selectDay(2);
 
-        expect(screen.getByRole('button', { name: 'Door 2, 1 of 3 winners' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Door 3, 0 of 8 winners' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /^Door 2, 1 of 3 winners(, today)?$/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /^Door 3, 0 of 8 winners(, today)?$/ })).toBeInTheDocument();
         expect(screen.getAllByText(English.calendar.selected_door.open_slot)).toHaveLength(2);
 
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
@@ -291,7 +291,7 @@ describe('CalendarView', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Pick new winners/ }));
 
-        await waitFor(() => expect(screen.getByRole('button', { name: 'Door 2, 0 of 4 winners' })).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('button', { name: /^Door 2, 0 of 4 winners(, today)?$/ })).toBeInTheDocument());
         expect(screen.getAllByText(English.calendar.selected_door.open_slot)).toHaveLength(4);
     });
 
